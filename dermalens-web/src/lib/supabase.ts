@@ -11,6 +11,7 @@ let client: SupabaseClient | null = null;
 /** Null until the project's Supabase keys are set (see .env.example). */
 export function getSupabase(): SupabaseClient | null {
   if (!url || !key) return null;
-  client ??= createClient(url, key, { auth: { storageKey: "dermalens.session.v1", detectSessionInUrl: false } });
+  // detectSessionInUrl: Supabase's default emails carry a link instead of a code, and it comes back here.
+  client ??= createClient(url, key, { auth: { storageKey: "dermalens.session.v1", detectSessionInUrl: true } });
   return client;
 }

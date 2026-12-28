@@ -7,21 +7,9 @@ Without these steps the app still works in guest mode. Keep every key out of cha
 1. Sign in at https://supabase.com/dashboard and create a new project.
 2. Open **SQL Editor**, paste all of [`supabase/schema.sql`](supabase/schema.sql) and press **Run**.
 
-## 2. Send codes instead of links
+## 2. Connect an email sender
 
-In **Authentication > Email Templates**, change the body of **both** "Magic link or OTP" and "Confirm sign up" to:
-
-```html
-<h2>Your DermaLens code</h2>
-<p>Enter this code to sign in: <strong>{{ .Token }}</strong></p>
-<p>If you didn't ask for it, ignore this email.</p>
-```
-
-Both are needed: new people get the second one, returning people get the first.
-
-## 3. Connect an email sender
-
-Supabase's own sender only emails members of your Supabase team, about 2 an hour. For everyone else, add an SMTP account in **Authentication > SMTP settings**. Any provider works. For Gmail:
+Supabase's own sender only emails members of your Supabase team, about 2 an hour. For everyone else, add an SMTP account in **Authentication > Emails > SMTP Settings**. Any provider works. For Gmail:
 
 | Setting | Value |
 |---|---|
@@ -31,6 +19,22 @@ Supabase's own sender only emails members of your Supabase team, about 2 an hour
 | Password | a Google **app password**, not your normal password (needs 2-Step Verification) |
 
 Recipients will see this address, so consider making a separate one for the project.
+
+## 3. Send codes instead of links
+
+Supabase unlocks template editing only after step 2. Until then its emails contain a sign-in link, which the app also accepts.
+
+In **Authentication > Emails > Templates**, change the body of **both** "Magic link or OTP" and "Confirm sign up" to:
+
+```html
+<h2>Your DermaLens code</h2>
+<p>Enter this code to sign in: <strong>{{ .Token }}</strong></p>
+<p>If you didn't ask for it, ignore this email.</p>
+```
+
+Both are needed: new people get the second one, returning people get the first.
+
+In **Authentication > URL Configuration**, set **Site URL** to the live address, and add `<live address>/signin` and `http://localhost:3001/signin` under **Redirect URLs**.
 
 ## 4. Add the keys
 

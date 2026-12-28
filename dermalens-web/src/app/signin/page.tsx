@@ -68,7 +68,11 @@ export default function SignInPage() {
     setError("");
     const { error: e } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { shouldCreateUser: mode === "up", data: mode === "up" ? { full_name: name.trim() } : undefined },
+      options: {
+        shouldCreateUser: mode === "up",
+        data: mode === "up" ? { full_name: name.trim() } : undefined,
+        emailRedirectTo: `${window.location.origin}/signin`,
+      },
     });
     setBusy(false);
     if (e) {
@@ -156,10 +160,10 @@ export default function SignInPage() {
             </>
           ) : (
             <>
-              <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em]">Enter your code</h1>
+              <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em]">Check your email</h1>
               <p className="mt-1.5 mb-6 text-muted">
-                Sent to <span className="font-semibold break-words text-ink">{email.trim()}</span>. Check your spam folder if it
-                isn&rsquo;t there.
+                Sent to <span className="font-semibold break-words text-ink">{email.trim()}</span>. Enter the code, or open the link if the
+                email has one. Check your spam folder if it isn&rsquo;t there.
               </p>
               <form
                 noValidate

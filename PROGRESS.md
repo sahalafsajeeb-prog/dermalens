@@ -9,7 +9,7 @@ There are two apps:
 | | Folder | Status |
 |---|---|---|
 | Android app (main SRS deliverable) | `DermaLens/` | Code complete, **never compiled** (this PC has no JDK or Android SDK) |
-| Web companion demo | `dermalens-web/` | Live at https://dermalens-flax.vercel.app; sign-in waits on the database tables |
+| Web companion demo | `dermalens-web/` | Live at https://dermalens-flax.vercel.app; database ready, first real sign-in still to be tested |
 
 ## Work history
 
@@ -21,7 +21,8 @@ There are two apps:
 | 28 Dec 2026 | Published the project to GitHub (`3966748`) |
 | 28 Dec 2026 | Added email-code sign-in, profiles, profile photo, manual face details, routine follow-ups and opt-in emails (`ce2a99e`) |
 | 28 Dec 2026 | Deployed to Vercel. All pages, the 13 guest checks and a simulated face scan passed on the live site |
-| 28 Dec 2026 | Connected a Supabase project locally and on Vercel. The database tables are not created yet |
+| 28 Dec 2026 | Connected a Supabase project locally and on Vercel. Tables and private photo storage created and checked |
+| 28 Dec 2026 | Set the sign-in return addresses in Supabase and made emailed sign-in links work as well as codes |
 
 ---
 
@@ -84,9 +85,8 @@ npm run build; npx next start -p 3001   # production
 - [ ] Real sign-in codes, photo upload and follow-up emails.
 
 **To do / ideas:**
-- [ ] Run `dermalens-web/supabase/schema.sql` in the Supabase SQL Editor. **Sign-in does not work until this is done.**
-- [ ] Put `{{ .Token }}` in both Supabase email templates, so people get a code instead of a link.
-- [ ] Connect an SMTP sender in Supabase, so codes reach people outside the project team.
+- [x] Run `dermalens-web/supabase/schema.sql` in Supabase.
+- [ ] Connect an SMTP sender in Supabase, so emails reach people outside the project team. Then put `{{ .Token }}` in both email templates; Supabase locks them until a sender is connected.
 - [ ] Add the mail settings, `APP_URL` and `CRON_SECRET` on Vercel for follow-up emails.
 - [ ] Create fresh Gemini and Supabase secret keys before sharing the site, then update `.env.local` and Vercel.
 - [x] Permanent link: https://dermalens-flax.vercel.app
