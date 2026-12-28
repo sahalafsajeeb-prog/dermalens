@@ -23,7 +23,7 @@ There are two apps:
 | 28 Dec 2026 | Deployed to Vercel. All pages, the 13 guest checks and a simulated face scan passed on the live site |
 | 28 Dec 2026 | Connected a Supabase project locally and on Vercel. Tables and private photo storage created and checked |
 | 28 Dec 2026 | Set the sign-in return addresses in Supabase and made emailed sign-in links work as well as codes |
-| 28 Dec 2026 | Designed the emails: two sign-in code emails and the routine check-in |
+| 28 Dec 2026 | Designed the emails: two sign-in code emails and the routine check-in. All 42 account checks pass on a stand-in server (`ac20682`) |
 
 ---
 
@@ -87,9 +87,9 @@ npm run build; npx next start -p 3001   # production
 
 **To do / ideas:**
 - [x] Run `dermalens-web/supabase/schema.sql` in Supabase.
-- [ ] Connect an SMTP sender in Supabase, so emails reach people outside the project team. Then put `{{ .Token }}` in both email templates; Supabase locks them until a sender is connected.
+- [ ] Save the SMTP password in Supabase (Authentication > Emails > SMTP Settings), so emails reach people outside the project team. Then paste the two designs from `dermalens-web/supabase/templates/` into the email templates; Supabase locks them until then.
 - [ ] Add the mail settings, `APP_URL` and `CRON_SECRET` on Vercel for follow-up emails.
-- [ ] Create fresh Gemini and Supabase secret keys before sharing the site, then update `.env.local` and Vercel.
+- [ ] Create fresh Gemini, Supabase and mail credentials before sharing the site, then update them everywhere they are used.
 - [x] Permanent link: https://dermalens-flax.vercel.app
 - [ ] If the PC's LAN IP changes, update `allowedDevOrigins` in `next.config.ts`.
 - [ ] Optional: disable Next.js telemetry with `npx next telemetry disable`.
