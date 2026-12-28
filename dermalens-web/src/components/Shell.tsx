@@ -1,0 +1,196 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  FlaskConical,
+  History as HistoryIcon,
+  House,
+  Info,
+  ListChecks,
+  Lock,
+  MessageCircle,
+  ScanFace,
+  Search,
+  Settings as SettingsIcon,
+} from "lucide-react";
+import { useApp } from "./AppProvider";
+import { Logo } from "./Pack";
+import { Dialog } from "./ui";
+
+const NAV = [
+  { href: "/", label: "Home", icon: House, tab: true },
+  { href: "/scan", label: "Scan", icon: ScanFace, tab: true },
+  { href: "/routine", label: "Routine", icon: ListChecks, tab: true },
+  { href: "/ingredients", label: "Ingredients", icon: FlaskConical, tab: true },
+  { href: "/history", label: "History", icon: HistoryIcon, tab: true },
+  { href: "/ask", label: "Ask", icon: MessageCircle, tab: false },
+  { href: "/settings", label: "Settings", icon: SettingsIcon, tab: false },
+];
+
+/** Sidebar (tab bar on phones), consent gate and the persistent non-diagnostic notice (FR-10). */
+export function Shell({ children }: { children: ReactNode }) {
+  const { ready, settings, reduceMotion, clearAnalysis } = useApp();
+  const pathname = usePathname();
+  const router = useRouter();
+  const [notice, setNotice] = useState(false);
+  const onWelcome = pathname === "/welcome";
+
+  useEffect(() => {
+    if (ready && !settings.onboardingComplete && !onWelcome) router.replace("/welcome");
+  }, [ready, settings.onboardingComplete, onWelcome, router]);
+
+  // Privacy: once the visitor leaves the result page, the photo is dropped from memory.
+  const previousPath = useRef(pathname);
+  useEffect(() => {
+    if (previousPath.current === "/scan/result" && pathname !== "/scan/result") clearAnalysis();
+    previousPath.current = pathname;
+  }, [pathname, clearAnalysis]);
+
+  const gated = !ready || (!settings.onboardingComplete && !onWelcome);
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+
+  if (onWelcome) {
+    return (
+      <div data-reduce-motion={reduceMotion}>
+        <main id="main">{gated ? <div aria-busy="true" className="min-h-dvh" /> : children}</main>
+      </div>
+    );
+  }
+
+  return (
+    <div data-reduce-motion={reduceMotion} className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-3 focus:text-on-primary"
+      >
+        Skip to content
+      </a>
+
+      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-side px-4 py-7 text-side-ink lg:flex">
+        <Link href="/" className="mb-9 px-3 text-[1.375rem] text-white">
+          <Logo />
+        </Link>
+        <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
+          {NAV.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={isActive(href) ? "page" : undefined}
+              className={`flex min-h-12 items-center gap-3.5 rounded-2xl px-4 font-semibold transition-colors duration-200 ${
+                isActive(href) ? "bg-side-active text-[#2b2a10]" : "hover:bg-side-hover hover:text-white"
+              }`}
+            >
+              <Icon size={21} strokeWidth={2} aria-hidden />
+              {label}
+            </Link>
+          ))}
+          <button
+            type="button"
+            onClick={() => setNotice(true)}
+            className="mt-auto flex min-h-12 items-center gap-3.5 rounded-2xl px-4 text-left font-semibold hover:bg-side-hover hover:text-white"
+          >
+            <Info size={21} strokeWidth={2} aria-hidden />
+            About
+          </button>
+        </nav>
+      </aside>
+
+      <div className="flex min-h-dvh min-w-0 flex-col">
+        <header className="flex items-center justify-between bg-side px-4 py-2 text-side-ink lg:hidden">
+          <Link href="/" className="inline-flex min-h-12 items-center text-[1.25rem] text-white">
+            <Logo />
+          </Link>
+          <div className="flex">
+            <Link href="/ask" aria-label="Ask a question" className="grid size-12 place-items-center rounded-full hover:bg-side-hover">
+              <MessageCircle size={21} strokeWidth={2} />
+            </Link>
+            <Link href="/settings" aria-label="Settings and privacy" className="grid size-12 place-items-center rounded-full hover:bg-side-hover">
+              <SettingsIcon size={21} strokeWidth={2} />
+            </Link>
+          </div>
+        </header>
+
+        {/* The ingredient guide has its own live search. */}
+        {pathname !== "/ingredients" ? (
+          <div className="mx-auto hidden w-full max-w-[76rem] items-center gap-4 px-8 pt-6 lg:flex">
+            <form
+              role="search"
+              className="relative w-full max-w-[28rem]"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+                router.push(q ? `/ingredients?q=${encodeURIComponent(q)}` : "/ingredients");
+              }}
+            >
+              <Search size={19} strokeWidth={2} aria-hidden className="pointer-events-none absolute top-1/2 left-4.5 -translate-y-1/2 text-muted" />
+              <input
+                name="q"
+                type="search"
+                aria-label="Search ingredients"
+                placeholder="Search ingredients"
+                className="min-h-12 w-full rounded-full bg-surface pr-5 pl-12 placeholder:text-muted"
+              />
+            </form>
+            <Link href="/settings" className="ml-auto inline-flex min-h-12 items-center gap-2 rounded-full px-3 text-[0.9375rem] font-semibold text-muted hover:text-ink">
+              <Lock size={17} strokeWidth={2} aria-hidden />
+              Stored on this device
+            </Link>
+          </div>
+        ) : null}
+
+        <main id="main" className="flex-1">
+          {gated ? <div aria-busy="true" className="min-h-[60vh]" /> : children}
+        </main>
+
+        <footer className="sticky bottom-0 z-10">
+          <button
+            type="button"
+            onClick={() => setNotice(true)}
+            className="flex min-h-12 w-full items-center justify-center gap-2.5 bg-sunk px-5 py-2 text-left text-[0.8125rem] leading-snug hover:text-primary"
+          >
+            <Info size={16} strokeWidth={2} aria-hidden className="shrink-0" />
+            <span>
+              Cosmetic guidance only, not a diagnosis.
+              <span className="hidden sm:inline"> See a clinician for persistent or changing skin concerns.</span>{" "}
+              <span className="font-semibold underline">Read more</span>
+            </span>
+          </button>
+          <nav aria-label="Main" className="grid grid-cols-5 bg-side pb-[env(safe-area-inset-bottom)] text-side-ink lg:hidden">
+            {NAV.filter((n) => n.tab).map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={isActive(href) ? "page" : undefined}
+                className="flex min-h-16 flex-col items-center justify-center gap-1 text-[0.75rem] font-semibold"
+              >
+                <span className={`grid h-7 w-13 place-items-center rounded-full ${isActive(href) ? "bg-side-active text-[#2b2a10]" : ""}`}>
+                  <Icon size={20} strokeWidth={2} aria-hidden />
+                </span>
+                {label}
+              </Link>
+            ))}
+          </nav>
+        </footer>
+      </div>
+
+      <Dialog open={notice} onClose={() => setNotice(false)} title="About DermaLens results" labelledBy="notice-title">
+        <div className="space-y-4 leading-relaxed">
+          <p>
+            DermaLens is a student prototype. It describes simple colour and contrast measurements in a photo and
+            suggests a general skincare routine from your answers.
+          </p>
+          <p>
+            It is not a medical device. It does not diagnose, identify skin conditions or recommend treatment, and its
+            measurements are not validated.
+          </p>
+          <p>
+            See a doctor, pharmacist or dermatologist about any skin concern that is persistent, changing, painful,
+            bleeding or worrying.
+          </p>
+        </div>
+      </Dialog>
+    </div>
+  );
+}

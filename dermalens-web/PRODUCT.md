@@ -1,0 +1,65 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Adults (18+) curious about a basic skincare routine. They use the app on their own, at home, often in a bathroom or by a window, holding a phone or sitting at a laptop webcam. Their job: get a simple, gentle morning and evening routine they can trust, understand what common ingredients do, and optionally see plain observations about a selfie. Secondary audience: the project's academic examiners watching a live demo.
+
+## Product Purpose
+
+DermaLens is a final-year computer-science project (2026): a local-first cosmetic guidance prototype. It builds a general morning/evening routine from self-reported answers, explains ingredients from a small curated catalogue, and can describe simple colour and contrast characteristics in a quality-checked facial photo. Success is an honest, working demo: one quality-gated analysis, one rejected image with retake guidance, a preference-driven routine, ingredient information and deletion controls.
+
+This web app is a **companion demo** to the primary Android app (`../DermaLens`, Kotlin/Compose). It mirrors the Android app's features and rules so the project can also be shown in a browser.
+
+## Positioning
+
+Honesty over impressiveness. Everything runs on the user's device, photos are never uploaded or stored, the app abstains rather than guesses on poor images, and it never diagnoses, grades, or infers skin type, age or ethnicity. The routine comes from the user's own answers, not the photo.
+
+## Operating Context
+
+- Run locally only (`npm run dev` / `npm start` on localhost) for demos; not deployed.
+- Camera via browser `getUserMedia` (works on localhost), plus file upload.
+- Face detection: MediaPipe Face Landmarker (Apache-2.0) with the model file bundled in the site and run in the browser. No external inference API, no backend.
+- Persistence in the browser only (localStorage): preferences, settings, opt-in text summaries.
+
+## Capabilities and Constraints
+
+Mirrors SRS FR-01..FR-10 and the Android implementation:
+- Consent before image access (18+ confirmation; "continue without photos" path).
+- Camera and file input; denial leaves the questionnaire usable.
+- Quality gate: no face, multiple faces, face too small / cut off / turned, too dark, overexposed, uneven lighting, blurry → reject with actionable retake instructions.
+- Experimental indicators (colour variation, redness-leaning difference, spot-like contrast) with descriptive Less/Some/More bands, raw values labelled uncalibrated; redness suppressed when unreliable.
+- Rules-based routine (rule set `rules-1.0`): AM gentle cleanser → moisturiser → SPF 30+; PM cleanser → moisturiser; fragrance excluded for sensitivity; actives excluded for very sensitive skin; patch-test and clinician-referral cautions always shown.
+- Ingredient catalogue with source notes; unknown ingredients say "not in catalogue" rather than inventing facts; sample entries labelled.
+- History: text summaries only, saved only on explicit confirmation; delete one / delete all.
+- Settings: photo consent, rules-only mode, reduce motion, delete all data.
+- Terminology: "colour variation", "spot-like contrast", "redness-leaning difference"; never acne, pigmentation disorder, inflammation, or severity scores.
+
+## Brand Commitments
+
+- Name: DermaLens. Tagline used in the SRS: "AI-Based Skin Analysis and Skincare Recommendation System".
+- Web design direction (chosen by the project owner, 28 December 2026): dashboard layout with a sidebar, aloe green and sunscreen yellow, rounded type, no purple. It replaces the SRS ivory/forest/sage look on the web only. Still binding from the SRS: avoid generic AI gradients, excessive cards, beauty-filter effects, fake scanning lasers, alarming red heatmaps and fake clinical scores. Real stage-based progress; subtle 180–250 ms functional transitions; respect reduced motion.
+- The Android app still uses the original SRS look, so the two differ until it is updated. Voice and rules stay the same.
+
+## Evidence on Hand
+
+- SRS: `../DermaLens_Final_One_Week_SRS_and_Claude_Prompt.pdf`.
+- Android source and catalogue: `../DermaLens/app/src/main/assets/catalogue.json`, algorithm doc `../DermaLens/docs/ALGORITHM.md`.
+- No user testing results, accuracy figures, testimonials or clinical validation exist. Do not fabricate any.
+
+## Product Principles
+
+1. Abstain rather than guess: a rejected photo with clear guidance beats a weak result.
+2. Describe, never diagnose.
+3. Self-reported answers drive recommendations; the photo never does.
+4. Nothing leaves the device; nothing is kept without explicit consent.
+5. Show the measurement honestly, limitations included.
+
+## Accessibility & Inclusion
+
+Accessible text scaling, screen-reader labels, sufficient contrast, touch targets ≥ 48 px, keyboard navigation, reduced-motion support (SRS NFR). Skin-tone behaviour of the indicators is unvalidated and must be disclosed.

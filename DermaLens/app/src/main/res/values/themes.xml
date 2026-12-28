@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DermaLens" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ivory</item>
+    </style>
+    <color name="ivory">#FAF6EF</color>
+    <color name="forest">#1E3A2F</color>
+    <color name="sage_mist">#E2E9DF</color>
+</resources>

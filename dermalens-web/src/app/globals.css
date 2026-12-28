@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+/* DermaLens: aloe green and sunscreen yellow on cool white. Rounded, plain, daylight. */
+
+@theme {
+  --color-canvas: #f1f4ea;
+  --color-surface: #ffffff;
+  --color-sunk: #e8edda;
+  --color-tint: #e3ecce;
+  --color-line: #d5dcc4;
+  --color-ink: #222b17;
+  --color-muted: #566046;
+  --color-primary: #435a22;
+  --color-primary-deep: #34471a;
+  --color-on-primary: #ffffff;
+  --color-banner: #ffd65c;
+  --color-banner-ink: #2b2a10;
+  --color-disc: #ffe9a6;
+  --color-day: #fff0bd;
+  --color-dusk: #dce7ec;
+  --color-side: #2a3620;
+  --color-side-ink: #dce5ca;
+  --color-side-hover: #394829;
+  --color-side-active: #ffd65c;
+  --color-danger: #a3341c;
+
+  --font-sans: var(--font-sn-pro), "Nunito", ui-rounded, "Segoe UI", sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #161b10;
+  --color-surface: #212819;
+  --color-sunk: #2d3622;
+  --color-tint: #323f22;
+  --color-line: #414c33;
+  --color-ink: #f0f4e6;
+  --color-muted: #b4be9f;
+  --color-primary: #c3da8e;
+  --color-primary-deep: #d6e8ac;
+  --color-on-primary: #1a210e;
+  --color-banner: #4b431a;
+  --color-banner-ink: #fff3c9;
+  --color-disc: #746629;
+  --color-day: #38341c;
+  --color-dusk: #26323a;
+  --color-side: #0f130a;
+  --color-side-hover: #232b18;
+  --color-danger: #ffa28c;
+}
+
+:root[data-theme="blush"] {
+  --color-canvas: #fbf1ee;
+  --color-sunk: #f7e3dc;
+  --color-tint: #f9ddd3;
+  --color-line: #ebd0c7;
+  --color-ink: #38201b;
+  --color-muted: #75524a;
+  --color-primary: #94402f;
+  --color-primary-deep: #773224;
+  --color-banner: #f9bda9;
+  --color-banner-ink: #38201b;
+  --color-disc: #ffdccf;
+  --color-day: #ffe9c7;
+  --color-dusk: #e6e4ea;
+  --color-side: #54271f;
+  --color-side-ink: #f6ddd5;
+  --color-side-hover: #6b362c;
+  --color-side-active: #f9bda9;
+}
+
+/* Every size is in rem, so this scales the whole interface. */
+:root[data-text="large"] {
+  font-size: 112.5%;
+}
+html {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  font-feature-settings: "kern";
+}
+
+::selection {
+  background: var(--color-banner);
+  color: var(--color-banner-ink);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* In the base layer, so utilities like font-bold still win. */
+@layer base {
+  input,
+  button,
+  select,
+  textarea {
+    font: inherit;
+    caret-color: var(--color-ink);
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native <dialog>: ingredient sheet and confirmations. */
+dialog {
+  color: var(--color-ink);
+}
+dialog::backdrop {
+  background: rgb(20 26 12 / 0.45);
+}
+
+dialog[open] {
+  animation: dialog-in 220ms var(--ease-out-expo);
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.fade-in {
+  animation: fade-in 220ms var(--ease-out-expo);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+[data-reduce-motion="true"] *,
+[data-reduce-motion="true"] *::before,
+[data-reduce-motion="true"] *::after,
+[data-reduce-motion="true"] dialog[open] {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+* {
+  scrollbar-color: var(--color-line) transparent;
+}

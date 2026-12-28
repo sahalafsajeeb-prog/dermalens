@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "defaultSourceNote": "Prototype summary of general cosmetic function, written for DermaLens and not reviewed by a clinician. Check the product's ingredient (INCI) list and an authoritative reference such as the European Commission CosIng database before relying on it.",
+  "ingredients": [
+    {
+      "id": "glycerin",
+      "name": "Glycerin",
+      "aliases": ["glycerol"],
+      "cosmeticPurpose": "Humectant. Attracts and holds water in the outer layer of the skin, so skin feels more hydrated.",
+      "cautions": "Generally well tolerated. As with any product, patch test first."
+    },
+    {
+      "id": "sodium_hyaluronate",
+      "name": "Hyaluronic acid",
+      "aliases": ["sodium hyaluronate", "hyaluronan"],
+      "cosmeticPurpose": "Humectant. Binds water at the skin surface for a hydrated, plumper feel.",
+      "cautions": "Generally well tolerated. Follow with a moisturiser to help limit water loss."
+    },
+    {
+      "id": "ceramides",
+      "name": "Ceramides",
+      "aliases": ["ceramide NP", "ceramide AP", "ceramide EOP"],
+      "cosmeticPurpose": "Lipids that occur naturally in the skin barrier. Added to moisturisers to help skin feel less dry and more comfortable.",
+      "cautions": "Generally well tolerated."
+    },
+    {
+      "id": "niacinamide",
+      "name": "Niacinamide",
+      "aliases": ["nicotinamide", "vitamin B3"],
+      "cosmeticPurpose": "A form of vitamin B3 used in cosmetics for a more even-looking tone and to support the skin barrier.",
+      "cautions": "Some people notice temporary flushing, tingling or irritation, more often at higher concentrations. Introduce it on its own and stop if it stings."
+    },
+    {
+      "id": "panthenol",
+      "name": "Panthenol",
+      "aliases": ["provitamin B5", "D-panthenol", "dexpanthenol"],
+      "cosmeticPurpose": "Humectant and skin-conditioning agent that helps skin feel soft and comfortable.",
+      "cautions": "Generally well tolerated; allergic reactions are uncommon but possible."
+    },
+    {
+      "id": "squalane",
+      "name": "Squalane",
+      "aliases": [],
+      "cosmeticPurpose": "Lightweight emollient oil that softens skin and helps reduce water loss.",
+      "cautions": "Generally well tolerated. Some people prefer lighter textures if they dislike an oily feel."
+    },
+    {
+      "id": "dimethicone",
+      "name": "Dimethicone",
+      "aliases": ["silicone"],
+      "cosmeticPurpose": "Silicone that forms a smooth, light film on the skin, reducing water loss and improving how a product spreads.",
+      "cautions": "Generally well tolerated."
+    },
+    {
+      "id": "petrolatum",
+      "name": "Petrolatum",
+      "aliases": ["petroleum jelly", "white petrolatum"],
+      "cosmeticPurpose": "Occlusive. Forms a barrier layer that strongly reduces water loss from dry skin.",
+      "cautions": "Heavy, greasy texture. Many people prefer it only on very dry areas or at night."
+    },
+    {
+      "id": "colloidal_oatmeal",
+      "name": "Colloidal oatmeal",
+      "aliases": ["avena sativa kernel flour", "oat"],
+      "cosmeticPurpose": "Finely ground oat used as a skin protectant and to help dry skin feel soothed.",
+      "cautions": "Avoid if you have an oat allergy."
+    },
+    {
+      "id": "allantoin",
+      "name": "Allantoin",
+      "aliases": [],
+      "cosmeticPurpose": "Skin-conditioning ingredient used to help skin feel smooth and comfortable.",
+      "cautions": "Generally well tolerated."
+    },
+    {
+      "id": "mild_surfactants",
+      "name": "Mild surfactants",
+      "aliases": ["cocamidopropyl betaine", "coco-glucoside", "decyl glucoside"],
+      "cosmeticPurpose": "Cleansing agents that lift oil and dirt so they can be rinsed away.",
+      "cautions": "Even mild cleansers can feel drying for some people. Rinse thoroughly."
+    },
+    {
+      "id": "zinc_oxide",
+      "name": "Zinc oxide",
+      "aliases": ["mineral sunscreen filter"],
+      "cosmeticPurpose": "Mineral UV filter that provides broad-spectrum (UVA and UVB) protection.",
+      "cautions": "Can leave a visible white cast, more noticeable on deeper skin tones. Tinted versions reduce this."
+    },
+    {
+      "id": "titanium_dioxide",
+      "name": "Titanium dioxide",
+      "aliases": [],
+      "cosmeticPurpose": "Mineral UV filter, strongest against UVB and shorter UVA. Often combined with zinc oxide.",
+      "cautions": "Can leave a white cast."
+    },
+    {
+      "id": "organic_uv_filters",
+      "name": "Organic (chemical) UV filters",
+      "aliases": ["avobenzone", "octocrylene", "homosalate"],
+      "cosmeticPurpose": "UV filters that absorb ultraviolet light. Combined in sunscreens to cover UVA and UVB.",
+      "cautions": "Some people find certain filters sting, especially near the eyes. A mineral sunscreen is an alternative."
+    },
+    {
+      "id": "fragrance",
+      "name": "Fragrance",
+      "aliases": ["parfum", "perfume", "aroma"],
+      "cosmeticPurpose": "Added to give a product a scent. It has no skincare function.",
+      "cautions": "Fragrance is one of the more common causes of cosmetic irritation and allergy. People with sensitive skin often choose fragrance-free products."
+    }
+  ],
+  "categories": [
+    {
+      "id": "cream_cleanser",
+      "name": "Cream or lotion cleanser",
+      "role": "CLEANSER",
+      "description": "A non-foaming cleanser with a soft, milky texture.",
+      "ingredientIds": ["glycerin", "mild_surfactants", "ceramides"],
+      "preferenceTags": ["dry", "normal", "fragrance-free", "sensitive-friendly", "budget-low", "budget-medium", "budget-high"]
+    },
+    {
+      "id": "gel_cleanser",
+      "name": "Gentle gel cleanser",
+      "role": "CLEANSER",
+      "description": "A light gel that foams a little and rinses clean.",
+      "ingredientIds": ["mild_surfactants", "glycerin", "panthenol"],
+      "preferenceTags": ["oily", "combination", "normal", "fragrance-free", "budget-low", "budget-medium", "budget-high"]
+    },
+    {
+      "id": "scented_foaming_cleanser",
+      "name": "Scented foaming cleanser",
+      "role": "CLEANSER",
+      "description": "Illustrative entry: a foaming cleanser with added fragrance. Included to show how fragrance filtering works.",
+      "ingredientIds": ["mild_surfactants", "fragrance"],
+      "preferenceTags": ["oily", "contains-fragrance", "budget-low"],
+      "isSample": true
+    },
+    {
+      "id": "hydrating_serum",
+      "name": "Fragrance-free hydrating serum",
+      "role": "HYDRATING_SERUM",
+      "description": "A watery serum built around humectants.",
+      "ingredientIds": ["sodium_hyaluronate", "glycerin", "panthenol"],
+      "preferenceTags": ["oily", "dry", "combination", "normal", "fragrance-free", "sensitive-friendly", "budget-low", "budget-medium", "budget-high"]
+    },
+    {
+      "id": "niacinamide_serum",
+      "name": "Niacinamide serum",
+      "role": "TREATMENT_SERUM",
+      "description": "An optional serum with niacinamide, usually at a low-to-moderate concentration.",
+      "ingredientIds": ["niacinamide", "glycerin"],
+      "preferenceTags": ["oily", "combination", "normal", "fragrance-free", "active", "budget-low", "budget-medium"]
+    },
+    {
+      "id": "gel_moisturiser",
+      "name": "Lightweight gel moisturiser",
+      "role": "MOISTURISER",
+      "description": "A light, fast-absorbing gel or gel-cream.",
+      "ingredientIds": ["glycerin", "sodium_hyaluronate", "dimethicone"],
+      "preferenceTags": ["oily", "combination", "fragrance-free", "budget-low", "budget-medium", "budget-high"]
+    },
+    {
+      "id": "ceramide_lotion",
+      "name": "Ceramide moisturising lotion",
+      "role": "MOISTURISER",
+      "description": "A medium-weight lotion with barrier lipids.",
+      "ingredientIds": ["ceramides", "glycerin", "dimethicone"],
+      "preferenceTags": ["normal", "combination", "dry", "fragrance-free", "sensitive-friendly", "budget-low", "budget-medium", "budget-high"]
+    },
+    {
+      "id": "rich_cream",
+      "name": "Rich barrier cream",
+      "role": "MOISTURISER",
+      "description": "A thicker cream for skin that feels dry or tight.",
+      "ingredientIds": ["ceramides", "squalane", "petrolatum", "colloidal_oatmeal"],
+      "preferenceTags": ["dry", "fragrance-free", "sensitive-friendly", "budget-medium", "budget-high"]
+    },
+    {
+      "id": "scented_day_cream",
+      "name": "Scented day cream",
+      "role": "MOISTURISER",
+      "description": "Illustrative entry: a moisturiser with added fragrance. Included to show how fragrance filtering works.",
+      "ingredientIds": ["glycerin", "dimethicone", "fragrance"],
+      "preferenceTags": ["dry", "normal", "contains-fragrance", "budget-medium"],
+      "isSample": true
+    },
+    {
+      "id": "mineral_spf",
+      "name": "Mineral sunscreen, SPF 30+",
+      "role": "SUNSCREEN",
+      "description": "Broad-spectrum sunscreen using zinc oxide and/or titanium dioxide. Tinted versions reduce white cast.",
+      "ingredientIds": ["zinc_oxide", "titanium_dioxide"],
+      "preferenceTags": ["oily", "dry", "combination", "normal", "fragrance-free", "sensitive-friendly", "budget-medium", "budget-high"]
+    },
+    {
+      "id": "fluid_spf",
+      "name": "Lightweight sunscreen fluid, SPF 30+",
+      "role": "SUNSCREEN",
+      "description": "A thin, broad-spectrum sunscreen that leaves little residue.",
+      "ingredientIds": ["organic_uv_filters", "glycerin"],
+      "preferenceTags": ["oily", "combination", "normal", "fragrance-free", "budget-low", "budget-medium", "budget-high"]
+    },
+    {
+      "id": "moisturising_spf",
+      "name": "Moisturising sunscreen cream, SPF 30+",
+      "role": "SUNSCREEN",
+      "description": "A creamier broad-spectrum sunscreen that adds some moisture.",
+      "ingredientIds": ["organic_uv_filters", "glycerin", "squalane"],
+      "preferenceTags": ["dry", "normal", "fragrance-free", "budget-low", "budget-medium", "budget-high"]
+    }
+  ]
+}
