@@ -24,13 +24,12 @@ Recipients will see this address, so consider making a separate one for the proj
 
 Supabase unlocks template editing only after step 2. Until then its emails contain a sign-in link, which the app also accepts.
 
-In **Authentication > Emails > Templates**, change the body of **both** "Magic link or OTP" and "Confirm sign up" to:
+In **Authentication > Emails > Templates**, change **both** of these:
 
-```html
-<h2>Your DermaLens code</h2>
-<p>Enter this code to sign in: <strong>{{ .Token }}</strong></p>
-<p>If you didn't ask for it, ignore this email.</p>
-```
+- **Confirm sign up:** paste [`supabase/templates/confirm-sign-up.html`](supabase/templates/confirm-sign-up.html), subject `Your DermaLens code`
+- **Magic link or OTP:** paste [`supabase/templates/magic-link-or-otp.html`](supabase/templates/magic-link-or-otp.html), subject `Your DermaLens sign-in code`
+
+To change the design, edit `src/lib/email.ts`, run `npm run emails` and paste again.
 
 Both are needed: new people get the second one, returning people get the first.
 

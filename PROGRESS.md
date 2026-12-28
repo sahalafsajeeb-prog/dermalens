@@ -23,6 +23,7 @@ There are two apps:
 | 28 Dec 2026 | Deployed to Vercel. All pages, the 13 guest checks and a simulated face scan passed on the live site |
 | 28 Dec 2026 | Connected a Supabase project locally and on Vercel. Tables and private photo storage created and checked |
 | 28 Dec 2026 | Set the sign-in return addresses in Supabase and made emailed sign-in links work as well as codes |
+| 28 Dec 2026 | Designed the emails: two sign-in code emails and the routine check-in |
 
 ---
 

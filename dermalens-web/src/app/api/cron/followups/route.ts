@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { button, emailHtml, escapeHtml, paragraph } from "@/lib/email";
 import { daysBetween, followUpText, latestDue } from "@/lib/followups";
 import { getAdmin } from "@/lib/server/admin";
 
@@ -78,17 +79,31 @@ export async function GET(request: Request) {
         const { data: u } = await admin.auth.admin.getUserById(row.id);
         if (!u.user?.email) continue;
         const text = followUpText(day);
+        const name = row.full_name.replace(/\s+/g, " ").trim();
         await mail.sendMail({
           from: MAIL_FROM,
           to: u.user.email,
           subject: `DermaLens: ${text.title}`,
           text: [
-            row.full_name ? `Hello ${row.full_name.replace(/\s+/g, " ")},` : "Hello,",
+            name ? `Hello ${name},` : "Hello,",
             text.body,
             `Check in: ${APP_URL}/updates`,
             "DermaLens gives general cosmetic guidance, not a diagnosis. See a doctor, pharmacist or dermatologist about any skin concern that is persistent, changing, painful, bleeding or worrying.",
             `You asked for these emails. To stop them, turn off email updates in your profile: ${APP_URL}/profile`,
           ].join("\n\n"),
+          html: emailHtml({
+            preview: escapeHtml(text.body),
+            title: escapeHtml(text.title),
+            content:
+              paragraph(name ? `Hello ${escapeHtml(name)},` : "Hello,") +
+              paragraph(escapeHtml(text.body)) +
+              paragraph("Two quick questions will keep your record up to date.") +
+              button("Answer your check-in", `${APP_URL}/updates`) +
+              paragraph("See a doctor, pharmacist or dermatologist about any skin concern that is persistent, changing, painful, bleeding or worrying."),
+            footer: `You asked for these emails. <a href="${escapeHtml(APP_URL)}/profile" style="color:#435a22;">Turn them off in your profile</a>.`,
+            siteUrl: APP_URL,
+          }),
+          list: { unsubscribe: { url: `${APP_URL}/profile`, comment: "Turn off email updates" } },
         });
         sent++;
       } catch {

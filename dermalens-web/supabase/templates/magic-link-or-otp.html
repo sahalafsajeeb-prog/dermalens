@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Your sign-in code</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f1f4ea;">
+<div style="display:none;max-height:0;overflow:hidden;">Your code is {{ .Token }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f1f4ea">
+<tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+<tr><td bgcolor="#2b3520" style="padding:22px 32px;border-radius:20px 20px 0 0;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="padding-right:12px;"><img src="https://dermalens-flax.vercel.app/email-logo.png" width="36" height="36" alt="" style="display:block;border:0;"></td>
+<td style="font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:20px;line-height:36px;font-weight:700;color:#ffffff;">DermaLens</td>
+</tr></table>
+</td></tr>
+<tr><td bgcolor="#ffffff" style="padding:36px 32px 20px;">
+<h1 style="margin:0 0 16px;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:34px;font-weight:700;color:#22291a;">Your sign-in code</h1>
+<p style="margin:0 0 16px;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:26px;color:#22291a;">Enter this code to sign in to DermaLens:</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;"><tr><td align="center" bgcolor="#eef2e2" style="padding:24px 12px;border-radius:16px;font-family:Consolas,'Courier New',monospace;font-size:36px;line-height:44px;font-weight:700;letter-spacing:8px;color:#22291a;">{{ .Token }}</td></tr></table><p style="margin:0 0 16px;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:26px;color:#22291a;">The code expires soon and works only once.</p>
+</td></tr>
+<tr><td bgcolor="#ffffff" style="padding:20px 32px 28px;border-top:1px solid #e3e8d6;border-radius:0 0 20px 20px;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#5b6350;">Didn&#39;t ask for this? You can ignore this email. Never share your code; DermaLens will never ask you for it.</td></tr>
+<tr><td align="center" style="padding:20px 32px 0;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#5b6350;">DermaLens gives general cosmetic guidance. It does not diagnose.<br><a href="https://dermalens-flax.vercel.app" style="color:#435a22;">dermalens-flax.vercel.app</a></td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

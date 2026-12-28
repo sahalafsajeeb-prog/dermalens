@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "emails": "node --experimental-strip-types scripts/emails.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.5.0",
