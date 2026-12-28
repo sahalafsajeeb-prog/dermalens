@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
+import { useAccount } from "@/components/AccountProvider";
 import { useApp } from "@/components/AppProvider";
 import { Button, ButtonLink, ConfirmDialog, Page, PageTitle, Panel, SectionTitle } from "@/components/ui";
 import { INDICATOR_TEXT, type HistoryEntry, type IndicatorKind } from "@/lib/types";
@@ -23,13 +24,14 @@ function reading(entry: HistoryEntry, kind: IndicatorKind): { band: string; deta
 /** FR-08: table of opt-in text summaries, with delete one / delete all. */
 export default function HistoryPage() {
   const { history, deleteHistoryEntry, deleteAllHistory } = useApp();
+  const place = useAccount().status === "signedIn" ? "your account and this device" : "this browser";
   const [pending, setPending] = useState<HistoryEntry | null>(null);
   const [confirmAll, setConfirmAll] = useState(false);
 
   return (
     <Page>
       <PageTitle
-        lead="Text summaries you chose to save, kept in this browser only. Photos are never saved."
+        lead={`Text summaries you chose to save, kept in ${place}. Scan photos are never saved.`}
         action={
           history.length ? (
             <Button variant="danger" onClick={() => setConfirmAll(true)}>
@@ -122,7 +124,7 @@ export default function HistoryPage() {
         open={pending != null}
         onClose={() => setPending(null)}
         title="Delete this summary?"
-        body="It will be removed from this browser. This can't be undone."
+        body={`It will be removed from ${place}. This can't be undone.`}
         confirmLabel="Delete"
         destructive
         onConfirm={() => pending && deleteHistoryEntry(pending.id)}
@@ -131,7 +133,7 @@ export default function HistoryPage() {
         open={confirmAll}
         onClose={() => setConfirmAll(false)}
         title="Delete all summaries?"
-        body="Every saved summary will be removed from this browser. This can't be undone."
+        body={`Every saved summary will be removed from ${place}. This can't be undone.`}
         confirmLabel="Delete all"
         destructive
         onConfirm={deleteAllHistory}

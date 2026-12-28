@@ -22,9 +22,14 @@ export default function RoutinePage() {
             : "A gentle routine that suits most people. Answer five questions to tailor it."
         }
         action={
-          <ButtonLink href="/routine/answers" variant={preferences ? "secondary" : "primary"}>
-            {preferences ? "Edit my answers" : "Answer 5 questions"}
-          </ButtonLink>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/routine/answers" variant={preferences ? "secondary" : "primary"}>
+              {preferences ? "Edit my answers" : "Answer 5 questions"}
+            </ButtonLink>
+            <ButtonLink href="/updates" variant="secondary">
+              Follow-ups
+            </ButtonLink>
+          </div>
         }
       >
         Your routine

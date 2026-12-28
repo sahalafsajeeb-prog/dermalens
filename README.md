@@ -21,6 +21,8 @@ The optional Ask page uses Google Gemini. To turn it on, create `dermalens-web/.
 
 ## Privacy
 
-Photos are analysed on the device and are never uploaded or saved. Only questions typed on the Ask page go online.
+Scan photos are analysed on the device and are never uploaded or saved. As a guest, only questions typed on the Ask page go online. If you sign in, your profile, profile photo, answers, saved summaries and check-ins are stored online with Supabase, and you can delete the account at any time.
+
+Accounts need a one-time setup: [dermalens-web/ACCOUNTS-SETUP.md](dermalens-web/ACCOUNTS-SETUP.md).
 
 See [PROGRESS.md](PROGRESS.md) for status and open tasks.

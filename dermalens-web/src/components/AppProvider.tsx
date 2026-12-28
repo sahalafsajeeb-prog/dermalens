@@ -1,11 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { CATEGORIES } from "@/lib/catalogue";
+import { CATEGORIES, INGREDIENTS_BY_ID } from "@/lib/catalogue";
 import { generateRoutine } from "@/lib/routine";
 import { summaryLines } from "@/lib/analysis/engine";
 import { AnalysisCancelled, analyse } from "@/lib/analysis/pipeline";
 import type { Backup } from "@/lib/backup";
+import { EMPTY_DETAILS, parseDetails, type FaceDetails } from "@/lib/details";
 import {
   DEFAULT_PREFERENCES,
   DEFAULT_SETTINGS,
@@ -19,14 +20,16 @@ import {
   type Settings,
 } from "@/lib/types";
 
-// Everything lives in this browser. Settings, answers and opt-in text summaries go to
+// Everything here lives in this browser. Settings, answers and opt-in text summaries go to
 // localStorage; the photo only ever exists in memory and is dropped on clear().
+// AccountProvider copies answers, details and summaries to an account when someone signs in.
 
 const KEYS = {
   settings: "dermalens.settings.v1",
   preferences: "dermalens.preferences.v1",
   history: "dermalens.history.v1",
   today: "dermalens.today.v1",
+  details: "dermalens.details.v1",
 } as const;
 
 export type AnalysisState =
@@ -53,6 +56,10 @@ interface AppContextValue {
   updateSettings: (patch: Partial<Settings>) => void;
   preferences: Preferences | null;
   savePreferences: (p: Preferences) => void;
+  details: FaceDetails;
+  saveDetails: (d: FaceDetails) => void;
+  /** Swaps in an account's data on sign-in, or clears it on sign-out. */
+  replaceData: (data: Backup) => void;
   routine: Routine;
   history: HistoryEntry[];
   deleteHistoryEntry: (id: string) => void;
@@ -94,6 +101,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [preferences, setPreferences] = useState<Preferences | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [details, setDetails] = useState<FaceDetails>(EMPTY_DETAILS);
   const [today, setToday] = useState<TodayLog>({ date: "", steps: [] });
   const [analysis, setAnalysis] = useState<AnalysisState>({ status: "idle" });
   const [systemReduce, setSystemReduce] = useState(false);
@@ -105,6 +113,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setSettings({ ...DEFAULT_SETTINGS, ...(read<Settings>(KEYS.settings) ?? {}) });
     setPreferences(read<Preferences>(KEYS.preferences));
     setHistory(read<HistoryEntry[]>(KEYS.history) ?? []);
+    setDetails(parseDetails(read(KEYS.details)) ?? EMPTY_DETAILS);
     const log = read<TodayLog>(KEYS.today);
     if (log?.date === todayKey() && Array.isArray(log.steps)) setToday(log);
     setReady(true);
@@ -146,7 +155,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
     write(KEYS.preferences, p);
   }, []);
 
-  const routine = useMemo(() => generateRoutine(preferences ?? DEFAULT_PREFERENCES, CATEGORIES), [preferences]);
+  const saveDetails = useCallback((d: FaceDetails) => {
+    setDetails(d);
+    write(KEYS.details, d);
+  }, []);
+
+  const replaceData = useCallback((data: Backup) => {
+    setPreferences(data.preferences);
+    write(KEYS.preferences, data.preferences);
+    setDetails(data.details ?? EMPTY_DETAILS);
+    write(KEYS.details, data.details);
+    setHistory(data.history);
+    write(KEYS.history, data.history);
+  }, []);
+
+  const routine = useMemo(() => {
+    const suitable = CATEGORIES.filter((c) => !c.ingredientIds.some((i) => details.avoid.includes(i)));
+    const made = generateRoutine(preferences ?? DEFAULT_PREFERENCES, suitable);
+    if (!details.avoid.length) return made;
+    const names = details.avoid.map((i) => INGREDIENTS_BY_ID[i]?.name ?? i).join(", ");
+    const note = `You asked to avoid ${names}, so product types that typically contain them are left out. Formulas vary, so always check the label.`;
+    const extra = [note];
+    if (!made.morning.some((s) => s.role === "SUNSCREEN" && s.category)) {
+      extra.push("Every sunscreen type in our list contains something you avoid. Sunscreen still matters, so ask a pharmacist which one could suit you.");
+    }
+    return { ...made, cautions: [...extra, ...made.cautions] };
+  }, [preferences, details.avoid]);
 
   const persistHistory = (next: HistoryEntry[]) => {
     write(KEYS.history, next);
@@ -164,6 +198,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (backup.preferences) {
       setPreferences(backup.preferences);
       write(KEYS.preferences, backup.preferences);
+    }
+    if (backup.details) {
+      setDetails(backup.details);
+      write(KEYS.details, backup.details);
     }
     setHistory((h) => {
       const known = new Set(h.map((e) => e.id));
@@ -239,6 +277,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setAnalysis({ status: "idle" });
     setHistory([]);
     setPreferences(null);
+    setDetails(EMPTY_DETAILS);
     setToday({ date: "", steps: [] });
     setSettings(DEFAULT_SETTINGS);
   }, []);
@@ -249,6 +288,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     updateSettings,
     preferences,
     savePreferences,
+    details,
+    saveDetails,
+    replaceData,
     routine,
     history,
     deleteHistoryEntry,

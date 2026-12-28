@@ -18,7 +18,7 @@ const POINTS = [
   },
   {
     title: "Your privacy",
-    body: "Photos are processed in this browser and never uploaded. Photos aren't saved; short text summaries are saved on this device only if you choose.",
+    body: "Photos are processed in this browser and never uploaded. Photos aren't saved; short text summaries are saved only if you choose, on this device or in your account if you sign in.",
   },
 ];
 

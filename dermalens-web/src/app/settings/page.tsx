@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Download, PencilLine, Trash2, Upload } from "lucide-react";
+import { useAccount } from "@/components/AccountProvider";
 import { useApp } from "@/components/AppProvider";
 import { Logo } from "@/components/Pack";
 import { Button, ButtonLink, ConfirmDialog, Page, PageTitle, Panel, SectionTitle, Switch } from "@/components/ui";
@@ -23,7 +24,8 @@ const SIZES: { id: TextSize; label: string; sample: string }[] = [
 ];
 
 export default function SettingsPage() {
-  const { settings, updateSettings, preferences, history, restore, deleteAllHistory, deleteAllData } = useApp();
+  const { settings, updateSettings, preferences, details, history, restore, deleteAllHistory, deleteAllData } = useApp();
+  const place = useAccount().status === "signedIn" ? "your account and this browser" : "this browser";
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
@@ -32,7 +34,7 @@ export default function SettingsPage() {
   const [confirmAll, setConfirmAll] = useState(false);
 
   const download = () => {
-    const url = URL.createObjectURL(new Blob([serialiseBackup({ preferences, history })], { type: "application/json" }));
+    const url = URL.createObjectURL(new Blob([serialiseBackup({ preferences, details, history })], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = "dermalens-backup.json";
@@ -186,11 +188,12 @@ export default function SettingsPage() {
           <SectionTitle id="privacy-facts">How your data is handled</SectionTitle>
           <ul className="mt-4 max-w-[62ch] space-y-3 leading-relaxed">
             {[
-              "Photos are analysed in this browser. They are never uploaded.",
+              "Scan photos are analysed in this browser. They are never uploaded.",
               "The photo stays in memory and is discarded when you leave the result.",
-              "Text summaries are saved in this browser only, and only when you choose.",
+              "Text summaries are saved only when you choose. As a guest, your data stays in this browser.",
+              "If you sign in, your name, profile photo, face details, answers, saved summaries and check-ins are stored online with Supabase, where only your account can open them.",
               "The face model and its runtime are served from this site. Photo analysis calls no outside service.",
-              "Only the optional Ask page goes online: your typed question is sent to Google Gemini when you press Ask.",
+              "On the optional Ask page, your typed question is sent to Google Gemini when you press Ask.",
               "No face recognition, identity, face templates, advertising or analytics.",
             ].map((t) => (
               <li key={t}>{t}</li>
@@ -232,7 +235,7 @@ export default function SettingsPage() {
         open={confirmHistory}
         onClose={() => setConfirmHistory(false)}
         title="Delete all saved summaries?"
-        body="Every saved summary will be removed from this browser. This can't be undone."
+        body={`Every saved summary will be removed from ${place}. This can't be undone.`}
         confirmLabel="Delete"
         destructive
         onConfirm={deleteAllHistory}
@@ -241,7 +244,7 @@ export default function SettingsPage() {
         open={confirmAll}
         onClose={() => setConfirmAll(false)}
         title="Delete all data?"
-        body="Summaries, answers and settings will be removed from this browser, and you'll see the consent screen again. This can't be undone."
+        body={`Summaries, answers and face details will be removed from ${place}. Settings are reset and you'll see the consent screen again. To remove an account completely, use Delete account in your profile. This can't be undone.`}
         confirmLabel="Delete everything"
         destructive
         onConfirm={() => {

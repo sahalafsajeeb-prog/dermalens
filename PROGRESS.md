@@ -50,7 +50,7 @@ npm run build; npx next start -p 3001   # production
 
 **Done:**
 - The analysis and routine rules match the Android app exactly, using the same catalogue.
-- Storage is `localStorage` only (settings, answers, opt-in summaries). The photo stays in memory and is dropped when you leave the result.
+- Guest storage is `localStorage` only (settings, answers, details, opt-in summaries). The photo stays in memory and is dropped when you leave the result.
 - **Design** (redesigned 28 December 2026 from the SkinSense mock-up): sidebar dashboard in aloe green and sunscreen yellow, SN Pro rounded font, Light/Dark/Blush themes, two text sizes. Documented in `dermalens-web/DESIGN.md`. The Android app still has the older ivory look.
 - **Automatic face scan:** the camera opens with the Scan page, tracks the face on the device, gives live instructions (`src/lib/analysis/guide.ts`), fills the circle green and takes the photo itself. Manual capture and upload remain.
 - Daily routine checklist with a progress ring, top-bar ingredient search, and backup/restore of answers and summaries as a JSON file (no photos).
@@ -64,19 +64,16 @@ npm run build; npx next start -p 3001   # production
 - **Phone and LAN access:** `allowedDevOrigins: ["192.168.1.157"]` in `next.config.ts`. Uploads accept `image/*`, so phones can take a selfie through the file picker.
 - **Checks:** `npm run lint` and `npm run build` pass. I screenshotted the pages at 1440×900 and 390×844 and fixed what they showed.
 
-**Sharing (temporary):**
-- A Cloudflare quick tunnel serves the production server on port 3001: https://seek-round-nothing-commonwealth.trycloudflare.com
-- It works only while this PC is on and both `next start -p 3001` and the tunnel are running. Restarting gives a **new random URL**.
-- Tunnel command: `%LOCALAPPDATA%\cloudflared\cloudflared.exe tunnel --no-autoupdate --url http://localhost:3001`
-- Code changes need `npm run build` and a restart of `next start` before they appear on the link.
+**Accounts and follow-ups (28 December 2026):** optional email-code sign-in, profile photo, face details, synced records, in-app check-ins and opt-in emails, built on Supabase. Setup: `dermalens-web/ACCOUNTS-SETUP.md`. Tested against a stand-in server and a local Postgres; not yet against a real Supabase project.
 
 **Not yet verified:**
 - [ ] A real face photo end to end: MediaPipe detection, then measurements, then the results overlay and per-area values. Nothing has been tested with an actual face yet.
-- [ ] The live camera on a phone over the https tunnel.
+- [ ] The live camera on a phone.
+- [ ] Real sign-in codes, photo upload and follow-up emails, once Supabase and SMTP are set up.
 
 **To do / ideas:**
 - [ ] **Rotate the Gemini API key.** It was pasted into chat, so treat it as exposed. Create a new key in Google AI Studio, delete the old one, update `.env.local` and restart the servers.
-- [ ] Permanent link: a named Cloudflare tunnel (free account) or hosting on Vercel. If public, add a password or turn Ask off.
+- [ ] Permanent link: import the repo on Vercel with root directory `dermalens-web`.
 - [ ] If the PC's LAN IP changes, update `allowedDevOrigins` in `next.config.ts`.
 - [ ] Optional: disable Next.js telemetry with `npx next telemetry disable`.
 - [ ] Optional: fix the Impeccable setup issues it reported (`/impeccable doctor`).

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  Bell,
   FlaskConical,
   History as HistoryIcon,
   House,
@@ -14,8 +15,11 @@ import {
   ScanFace,
   Search,
   Settings as SettingsIcon,
+  UserRound,
 } from "lucide-react";
+import { useAccount } from "./AccountProvider";
 import { useApp } from "./AppProvider";
+import { Avatar } from "./Avatar";
 import { Logo } from "./Pack";
 import { Dialog } from "./ui";
 
@@ -26,12 +30,14 @@ const NAV = [
   { href: "/ingredients", label: "Ingredients", icon: FlaskConical, tab: true },
   { href: "/history", label: "History", icon: HistoryIcon, tab: true },
   { href: "/ask", label: "Ask", icon: MessageCircle, tab: false },
+  { href: "/profile", label: "Profile", icon: UserRound, tab: false },
   { href: "/settings", label: "Settings", icon: SettingsIcon, tab: false },
 ];
 
 /** Sidebar (tab bar on phones), consent gate and the persistent non-diagnostic notice (FR-10). */
 export function Shell({ children }: { children: ReactNode }) {
   const { ready, settings, reduceMotion, clearAnalysis } = useApp();
+  const { status, profile, avatarUrl, dueDay } = useAccount();
   const pathname = usePathname();
   const router = useRouter();
   const [notice, setNotice] = useState(false);
@@ -103,8 +109,9 @@ export function Shell({ children }: { children: ReactNode }) {
             <Logo />
           </Link>
           <div className="flex">
-            <Link href="/ask" aria-label="Ask a question" className="grid size-12 place-items-center rounded-full hover:bg-side-hover">
-              <MessageCircle size={21} strokeWidth={2} />
+            <BellLink due={dueDay !== null} className="hover:bg-side-hover" />
+            <Link href="/profile" aria-label="Your profile" className="grid size-12 place-items-center rounded-full hover:bg-side-hover">
+              <Avatar url={avatarUrl} name={profile?.fullName ?? ""} className="size-8 text-[1rem]" />
             </Link>
             <Link href="/settings" aria-label="Settings and privacy" className="grid size-12 place-items-center rounded-full hover:bg-side-hover">
               <SettingsIcon size={21} strokeWidth={2} />
@@ -113,8 +120,8 @@ export function Shell({ children }: { children: ReactNode }) {
         </header>
 
         {/* The ingredient guide has its own live search. */}
-        {pathname !== "/ingredients" ? (
-          <div className="mx-auto hidden w-full max-w-[76rem] items-center gap-4 px-8 pt-6 lg:flex">
+        <div className="mx-auto hidden w-full max-w-[76rem] items-center gap-3 px-8 pt-6 lg:flex">
+          {pathname !== "/ingredients" ? (
             <form
               role="search"
               className="relative w-full max-w-[28rem]"
@@ -133,12 +140,27 @@ export function Shell({ children }: { children: ReactNode }) {
                 className="min-h-12 w-full rounded-full bg-surface pr-5 pl-12 placeholder:text-muted"
               />
             </form>
+          ) : null}
+          {status === "guest" || status === "off" ? (
             <Link href="/settings" className="ml-auto inline-flex min-h-12 items-center gap-2 rounded-full px-3 text-[0.9375rem] font-semibold text-muted hover:text-ink">
               <Lock size={17} strokeWidth={2} aria-hidden />
               Stored on this device
             </Link>
-          </div>
-        ) : null}
+          ) : (
+            <span className="ml-auto" />
+          )}
+          <BellLink due={dueDay !== null} className="bg-surface hover:bg-tint" />
+          {status === "guest" ? (
+            <Link href="/signin" className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 font-bold text-on-primary hover:bg-primary-deep">
+              Sign in
+            </Link>
+          ) : status === "off" ? null : (
+            <Link href="/profile" className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-surface py-1.5 pr-5 pl-1.5 font-semibold hover:bg-tint">
+              <Avatar url={avatarUrl} name={profile?.fullName ?? ""} className="size-9 text-[1rem]" />
+              <span className="max-w-[10rem] truncate">{profile?.fullName || "Profile"}</span>
+            </Link>
+          )}
+        </div>
 
         <main id="main" className="flex-1">
           {gated ? <div aria-busy="true" className="min-h-[60vh]" /> : children}
@@ -192,5 +214,18 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </Dialog>
     </div>
+  );
+}
+
+function BellLink({ due, className }: { due: boolean; className: string }) {
+  return (
+    <Link
+      href="/updates"
+      aria-label={due ? "Updates, one check-in waiting" : "Updates"}
+      className={`relative grid size-12 shrink-0 place-items-center rounded-full ${className}`}
+    >
+      <Bell size={21} strokeWidth={2} />
+      {due ? <span className="absolute top-2.5 right-2.5 size-3 rounded-full border-2 border-surface bg-[#d9482b]" /> : null}
+    </Link>
   );
 }

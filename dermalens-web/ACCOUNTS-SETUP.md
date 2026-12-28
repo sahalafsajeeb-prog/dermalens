@@ -1,0 +1,51 @@
+# Turning on accounts, sign-in codes and follow-up emails
+
+Without these steps the app still works in guest mode. Keep every key out of chat, screenshots and Git.
+
+## 1. Create the Supabase project
+
+1. Sign in at https://supabase.com/dashboard and create a new project.
+2. Open **SQL Editor**, paste all of [`supabase/schema.sql`](supabase/schema.sql) and press **Run**.
+
+## 2. Send codes instead of links
+
+In **Authentication > Email Templates**, change the body of **both** "Magic link or OTP" and "Confirm sign up" to:
+
+```html
+<h2>Your DermaLens code</h2>
+<p>Enter this code to sign in: <strong>{{ .Token }}</strong></p>
+<p>If you didn't ask for it, ignore this email.</p>
+```
+
+Both are needed: new people get the second one, returning people get the first.
+
+## 3. Connect an email sender
+
+Supabase's own sender only emails members of your Supabase team, about 2 an hour. For everyone else, add an SMTP account in **Authentication > SMTP settings**. Any provider works. For Gmail:
+
+| Setting | Value |
+|---|---|
+| Host | `smtp.gmail.com` |
+| Port | `465` |
+| Username and sender email | your Gmail address |
+| Password | a Google **app password**, not your normal password (needs 2-Step Verification) |
+
+Recipients will see this address, so consider making a separate one for the project.
+
+## 4. Add the keys
+
+Copy the names from `.env.example` into `.env.local` and fill them in. `.env.local` may already hold your Gemini key: add to it, don't replace it. The Supabase values are in **Project Settings > API Keys**.
+
+`SUPABASE_SECRET_KEY` can read everyone's data. Never put `NEXT_PUBLIC_` in front of it.
+
+Rebuild after changing keys: `npm run build`, then start the app again.
+
+## 5. On Vercel
+
+Add the same names in **Settings > Environment Variables**, set `APP_URL` to the live address, then redeploy. `vercel.json` runs the follow-up email job once a day at about 04:00 UTC (09:30 in India). It runs only on Vercel, not on your PC.
+
+## Check it works
+
+1. Sign up with your own email, enter the code, and add a profile photo.
+2. In Supabase, open **Table Editor > profiles**: there should be one row.
+3. Sign out and in again: your details should come back.

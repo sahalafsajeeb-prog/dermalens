@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
+import { useAccount } from "@/components/AccountProvider";
 import { useApp, type AnalysisState } from "@/components/AppProvider";
 import { Button, ButtonLink, ConfirmDialog, Note, PageTitle, Tag } from "@/components/ui";
 import { ALGORITHM_LABEL } from "@/lib/analysis/engine";
@@ -149,6 +150,7 @@ function Completed({
   onDone: () => void;
 }) {
   const { saveSummary } = useApp();
+  const signedIn = useAccount().status === "signedIn";
   const { result, image, saved } = state;
   const [active, setActive] = useState<IndicatorKind | null>(null);
   const [showAreas, setShowAreas] = useState(true);
@@ -233,7 +235,7 @@ function Completed({
         open={confirmSave}
         onClose={() => setConfirmSave(false)}
         title="Save a text summary?"
-        body="DermaLens will save the date and the observations above in this browser only. The photo is not saved. You can delete summaries at any time."
+        body={`DermaLens will save the date and the observations above in ${signedIn ? "your account and this browser" : "this browser only"}. The photo is not saved. You can delete summaries at any time.`}
         confirmLabel="Save summary"
         onConfirm={saveSummary}
       />

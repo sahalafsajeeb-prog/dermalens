@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Camera, Check, ImageUp, SwitchCamera } from "lucide-react";
+import { ArrowLeft, Camera, Check, ImageUp, PencilLine, SwitchCamera } from "lucide-react";
 import { canScan, useApp } from "@/components/AppProvider";
 import { FaceGuide, type GuideTone } from "@/components/FaceGuide";
 import { Button, ButtonLink, Note, PageTitle } from "@/components/ui";
@@ -278,6 +278,10 @@ export default function ScanPage() {
               <ImageUp size={19} strokeWidth={2} aria-hidden />
               Upload a photo instead
             </Button>
+            <ButtonLink href="/profile#face" variant="secondary" className="min-h-14">
+              <PencilLine size={19} strokeWidth={2} aria-hidden />
+              Enter face details by hand
+            </ButtonLink>
             {cam === "on" && cameraCount > 1 ? (
               <Button
                 variant="quiet"

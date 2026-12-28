@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { AccountProvider } from "@/components/AccountProvider";
 import { AppProvider } from "@/components/AppProvider";
 import { Shell } from "@/components/Shell";
 import "./globals.css";
@@ -30,7 +31,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <AppProvider>
-          <Shell>{children}</Shell>
+          <AccountProvider>
+            <Shell>{children}</Shell>
+          </AccountProvider>
         </AppProvider>
       </body>
     </html>

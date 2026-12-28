@@ -64,6 +64,42 @@ export function SectionTitle({ children, id }: { children: ReactNode; id?: strin
   );
 }
 
+export const inputClass =
+  "min-h-13 w-full rounded-2xl border-2 border-line bg-surface px-4 text-[1rem] text-ink aria-invalid:border-danger";
+
+/** Label, control, then a hint or an error (read out through aria-describedby="<id>-note"). */
+export function Field({
+  id,
+  label,
+  hint,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  error?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block font-semibold">
+        {label}
+      </label>
+      {children}
+      {error ? (
+        <p id={`${id}-note`} role="alert" className="mt-1.5 text-[0.9375rem] font-semibold text-danger">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={`${id}-note`} className="mt-1.5 text-[0.9375rem] text-muted">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function Note({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <p className={`text-[0.9375rem] leading-relaxed text-muted ${className}`}>{children}</p>;
 }

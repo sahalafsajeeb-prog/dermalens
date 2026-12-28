@@ -9,16 +9,17 @@ npm install
 npm run dev      # http://localhost:3000
 ```
 
-The camera needs `localhost` or HTTPS. Everything runs on this computer:
+The camera needs `localhost` or HTTPS. Scanning runs on the device:
 
 - **Face detection**: MediaPipe Face Landmarker. The wasm runtime is in `public/mediapipe/wasm` and the model in `public/models/face_landmarker.task`. No CDN is used.
 - **Analysis**: `src/lib/analysis/engine.ts` ports the Android `img-rules-0.1` (face gate, quality gate, cheek/forehead regions, CIELAB colour spread, redness-like spread, darker-spot fraction).
 - **Routine**: `src/lib/routine.ts` ports `rules-1.0` exactly, using the same `catalogue.json` as the app.
-- **Storage**: `localStorage` holds settings, answers and opt-in text summaries only. Photos live only in memory and are dropped when you leave the result page.
+- **Storage**: guests keep settings, answers, face details and opt-in text summaries in `localStorage`. Scan photos live only in memory and are dropped when you leave the result page.
+- **Accounts (optional)**: email-code sign-in with Supabase. Answers, details, summaries, check-ins and a private profile photo are stored online under row level security. See [ACCOUNTS-SETUP.md](ACCOUNTS-SETUP.md).
 
 ## Ask (Google Gemini, optional, online)
 
-`/ask` answers general skincare questions with Google Gemini. It is the only feature that goes online.
+`/ask` answers general skincare questions with Google Gemini. Apart from optional accounts, it is the only feature that goes online.
 
 - The key lives in `.env.local` as `GEMINI_API_KEY`, which git ignores. It is read only by the server route `src/app/api/ask/route.ts`, so the browser never sees it. Never rename it to `NEXT_PUBLIC_…`.
 - `GEMINI_MODEL` defaults to `gemini-3.5-flash`. If that model is busy or retired, the route falls back to `gemini-3.5-flash-lite`.
@@ -38,6 +39,9 @@ The camera needs `localhost` or HTTPS. Everything runs on this computer:
 | `/routine` | Morning and evening steps with reasons, ingredient sheet and cautions (FR-06) |
 | `/ingredients` | Search, product types and a "suits my answers" filter; unknown ingredients say so (FR-07) |
 | `/history` | Saved summaries, delete one or all (FR-08) |
+| `/signin` | Sign in or sign up with a one-time email code |
+| `/profile` | Profile photo, name, email updates, records, and face details entered by hand |
+| `/updates` | Routine follow-ups on days 3, 7, 14 and 28, then every four weeks |
 | `/settings` | Photo consent, rules-only mode, reduce motion, delete data, about (FR-09) |
 
 ## Checks

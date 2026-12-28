@@ -110,7 +110,11 @@ export function generateRoutine(p: Preferences, catalogue: ProductCategory[]): R
 
   const standard = p.routineLength === "STANDARD";
   const morning: RoutineStep[] = [step("CLEANSER", cleanserReason(p, true))];
-  if (standard) morning.push(step("HYDRATING_SERUM", HYDRATING_REASON));
+  if (standard) {
+    // Optional step: left out when the person avoids what these serums contain.
+    const h = step("HYDRATING_SERUM", HYDRATING_REASON);
+    if (h.category) morning.push(h);
+  }
   morning.push(step("MOISTURISER", moisturiserReason(p)), step("SUNSCREEN", SUNSCREEN_REASON));
 
   const evening: RoutineStep[] = [step("CLEANSER", cleanserReason(p, false))];

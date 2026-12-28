@@ -18,14 +18,15 @@ This web app is a **companion demo** to the primary Android app (`../DermaLens`,
 
 ## Positioning
 
-Honesty over impressiveness. Everything runs on the user's device, photos are never uploaded or stored, the app abstains rather than guesses on poor images, and it never diagnoses, grades, or infers skin type, age or ethnicity. The routine comes from the user's own answers, not the photo.
+Honesty over impressiveness. Scanning runs on the user's device, scan photos are never uploaded or stored, an account is optional, the app abstains rather than guesses on poor images, and it never diagnoses, grades, or infers skin type, age or ethnicity. The routine comes from the user's own answers, not the photo.
 
 ## Operating Context
 
 - Run locally only (`npm run dev` / `npm start` on localhost) for demos; not deployed.
 - Camera via browser `getUserMedia` (works on localhost), plus file upload.
-- Face detection: MediaPipe Face Landmarker (Apache-2.0) with the model file bundled in the site and run in the browser. No external inference API, no backend.
-- Persistence in the browser only (localStorage): preferences, settings, opt-in text summaries.
+- Face detection: MediaPipe Face Landmarker (Apache-2.0) with the model file bundled in the site and run in the browser. No external inference API.
+- Guests: persistence in the browser only (localStorage). Signed-in users: profile, profile photo, answers, face details, opt-in summaries and check-ins in Supabase, protected by row level security.
+- Follow-up emails are opt-in and sent by a daily Vercel Cron job.
 
 ## Capabilities and Constraints
 
@@ -37,6 +38,7 @@ Mirrors SRS FR-01..FR-10 and the Android implementation:
 - Rules-based routine (rule set `rules-1.0`): AM gentle cleanser → moisturiser → SPF 30+; PM cleanser → moisturiser; fragrance excluded for sensitivity; actives excluded for very sensitive skin; patch-test and clinician-referral cautions always shown.
 - Ingredient catalogue with source notes; unknown ingredients say "not in catalogue" rather than inventing facts; sample entries labelled.
 - History: text summaries only, saved only on explicit confirmation; delete one / delete all.
+- Profile: name, photo, age (self-reported, 18+), goals and ingredients to avoid. Only the questionnaire answers and avoided ingredients change the routine.
 - Settings: photo consent, rules-only mode, reduce motion, delete all data.
 - Terminology: "colour variation", "spot-like contrast", "redness-leaning difference"; never acne, pigmentation disorder, inflammation, or severity scores.
 
@@ -57,7 +59,7 @@ Mirrors SRS FR-01..FR-10 and the Android implementation:
 1. Abstain rather than guess: a rejected photo with clear guidance beats a weak result.
 2. Describe, never diagnose.
 3. Self-reported answers drive recommendations; the photo never does.
-4. Nothing leaves the device; nothing is kept without explicit consent.
+4. Scan photos never leave the device. Other data goes online only when someone signs in or uses Ask; nothing is kept without explicit consent.
 5. Show the measurement honestly, limitations included.
 
 ## Accessibility & Inclusion

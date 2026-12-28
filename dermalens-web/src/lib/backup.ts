@@ -1,17 +1,11 @@
-import {
-  BUDGET_LABEL,
-  FRAGRANCE_LABEL,
-  LENGTH_LABEL,
-  SENSITIVITY_LABEL,
-  SKIN_TYPE_LABEL,
-  type HistoryEntry,
-  type Preferences,
-} from "./types";
+import { parseDetails, parsePreferences, type FaceDetails } from "./details";
+import type { HistoryEntry, Preferences } from "./types";
 
-// A backup is a plain JSON file the user keeps. It holds answers and text summaries, never photos.
+// A backup is a plain JSON file the user keeps. It holds answers, details and text summaries, never photos.
 
 export interface Backup {
   preferences: Preferences | null;
+  details: FaceDetails | null;
   history: HistoryEntry[];
 }
 
@@ -22,21 +16,7 @@ export function serialiseBackup(b: Backup): string {
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
 
-function parsePreferences(v: unknown): Preferences | null {
-  if (!isRecord(v)) return null;
-  const allowed: Record<keyof Preferences, Record<string, string>> = {
-    skinType: SKIN_TYPE_LABEL,
-    sensitivity: SENSITIVITY_LABEL,
-    fragrance: FRAGRANCE_LABEL,
-    budget: BUDGET_LABEL,
-    routineLength: LENGTH_LABEL,
-  };
-  const keys = Object.keys(allowed) as (keyof Preferences)[];
-  if (!keys.every((k) => typeof v[k] === "string" && Object.hasOwn(allowed[k], v[k] as string))) return null;
-  return Object.fromEntries(keys.map((k) => [k, v[k]])) as unknown as Preferences;
-}
-
-function isEntry(v: unknown): v is HistoryEntry {
+export function isEntry(v: unknown): v is HistoryEntry {
   return (
     isRecord(v) &&
     typeof v.id === "string" &&
@@ -58,5 +38,9 @@ export function parseBackup(text: string): Backup | null {
     return null;
   }
   if (!isRecord(raw) || raw.app !== "dermalens" || !Array.isArray(raw.history)) return null;
-  return { preferences: parsePreferences(raw.preferences), history: raw.history.filter(isEntry) };
+  return {
+    preferences: parsePreferences(raw.preferences),
+    details: parseDetails(raw.details),
+    history: raw.history.filter(isEntry),
+  };
 }
