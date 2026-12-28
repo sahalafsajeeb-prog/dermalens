@@ -9,7 +9,19 @@ There are two apps:
 | | Folder | Status |
 |---|---|---|
 | Android app (main SRS deliverable) | `DermaLens/` | Code complete, **never compiled** (this PC has no JDK or Android SDK) |
-| Web companion demo | `dermalens-web/` | Built, lint and build pass, running and shared |
+| Web companion demo | `dermalens-web/` | Live at https://dermalens-flax.vercel.app; sign-in waits on the database tables |
+
+## Work history
+
+| Date | Work |
+|---|---|
+| 28 Dec 2026 | Ran the web app locally and checked every page |
+| 28 Dec 2026 | Redesigned the web app: sidebar layout, green and yellow colours, rounded font, three themes |
+| 28 Dec 2026 | Added the automatic face scan with live guidance and the green fill |
+| 28 Dec 2026 | Published the project to GitHub (`3966748`) |
+| 28 Dec 2026 | Added email-code sign-in, profiles, profile photo, manual face details, routine follow-ups and opt-in emails (`ce2a99e`) |
+| 28 Dec 2026 | Deployed to Vercel. All pages, the 13 guest checks and a simulated face scan passed on the live site |
+| 28 Dec 2026 | Connected a Supabase project locally and on Vercel. The database tables are not created yet |
 
 ---
 
@@ -46,10 +58,10 @@ npm run dev            # http://localhost:3000  (phone on same Wi-Fi: http://192
 npm run build; npx next start -p 3001   # production
 ```
 
-**Screens:** `/welcome` (consent), `/` (home), `/scan`, `/scan/result`, `/routine`, `/routine/answers`, `/ingredients`, `/history`, `/settings`, `/ask`.
+**Screens:** `/welcome` (consent), `/` (home), `/scan`, `/scan/result`, `/routine`, `/routine/answers`, `/ingredients`, `/history`, `/settings`, `/ask`, `/signin`, `/profile`, `/updates`.
 
 **Done:**
-- The analysis and routine rules match the Android app exactly, using the same catalogue.
+- The analysis and routine rules come from the Android app and use the same catalogue. The web app can also leave out ingredients the person avoids.
 - Guest storage is `localStorage` only (settings, answers, details, opt-in summaries). The photo stays in memory and is dropped when you leave the result.
 - **Design** (redesigned 28 December 2026 from the SkinSense mock-up): sidebar dashboard in aloe green and sunscreen yellow, SN Pro rounded font, Light/Dark/Blush themes, two text sizes. Documented in `dermalens-web/DESIGN.md`. The Android app still has the older ivory look.
 - **Automatic face scan:** the camera opens with the Scan page, tracks the face on the device, gives live instructions (`src/lib/analysis/guide.ts`), fills the circle green and takes the photo itself. Manual capture and upload remain.
@@ -64,16 +76,20 @@ npm run build; npx next start -p 3001   # production
 - **Phone and LAN access:** `allowedDevOrigins: ["192.168.1.157"]` in `next.config.ts`. Uploads accept `image/*`, so phones can take a selfie through the file picker.
 - **Checks:** `npm run lint` and `npm run build` pass. I screenshotted the pages at 1440×900 and 390×844 and fixed what they showed.
 
-**Accounts and follow-ups (28 December 2026):** optional email-code sign-in, profile photo, face details, synced records, in-app check-ins and opt-in emails, built on Supabase. Setup: `dermalens-web/ACCOUNTS-SETUP.md`. Tested against a stand-in server and a local Postgres; not yet against a real Supabase project.
+**Accounts and follow-ups (28 December 2026):** optional email-code sign-in, profile photo, face details, synced records, in-app check-ins and opt-in emails, built on Supabase. Setup: `dermalens-web/ACCOUNTS-SETUP.md`. Tested against a stand-in server and a local Postgres; the real Supabase project responds, but sign-in has not been tested on it.
 
 **Not yet verified:**
 - [ ] A real face photo end to end: MediaPipe detection, then measurements, then the results overlay and per-area values. Nothing has been tested with an actual face yet.
 - [ ] The live camera on a phone.
-- [ ] Real sign-in codes, photo upload and follow-up emails, once Supabase and SMTP are set up.
+- [ ] Real sign-in codes, photo upload and follow-up emails.
 
 **To do / ideas:**
-- [ ] **Rotate the Gemini API key.** It was pasted into chat, so treat it as exposed. Create a new key in Google AI Studio, delete the old one, update `.env.local` and restart the servers.
-- [ ] Permanent link: import the repo on Vercel with root directory `dermalens-web`.
+- [ ] Run `dermalens-web/supabase/schema.sql` in the Supabase SQL Editor. **Sign-in does not work until this is done.**
+- [ ] Put `{{ .Token }}` in both Supabase email templates, so people get a code instead of a link.
+- [ ] Connect an SMTP sender in Supabase, so codes reach people outside the project team.
+- [ ] Add the mail settings, `APP_URL` and `CRON_SECRET` on Vercel for follow-up emails.
+- [ ] Create fresh Gemini and Supabase secret keys before sharing the site, then update `.env.local` and Vercel.
+- [x] Permanent link: https://dermalens-flax.vercel.app
 - [ ] If the PC's LAN IP changes, update `allowedDevOrigins` in `next.config.ts`.
 - [ ] Optional: disable Next.js telemetry with `npx next telemetry disable`.
 - [ ] Optional: fix the Impeccable setup issues it reported (`/impeccable doctor`).
@@ -90,5 +106,6 @@ npm run build; npx next start -p 3001   # production
 | Web product and design notes | `dermalens-web/PRODUCT.md`, `dermalens-web/DESIGN.md`, `dermalens-web/.impeccable/surfaces/` |
 | Analysis engine (web) | `dermalens-web/src/lib/analysis/engine.ts`, `pipeline.ts` |
 | Routine rules (web) | `dermalens-web/src/lib/routine.ts` |
+| Accounts setup and database | `dermalens-web/ACCOUNTS-SETUP.md`, `dermalens-web/supabase/schema.sql` |
 | Gemini route | `dermalens-web/src/app/api/ask/route.ts` |
 | Screenshots | `dermalens-web/.impeccable/review/` |
