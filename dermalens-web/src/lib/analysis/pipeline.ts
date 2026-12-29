@@ -1,7 +1,8 @@
 "use client";
 
-import type { FaceLandmarker as FaceLandmarkerType } from "@mediapipe/tasks-vision";
+import type { FaceLandmarker as FaceLandmarkerType, FaceLandmarkerResult } from "@mediapipe/tasks-vision";
 import type { AnalysisOutcome, AnalysisStage, DetectedFace, Point, QualityIssue } from "../types";
+import type { FaceFit } from "../hair";
 import { Q, WORKING_MAX_SIDE, faceGate, qualityGate, runEngine, type PixelImage } from "./engine";
 
 // Browser-side pipeline. MediaPipe Face Landmarker (Apache-2.0) runs from files bundled
@@ -47,7 +48,10 @@ const IDX = {
 
 async function locateFaces(canvas: HTMLCanvasElement): Promise<DetectedFace[]> {
   const landmarker = await getLandmarker();
-  const result = landmarker.detect(canvas);
+  return describeFaces(landmarker.detect(canvas), canvas);
+}
+
+function describeFaces(result: FaceLandmarkerResult, canvas: HTMLCanvasElement): DetectedFace[] {
   const w = canvas.width;
   const h = canvas.height;
   return result.faceLandmarks.map((points) => {
@@ -169,4 +173,31 @@ export async function checkCapture(canvas: HTMLCanvasElement): Promise<QualityIs
   const faces = await locateFaces(canvas);
   const issues = faceGate(faces, canvas.width, canvas.height);
   return issues.length ? issues : qualityGate(pixels(canvas), faces[0].box).issues;
+}
+// Outer edge of the face mesh, in order.
+const FACE_OVAL = [
+  10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93,
+  234, 127, 162, 21, 54, 103, 67, 109,
+];
+
+/** Outline and proportions for the hairstyle page. Only distances are measured; nothing is stored. */
+export async function measureFace(canvas: HTMLCanvasElement): Promise<{ issues: QualityIssue[] } | { fit: FaceFit }> {
+  if (Math.min(canvas.width, canvas.height) < Q.MIN_IMAGE_SIDE) return { issues: ["UNSUPPORTED_IMAGE"] };
+  const landmarker = await getLandmarker();
+  const result = landmarker.detect(canvas);
+  const issues = faceGate(describeFaces(result, canvas), canvas.width, canvas.height);
+  if (issues.length) return { issues };
+  const at = (i: number): Point => ({ x: result.faceLandmarks[0][i].x * canvas.width, y: result.faceLandmarks[0][i].y * canvas.height });
+  const span = (a: number, b: number) => Math.hypot(at(a).x - at(b).x, at(a).y - at(b).y);
+  const cheeks = span(234, 454);
+  return {
+    fit: {
+      top: at(10),
+      chin: at(152),
+      left: at(234),
+      right: at(454),
+      oval: FACE_OVAL.map(at),
+      ratios: { length: span(10, 152) / cheeks, jaw: span(172, 397) / cheeks, forehead: span(54, 284) / cheeks },
+    },
+  };
 }

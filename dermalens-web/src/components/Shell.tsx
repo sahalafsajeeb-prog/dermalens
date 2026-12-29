@@ -13,6 +13,7 @@ import {
   Lock,
   MessageCircle,
   ScanFace,
+  Scissors,
   Search,
   Settings as SettingsIcon,
   ShoppingBag,
@@ -28,7 +29,8 @@ const NAV = [
   { href: "/", label: "Home", icon: House, tab: true },
   { href: "/scan", label: "Scan", icon: ScanFace, tab: true },
   { href: "/routine", label: "Routine", icon: ListChecks, tab: true },
-  { href: "/ingredients", label: "Ingredients", icon: FlaskConical, tab: true },
+  { href: "/hairstyle", label: "Hairstyle", icon: Scissors, tab: true },
+  { href: "/ingredients", label: "Ingredients", icon: FlaskConical, tab: false },
   { href: "/store", label: "Store", icon: ShoppingBag, tab: true },
   { href: "/history", label: "History", icon: HistoryIcon, tab: false },
   { href: "/ask", label: "Ask", icon: MessageCircle, tab: false },
@@ -46,10 +48,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [notice, setNotice] = useState(false);
   const onWelcome = pathname === "/welcome";
+  // The dashboard can be looked at first; opening any module asks for agreement, then returns there.
+  const open = onWelcome || pathname === "/";
 
   useEffect(() => {
-    if (ready && !settings.onboardingComplete && !onWelcome) router.replace("/welcome");
-  }, [ready, settings.onboardingComplete, onWelcome, router]);
+    if (ready && !settings.onboardingComplete && !open) router.replace(`/welcome?next=${encodeURIComponent(pathname)}`);
+  }, [ready, settings.onboardingComplete, open, pathname, router]);
 
   // Privacy: the photo is dropped from memory once the visitor leaves the result.
   // Looking at a suggested product in the store keeps it, so they can come back.
@@ -59,7 +63,7 @@ export function Shell({ children }: { children: ReactNode }) {
     previousPath.current = pathname;
   }, [pathname, clearAnalysis]);
 
-  const gated = !ready || (!settings.onboardingComplete && !onWelcome);
+  const gated = !ready || (!settings.onboardingComplete && !open);
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
   if (onWelcome) {
@@ -147,16 +151,16 @@ export function Shell({ children }: { children: ReactNode }) {
             </form>
           ) : null}
           {status === "guest" || status === "off" ? (
-            <Link href="/settings" className="ml-auto inline-flex min-h-12 items-center gap-2 rounded-full px-3 text-[0.9375rem] font-semibold text-muted hover:text-ink">
+            <Link href="/settings" className="ml-auto inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full px-3 text-[0.9375rem] font-semibold text-muted hover:text-ink">
               <Lock size={17} strokeWidth={2} aria-hidden />
-              Stored on this device
+              <span className="sr-only xl:not-sr-only">Stored on this device</span>
             </Link>
           ) : (
             <span className="ml-auto" />
           )}
           <BellLink due={dueDay !== null} className="bg-surface hover:bg-tint" />
           {status === "guest" ? (
-            <Link href="/signin" className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 font-bold text-on-primary hover:bg-primary-deep">
+            <Link href="/signin" className="inline-flex min-h-12 shrink-0 items-center rounded-full bg-primary px-6 font-bold text-on-primary hover:bg-primary-deep">
               Sign in
             </Link>
           ) : status === "off" ? null : (
@@ -206,7 +210,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="space-y-4 leading-relaxed">
           <p>
             DermaLens is a student prototype. It describes simple colour and contrast measurements in a photo and
-            suggests a general skincare routine from your answers and, if you choose, your last scan. The store is a demo: nothing is sold.
+            suggests a general skincare routine from your answers and, if you choose, your last scan. Hairstyle ideas come from an estimate of your face shape. The store is a demo: nothing is sold.
           </p>
           <p>
             It is not a medical device. It does not diagnose, identify skin conditions or recommend treatment, and its

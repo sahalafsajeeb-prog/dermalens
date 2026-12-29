@@ -73,7 +73,7 @@ function writeLink(link: Link | null) {
 function bringAlong(cloud: FaceDetails, guest: FaceDetails | null): FaceDetails {
   if (!guest) return cloud;
   const newer = guest.scan && (!cloud.scan || guest.scan.timestamp > cloud.scan.timestamp);
-  return { ...cloud, scan: newer ? guest.scan : cloud.scan, plan: cloud.plan ?? guest.plan };
+  return { ...cloud, scan: newer ? guest.scan : cloud.scan, plan: cloud.plan ?? guest.plan, hair: cloud.hair ?? guest.hair };
 }
 
 const NOTHING = { preferences: null, details: null, history: [] };

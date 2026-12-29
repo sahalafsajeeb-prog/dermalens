@@ -10,7 +10,7 @@ import type { StepRole } from "@/lib/types";
 const POINTS = [
   {
     title: "What it does",
-    body: "Builds a simple morning and evening routine from your answers, explains common ingredients, and can describe basic colour and contrast in a well-lit selfie.",
+    body: "Builds a simple morning and evening routine from your answers, explains common ingredients, describes basic colour and contrast in a well-lit selfie, and suggests hairstyles for your face shape.",
   },
   {
     title: "What it doesn't do",
@@ -33,7 +33,9 @@ export default function WelcomePage() {
 
   const finish = (photos: boolean) => {
     updateSettings({ onboardingComplete: true, photoAnalysisAllowed: photos, adultConfirmed: photos });
-    router.replace("/");
+    // Back to whatever they were opening. Only plain paths on this site are followed.
+    const next = new URLSearchParams(window.location.search).get("next") ?? "/";
+    router.replace(/^\/[a-z][a-z/-]*$/.test(next) && (photos || next !== "/scan") ? next : "/");
   };
 
   return (

@@ -1,4 +1,5 @@
 import { INGREDIENTS_BY_ID } from "./catalogue";
+import { HAIR_LENGTH_LABEL, HAIR_TYPE_LABEL, SHAPE_TEXT, STYLES_BY_ID, type HairChoices } from "./hair";
 import { PRODUCTS_BY_ID } from "./store";
 import {
   BUDGET_LABEL,
@@ -36,6 +37,7 @@ export interface FaceDetails {
   scan: ScanSummary | null;
   plan: CustomPlan | null;
   reminders: Reminders | null;
+  hair: HairChoices | null;
 }
 
 export interface ScanSummary {
@@ -67,7 +69,7 @@ export interface Reminders {
 export const MAX_STEPS = 8;
 export const MAX_STEP_NAME = 60;
 
-export const EMPTY_DETAILS: FaceDetails = { birthYear: null, goals: [], avoid: [], scan: null, plan: null, reminders: null };
+export const EMPTY_DETAILS: FaceDetails = { birthYear: null, goals: [], avoid: [], scan: null, plan: null, reminders: null, hair: null };
 export const MIN_AGE = 18;
 
 /** Age reached this calendar year. */
@@ -120,6 +122,17 @@ function parseReminders(v: unknown): Reminders | null {
   return am || pm ? { am, pm, tz: v.tz } : null;
 }
 
+function parseHair(v: unknown): HairChoices | null {
+  if (!isRecord(v) || typeof v.shape !== "string" || !Object.hasOwn(SHAPE_TEXT, v.shape)) return null;
+  const known = <T extends string>(x: unknown, labels: Record<T, string>) => (typeof x === "string" && Object.hasOwn(labels, x) ? (x as T) : null);
+  return {
+    shape: v.shape as HairChoices["shape"],
+    type: known(v.type, HAIR_TYPE_LABEL),
+    length: known(v.length, HAIR_LENGTH_LABEL),
+    saved: [...new Set(Array.isArray(v.saved) ? v.saved : [])].filter((id): id is string => typeof id === "string" && Object.hasOwn(STYLES_BY_ID, id)),
+  };
+}
+
 /** Stored or imported data is checked field by field; anything unknown is dropped. */
 export function parseDetails(v: unknown): FaceDetails | null {
   if (!isRecord(v)) return null;
@@ -131,6 +144,7 @@ export function parseDetails(v: unknown): FaceDetails | null {
     scan: parseScan(v.scan),
     plan: parsePlan(v.plan),
     reminders: parseReminders(v.reminders),
+    hair: parseHair(v.hair),
   };
 }
 

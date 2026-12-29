@@ -21,7 +21,7 @@ OWN-WORLD: Aloe green (#435A22, sidebar #2A3620) and sunscreen yellow (#FFD65C) 
 
 STORY: The visitor sees which steps are left today, scans or answers five questions, and reads plain observations with limits stated.
 
-FIRST VIEWPORT: Sidebar left; yellow banner with greeting, "Scan face" and the shelf; four shortcuts below; right column with the step ring, checklist and one tip.
+FIRST VIEWPORT: Sidebar left; the yellow scan tile is largest, with today's routine and its shelf beside it; then one coloured tile per module (hairstyles coral, store sky, ingredients leaf, Ask pink, history green), each showing real content. Colourful dashboard asked for by the owner on 29 December 2026.
 
 FORM: Layout pinned by the owner's mock-up. seed: none (pinned): "Redesign the entire ui in this screenshot but don't not use purple colour, instead use a non ai looking colour also font should be professional and round".
 

@@ -1,165 +1,218 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { Camera, Check, History, ListChecks, MessageCircle, Moon, ShoppingBag, Sun } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowRight, Camera, Check, Moon, Sun } from "lucide-react";
 import { canScan, useApp } from "@/components/AppProvider";
+import { HairDrawing } from "@/components/HairDrawing";
 import { Pack } from "@/components/Pack";
 import { StepList, stepId, type Period } from "@/components/StepList";
-import { ButtonLink, Panel, SectionTitle } from "@/components/ui";
+import { ButtonLink } from "@/components/ui";
+import { SHAPE_TEXT, STYLES_BY_ID, suggestStyles } from "@/lib/hair";
+import { noticedIn } from "@/lib/plan";
+import { PRODUCTS_BY_ID, productPhoto } from "@/lib/store";
+import { INDICATOR_TEXT } from "@/lib/types";
 
+const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" });
+const SHOWCASE = ["cerave-hydrating-cleanser", "ordinary-hyaluronic-acid", "lrp-anthelios-xl"];
+
+/** The dashboard: the face scan first, then one coloured tile per module, each showing its own content. */
 export default function HomePage() {
-  const { settings, preferences, routine, suggested, history, doneToday } = useApp();
-  const scanOn = canScan(settings);
+  const { settings, preferences, routine, scan, details, history, doneToday } = useApp();
+  // Before the first agreement the button still leads to the scan; the consent page comes in between.
+  const scanOn = canScan(settings) || !settings.onboardingComplete;
   const hour = new Date().getHours();
   const period: Period = hour < 16 ? "am" : "pm";
   const steps = period === "am" ? routine.morning : routine.evening;
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  const done = steps.map((s) => doneToday.includes(stepId(period, s)));
+  const done = steps.filter((s) => doneToday.includes(stepId(period, s))).length;
+  const noticed = scan ? noticedIn(scan) : [];
 
-  const links = [
-    { href: "/routine", icon: ListChecks, title: "Full routine", body: "Morning and evening, with reasons" },
-    { href: "/store", icon: ShoppingBag, title: "Store", body: "Cleansers, serums, sunscreen" },
-    {
-      href: "/history",
-      icon: History,
-      title: "History",
-      body: history.length ? `${history.length} saved ${history.length === 1 ? "summary" : "summaries"}` : "Nothing saved yet",
-    },
-    { href: "/ask", icon: MessageCircle, title: "Ask", body: "Answered online by Gemini" },
-  ];
+  const hair = details.hair;
+  const heads = hair
+    ? [...new Set([...hair.saved, ...suggestStyles(hair.shape, hair.type, hair.length).map((m) => m.style.id)])].slice(0, 3)
+    : ["quiff", "fringe-bob", "round-afro"];
 
   return (
-    <div className="mx-auto grid max-w-[76rem] gap-5 px-4 pt-4 pb-10 sm:px-8 lg:pt-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="flex min-w-0 flex-col gap-5">
-        <section
-          aria-labelledby="home-title"
-          className="grid flex-1 overflow-hidden rounded-[1.75rem] bg-banner text-banner-ink md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
-        >
-          <div className="self-center p-7 sm:p-10 md:pr-4">
-            <h1 id="home-title" className="text-[clamp(2.25rem,4.4vw,3.375rem)] leading-[1.05] font-extrabold tracking-[-0.03em]">
-              {greeting}.
-            </h1>
-            <p className="mt-4 max-w-[34ch] text-[1.125rem] leading-relaxed">
-              {scanOn
-                ? "Take a well-lit selfie and DermaLens describes what it can measure, and says so when it can’t."
-                : settings.rulesOnlyMode
-                  ? "Rules-only mode is on. Your routine comes from your answers, and no photos are used."
-                  : "Photo analysis is off. Your routine and the ingredient guide work fully without it."}
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              {scanOn ? (
-                <ButtonLink href="/scan" className="min-h-14 px-7 text-[1.0625rem]">
-                  <Camera size={20} strokeWidth={2} aria-hidden />
-                  Scan face
-                </ButtonLink>
-              ) : null}
-              {!preferences ? (
-                <ButtonLink href="/routine/answers" variant={scanOn ? "onBanner" : "primary"} className="min-h-14">
-                  Answer 5 questions
-                </ButtonLink>
-              ) : null}
-              {!scanOn ? (
-                <ButtonLink href="/settings" variant="onBanner" className="min-h-14">
-                  Change in settings
-                </ButtonLink>
-              ) : null}
-            </div>
-            {scanOn ? <p className="mt-4 text-[0.9375rem]">Your photo is never uploaded or saved.</p> : null}
-          </div>
-
-          <Shelf period={period}>
-            {steps.map((s, i) => (
-              <li key={stepId(period, s)} className="relative min-w-0 max-w-[8.5rem] flex-1">
-                <Pack role={s.role} className="block h-auto w-full" />
-                {done[i] ? (
-                  <span className="fade-in absolute right-0 bottom-1 grid size-8 place-items-center rounded-full bg-[#435a22] text-white">
-                    <Check size={18} strokeWidth={3} aria-hidden />
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </Shelf>
-        </section>
-
-        <nav aria-label="Shortcuts" className="grid grid-cols-2 overflow-hidden rounded-[1.5rem] bg-surface md:grid-cols-4">
-          {links.map(({ href, icon: Icon, title, body }) => (
-            <Link key={href} href={href} className="p-5 transition-colors duration-200 hover:bg-tint">
-              <Icon size={24} strokeWidth={2} aria-hidden className="text-primary" />
-              <span className="mt-3 block text-[1.0625rem] font-bold">{title}</span>
-              <span className="mt-0.5 block text-[0.875rem] leading-snug text-muted">{body}</span>
-            </Link>
-          ))}
-        </nav>
-      </div>
-
-      <div className="grid content-start gap-5 md:grid-cols-2 xl:grid-cols-1">
-        <Panel aria-labelledby="today-title">
-          <div className="flex items-center gap-2.5">
-            {period === "am" ? <Sun size={22} strokeWidth={2} aria-hidden /> : <Moon size={22} strokeWidth={2} aria-hidden />}
-            <SectionTitle id="today-title">{period === "am" ? "Morning routine" : "Evening routine"}</SectionTitle>
-          </div>
-          <ProgressRing done={done} />
-          <StepList steps={steps} period={period} />
-        </Panel>
-        <section aria-labelledby="tip-title" className="rounded-[1.5rem] bg-tint p-6">
-          <SectionTitle id="tip-title">{period === "am" ? "Before you go out" : "Trying something new?"}</SectionTitle>
-          <p className="mt-2 leading-relaxed">
-            {period === "am" ? suggested.morning.find((s) => s.role === "SUNSCREEN")?.reason : routine.cautions[0]}
+    <div className="mx-auto grid max-w-[76rem] gap-4 px-4 pt-4 pb-10 sm:gap-5 sm:px-8 md:grid-cols-6 lg:pt-6 xl:grid-cols-12">
+      <section aria-labelledby="home-title" className="grid overflow-hidden rounded-[1.75rem] bg-banner text-banner-ink sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:col-span-6 xl:col-span-8">
+        <div className="self-center p-7 sm:py-10 sm:pr-2 sm:pl-10">
+          <p className="text-[1.125rem] font-semibold">{greeting}</p>
+          <h1 id="home-title" className="mt-1 text-[clamp(2.375rem,4.4vw,3.5rem)] leading-[1.02] font-extrabold tracking-[-0.03em]">
+            {scan ? "Ready for a new scan?" : "Scan your face"}
+          </h1>
+          <p className="mt-4 max-w-[34ch] text-[1.0625rem] leading-relaxed">
+            {!scanOn
+              ? "Photos are off. Everything else works without them."
+              : scan
+                ? `Last scan ${day.format(scan.timestamp)}. ${noticed.length ? `Stood out: ${noticed.slice(0, 2).map((k) => INDICATOR_TEXT[k].title.toLowerCase()).join(", ")}.` : "Nothing stood out."}`
+                : "See what your photo shows, then get a routine that fits."}
           </p>
-        </section>
-      </div>
+          <div className="mt-7 flex flex-wrap gap-3">
+            {scanOn ? (
+              <ButtonLink href="/scan" className="min-h-14 px-8 text-[1.125rem]">
+                <Camera size={21} strokeWidth={2} aria-hidden />
+                Scan face
+              </ButtonLink>
+            ) : (
+              <ButtonLink href="/settings" className="min-h-14 px-8">
+                Open settings
+              </ButtonLink>
+            )}
+            {!preferences ? (
+              <ButtonLink href="/routine/answers" variant="onBanner" className="min-h-14">
+                Answer 5 questions
+              </ButtonLink>
+            ) : null}
+          </div>
+          {scanOn ? <p className="mt-4 text-[0.9375rem]">Your photo is never uploaded.</p> : null}
+        </div>
+        <ScanScene />
+      </section>
+
+      <section
+        aria-labelledby="today-title"
+        className={`flex flex-col rounded-[1.75rem] p-6 md:col-span-3 xl:col-span-4 ${period === "am" ? "bg-day" : "bg-dusk"}`}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="today-title" className="flex items-center gap-2.5 text-[1.3125rem] leading-tight font-bold tracking-[-0.01em]">
+            {period === "am" ? <Sun size={23} strokeWidth={2} aria-hidden /> : <Moon size={23} strokeWidth={2} aria-hidden />}
+            {period === "am" ? "Morning routine" : "Evening routine"}
+          </h2>
+          <p aria-live="polite" className="tabular shrink-0 font-semibold">
+            {done} of {steps.length} done
+          </p>
+        </div>
+        <Shelf>
+          {steps.map((s) => (
+            <li key={stepId(period, s)} className="relative max-w-[6rem] min-w-0 flex-1">
+              <Pack role={s.role} className="block h-auto w-full" />
+              {doneToday.includes(stepId(period, s)) ? (
+                <span className="fade-in absolute right-0 bottom-1 grid size-7 place-items-center rounded-full bg-[#435a22] text-white">
+                  <Check size={16} strokeWidth={3} aria-hidden />
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </Shelf>
+        <div className="mb-6">
+          <StepList steps={steps} period={period} />
+        </div>
+        <ButtonLink href="/routine" className="mt-auto">
+          Open my routine
+        </ButtonLink>
+      </section>
+
+      <Tile
+        href="/hairstyle"
+        title="Hairstyles"
+        body={
+          hair
+            ? hair.saved.length
+              ? `Saved: ${hair.saved.map((id) => STYLES_BY_ID[id].name).slice(0, 2).join(", ")}`
+              : `For your ${SHAPE_TEXT[hair.shape].name.toLowerCase()} face shape`
+            : "Find a cut that suits your face"
+        }
+        className="bg-hair text-hair-ink hover:bg-hair-deep md:col-span-3 xl:col-span-5"
+      >
+        <div className="flex items-end justify-center gap-1 px-4" aria-hidden>
+          {heads.map((id, i) => (
+            <HairDrawing key={id} styleId={id} shape={hair?.shape ?? "OVAL"} className={`min-w-0 flex-1 ${i === 1 ? "h-48" : "h-40"}`} />
+          ))}
+        </div>
+      </Tile>
+
+      <Tile href="/store" title="Store" body="Demo shop, nothing is sold" className="bg-shop text-shop-ink hover:bg-shop-deep md:col-span-6 xl:col-span-4">
+        <div className="flex gap-2.5 px-6 pb-6" aria-hidden>
+          {SHOWCASE.map((id) => (
+            <span key={id} className="block min-w-0 flex-1 rounded-2xl bg-white p-2.5">
+              <Image src={productPhoto(PRODUCTS_BY_ID[id])} alt="" width={600} height={600} unoptimized className="mx-auto h-28 w-full object-contain" />
+            </span>
+          ))}
+        </div>
+      </Tile>
+
+      <Tile href="/ingredients" title="Ingredients" body="What each one does" className="bg-leaf text-leaf-ink hover:bg-leaf-deep md:col-span-2 xl:col-span-3">
+        <p className="flex flex-wrap gap-2 px-6 pb-6 text-[0.9375rem] font-semibold" aria-hidden>
+          {["Niacinamide", "Ceramides", "Glycerin", "Zinc oxide"].map((n) => (
+            <span key={n} className="rounded-full bg-surface px-3.5 py-1.5 text-ink">
+              {n}
+            </span>
+          ))}
+        </p>
+      </Tile>
+
+      <Tile href="/ask" title="Ask AI" body="Skincare questions, answered by Gemini" className="bg-chat text-chat-ink hover:bg-chat-deep md:col-span-2 xl:col-span-8">
+        <p className="mx-6 mb-6 w-fit rounded-2xl rounded-bl-sm bg-surface px-4 py-3 text-[0.9375rem] font-semibold text-ink" aria-hidden>
+          How do I patch test a new product?
+        </p>
+      </Tile>
+
+      <Tile
+        href="/history"
+        title="History"
+        body={history.length ? `${history.length} saved ${history.length === 1 ? "scan" : "scans"}` : "No saved scans yet"}
+        className="bg-side text-side-ink hover:bg-side-hover md:col-span-2 xl:col-span-4"
+      >
+        {history.length ? (
+          <ul className="space-y-1.5 px-6 pb-6 font-semibold text-white">
+            {history.slice(0, 2).map((e) => (
+              <li key={e.id}>{day.format(e.timestamp)}</li>
+            ))}
+          </ul>
+        ) : null}
+      </Tile>
     </div>
   );
 }
 
-/** The packs in today's routine, standing on a shelf. */
-function Shelf({ period, children }: { period: Period; children: React.ReactNode }) {
+function Tile({ href, title, body, className, children }: { href: string; title: string; body: string; className: string; children?: ReactNode }) {
   return (
-    <div className="relative flex flex-col justify-end px-6 md:pr-8 md:pl-0" aria-hidden>
-      {/* Sun by day, moon by evening. */}
-      <svg viewBox="0 0 100 100" className="absolute top-10 left-1/2 hidden w-[62%] -translate-x-1/2 fill-disc md:block">
-        {period === "am" ? <circle cx="50" cy="50" r="50" /> : <path d="M64 2A50 50 0 1 0 98 64 40 40 0 0 1 64 2z" />}
-      </svg>
-      <ul className="relative flex items-end justify-center pt-2">{children}</ul>
-      <div className="relative h-3 rounded-full bg-banner-ink" />
-      <div className="mx-[12%] flex justify-between">
-        <span className="h-9 w-3 rounded-b-sm bg-banner-ink md:h-14" />
-        <span className="h-9 w-3 rounded-b-sm bg-banner-ink md:h-14" />
-      </div>
-    </div>
-  );
-}
-
-/** One arc per step. Counts what the user ticked: it says nothing about their skin. */
-function ProgressRing({ done }: { done: boolean[] }) {
-  const count = done.filter(Boolean).length;
-  const gap = 5;
-  const arc = 100 / done.length;
-  return (
-    <div className="relative mx-auto my-5 size-36">
-      <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
-        {done.map((_, i) => (
-          <circle
-            key={i}
-            cx="60"
-            cy="60"
-            r="51"
-            fill="none"
-            pathLength={100}
-            strokeWidth="12"
-            strokeLinecap="round"
-            strokeDasharray={`${arc - gap - 3} ${100 - (arc - gap - 3)}`}
-            strokeDashoffset={-(i * arc + gap / 2 + 1.5)}
-            className={`transition-[stroke] duration-200 ${i < count ? "stroke-primary" : "stroke-line"}`}
-          />
-        ))}
-      </svg>
-      <p aria-live="polite" className="absolute inset-0 grid place-content-center text-center">
-        <span className="tabular text-[1.625rem] leading-none font-extrabold">
-          {count} of {done.length}
+    <Link href={href} className={`group flex flex-col justify-between gap-5 overflow-hidden rounded-[1.75rem] transition-colors duration-200 ${className}`}>
+      <span className="flex items-start justify-between gap-3 px-6 pt-6">
+        <span>
+          <span className="block text-[1.5rem] leading-tight font-extrabold tracking-[-0.02em]">{title}</span>
+          <span className="mt-1 block leading-snug">{body}</span>
         </span>
-        <span className="mt-1 text-[0.875rem] text-muted">{count === done.length ? "all done" : "steps done"}</span>
-      </p>
+        <ArrowRight size={24} strokeWidth={2} aria-hidden className="mt-1 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
+      </span>
+      {children}
+    </Link>
+  );
+}
+
+/** What scanning looks like: a face inside the camera's circle, with a dot on each measured area. */
+function ScanScene() {
+  return (
+    <div className="relative flex min-h-64 items-end justify-center px-6" aria-hidden>
+      <svg viewBox="0 0 320 320" className="absolute bottom-0 h-[94%] max-h-[24rem] w-full">
+        <circle cx="160" cy="172" r="136" className="fill-disc" />
+        <circle cx="160" cy="172" r="136" fill="none" strokeWidth="7" strokeLinecap="round" strokeDasharray="150 63.6" strokeDashoffset="-31" className="stroke-primary" />
+      </svg>
+      <div className="relative h-[17rem] sm:h-[20rem]">
+        <HairDrawing styleId="long-bob" shape="OVAL" className="h-full" />
+        <svg viewBox="14 0 172 240" className="absolute inset-0 h-full">
+          {[
+            [100, 88],
+            [74, 136],
+            [126, 136],
+            [100, 168],
+          ].map(([x, y]) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r="4.500" fill="#ee7f3b" stroke="#fffdf2" strokeWidth="2.500" />
+          ))}
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+/** The packs in today's routine, standing on a shelf. Each gets a tick once its step is done. */
+function Shelf({ children }: { children: ReactNode }) {
+  return (
+    <div className="mt-5 mb-6" aria-hidden>
+      <ul className="flex items-end justify-center gap-1 px-4">{children}</ul>
+      <div className="h-2.5 rounded-full bg-ink" />
     </div>
   );
 }

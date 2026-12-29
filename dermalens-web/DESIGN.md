@@ -1,6 +1,6 @@
 # DermaLens web: design system
 
-Direction: **the bathroom shelf in daylight**. A friendly dashboard with a deep green sidebar, a sunscreen-yellow banner and white panels. The layout follows the owner's reference mock-up (sidebar, banner, action tiles, status ring, three-column routine, history table, settings columns). No purple, gradients, glows, skin scores or scan animations.
+Direction: **the bathroom shelf in daylight**. A friendly dashboard with a deep green sidebar, a sunscreen-yellow scan tile, white panels and one colour per module. The layout follows the owner's reference mock-up (sidebar, banner, action tiles, status ring, three-column routine, history table, settings columns). No purple, gradients, glows, skin scores or scan animations.
 
 ## Colour
 
@@ -13,6 +13,7 @@ Tokens live in `src/app/globals.css`. Three themes, chosen in Settings: Light (d
 | `primary` | #435A22 | Main button, ticks, selected controls |
 | `banner` / `banner-ink` / `disc` | #FFD65C / #2B2A10 / #FFE9A6 | Home and welcome banner, its text, the sun or moon |
 | `tint` | #E3ECCE | Tip panels, selected rows, pack tiles |
+| `hair` / `shop` / `leaf` / `chat` (each with `-deep`, `-ink`) | #FFC2A6 / #B5DCEA / #C5DE8C / #F9C3CD | One colour per module on the dashboard: hairstyles, store, ingredients, Ask |
 | `day` / `dusk` | #FFF0BD / #DCE7EC | Morning and evening routine columns |
 | `side*` | #2A3620, active #FFD65C | Sidebar and phone tab bar |
 | `danger` | #A3341C | Destructive actions only |
@@ -27,8 +28,9 @@ Tokens live in `src/app/globals.css`. Three themes, chosen in Settings: Light (d
 - **Panel**: white, 1.5 rem radius, no border or shadow. Never nested.
 - **Buttons**: full pills, at least 48 px tall.
 - **Pack** (`Pack.tsx`): one unbranded drawing per routine step, the same colours in every theme.
-- **Shelf**: the packs in the current routine; each gets a tick once the step is done. This is the signature element.
-- **Progress ring**: one arc per step, counting what the user ticked today. It must never show a skin score.
+- **Shelf**: the packs in today's routine, on the dashboard; each gets a tick once the step is done. This is the signature element.
+- **Dashboard** (`/`): the yellow scan tile is the largest and comes first. Every other tile has its module's colour and shows real content (today's packs, hairstyles, products), never an icon with a caption. Sizes differ on purpose.
+- **Hair drawing** (`HairDrawing.tsx`): flat paper-coloured head, never a likeness or skin tone. The same drawing is laid over the photo, labelled as a drawing.
 - **Face guide** (`FaceGuide.tsx`): white circle over the live camera, green when the photo is usable. The green fill is a real 0.5 s hold countdown to the automatic photo, never a decorative scan. No words unless the same problem lasts 1.5 s, then three or four at most.
 - **Result photo** (`ResultPhoto.tsx`): the photo as a 4:5 portrait in a picture frame (green moulding, white mount, yellow line), the one place a shadow is used. A dot on each measured area with a white tooltip giving its value for the selected observation. No boxes, heatmap or score.
 - **Store** (`Store.tsx`): product photos always sit on white, in every theme. Every store page carries the yellow "Demo store" tag. No ratings, discounts or urgency.
