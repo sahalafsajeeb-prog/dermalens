@@ -174,13 +174,7 @@ export async function checkCapture(canvas: HTMLCanvasElement): Promise<QualityIs
   const issues = faceGate(faces, canvas.width, canvas.height);
   return issues.length ? issues : qualityGate(pixels(canvas), faces[0].box).issues;
 }
-// Outer edge of the face mesh, in order.
-const FACE_OVAL = [
-  10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93,
-  234, 127, 162, 21, 54, 103, 67, 109,
-];
-
-/** Outline and proportions for the hairstyle page. Only distances are measured; nothing is stored. */
+/** Position and proportions for the hairstyle page. Only distances are measured; nothing is stored. */
 export async function measureFace(canvas: HTMLCanvasElement): Promise<{ issues: QualityIssue[] } | { fit: FaceFit }> {
   if (Math.min(canvas.width, canvas.height) < Q.MIN_IMAGE_SIDE) return { issues: ["UNSUPPORTED_IMAGE"] };
   const landmarker = await getLandmarker();
@@ -193,10 +187,8 @@ export async function measureFace(canvas: HTMLCanvasElement): Promise<{ issues: 
   return {
     fit: {
       top: at(10),
-      chin: at(152),
       left: at(234),
       right: at(454),
-      oval: FACE_OVAL.map(at),
       ratios: { length: span(10, 152) / cheeks, jaw: span(172, 397) / cheeks, forehead: span(54, 284) / cheeks },
     },
   };

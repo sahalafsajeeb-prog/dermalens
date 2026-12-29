@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Search, X } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { IngredientSheet } from "@/components/IngredientSheet";
-import { Pack } from "@/components/Pack";
+import { StepPhoto } from "@/components/StepPhoto";
 import { Note, PageTitle, SampleMark } from "@/components/ui";
 import { CATEGORIES, INGREDIENTS, INGREDIENTS_BY_ID, categoryMatches, ingredientMatches } from "@/lib/catalogue";
 import { isCompatible } from "@/lib/routine";
@@ -37,7 +37,7 @@ export default function IngredientsPage() {
   const empty = view === "ingredients" ? ingredients.length === 0 : categories.length === 0;
 
   return (
-    <div className="mx-auto max-w-[76rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
+    <div className="mx-auto max-w-[120rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
       <PageTitle lead="General cosmetic descriptions stored on this device, each with cautions and a source note. Not medical advice.">
         Ingredient guide
       </PageTitle>
@@ -139,9 +139,7 @@ export default function IngredientsPage() {
             {categories.map((c) => (
               <li key={c.id} className="grid gap-x-10 gap-y-4 rounded-[1.5rem] bg-surface p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
                 <div className="flex gap-4">
-                  <span className="grid size-19 shrink-0 place-items-center rounded-2xl bg-tint">
-                    <Pack role={c.role} className="h-15" />
-                  </span>
+                  <StepPhoto role={c.role} className="size-20" />
                   <div>
                     <h2 className="text-[1.25rem] leading-snug font-bold">
                       {c.name}

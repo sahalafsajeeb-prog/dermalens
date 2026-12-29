@@ -28,7 +28,7 @@ export default function ScanPage() {
 
   if (!canScan(settings)) {
     return (
-      <div className="mx-auto max-w-[76rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
+      <div className="mx-auto max-w-[120rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
         <PageTitle lead="Photo analysis is switched off, so the camera isn't used. Your routine and the ingredient guide still work.">
           Photos are off
         </PageTitle>

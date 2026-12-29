@@ -1,11 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useApp } from "@/components/AppProvider";
-import { Logo, Pack } from "@/components/Pack";
+import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui";
-import type { StepRole } from "@/lib/types";
 
 const POINTS = [
   {
@@ -21,8 +21,6 @@ const POINTS = [
     body: "Photos are processed in this browser and never uploaded. Photos aren't saved; short text summaries are saved only if you choose, on this device or in your account if you sign in.",
   },
 ];
-
-const SHELF: StepRole[] = ["CLEANSER", "HYDRATING_SERUM", "MOISTURISER", "SUNSCREEN"];
 
 /** FR-01: purpose, limits and local processing, before any image access. */
 export default function WelcomePage() {
@@ -53,13 +51,8 @@ export default function WelcomePage() {
         >
           Gentle skincare guidance, worked out on your device.
         </h1>
-        <div aria-hidden className="mt-8 lg:mt-auto">
-          <div className="flex max-w-[36rem] items-end gap-[4%] px-3">
-            {SHELF.map((r) => (
-              <Pack key={r} role={r} className="h-auto max-h-[34vh] min-w-0 flex-1" />
-            ))}
-          </div>
-          <div className="-mx-12 h-4 bg-banner-ink lg:mb-14" />
+        <div className="relative -mx-6 mt-8 h-64 sm:-mx-12 sm:h-80 lg:mt-10 lg:h-auto lg:flex-1">
+          <Image src="/photos/welcome.webp" alt="" fill unoptimized priority sizes="50vw" className="object-cover" />
         </div>
       </section>
 

@@ -3,13 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, Camera, Check, Moon, Sun } from "lucide-react";
+import { ArrowRight, Camera, Moon, Sun } from "lucide-react";
 import { canScan, useApp } from "@/components/AppProvider";
-import { HairDrawing } from "@/components/HairDrawing";
-import { Pack } from "@/components/Pack";
 import { StepList, stepId, type Period } from "@/components/StepList";
 import { ButtonLink } from "@/components/ui";
-import { SHAPE_TEXT, STYLES_BY_ID, suggestStyles } from "@/lib/hair";
+import { hairPhoto, SHAPE_TEXT, STYLES_BY_ID, suggestStyles } from "@/lib/hair";
 import { noticedIn } from "@/lib/plan";
 import { PRODUCTS_BY_ID, productPhoto } from "@/lib/store";
 import { INDICATOR_TEXT } from "@/lib/types";
@@ -32,10 +30,10 @@ export default function HomePage() {
   const hair = details.hair;
   const heads = hair
     ? [...new Set([...hair.saved, ...suggestStyles(hair.shape, hair.type, hair.length).map((m) => m.style.id)])].slice(0, 3)
-    : ["quiff", "fringe-bob", "round-afro"];
+    : ["curly-top", "framing-waves", "long-braids"];
 
   return (
-    <div className="mx-auto grid max-w-[76rem] gap-4 px-4 pt-4 pb-10 sm:gap-5 sm:px-8 md:grid-cols-6 lg:pt-6 xl:grid-cols-12">
+    <div className="mx-auto grid max-w-[120rem] gap-4 px-4 pt-4 pb-10 sm:gap-5 sm:px-8 md:grid-cols-6 lg:pt-6 xl:grid-cols-12">
       <section aria-labelledby="home-title" className="grid overflow-hidden rounded-[1.75rem] bg-banner text-banner-ink sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:col-span-6 xl:col-span-8">
         <div className="self-center p-7 sm:py-10 sm:pr-2 sm:pl-10">
           <p className="text-[1.125rem] font-semibold">{greeting}</p>
@@ -84,19 +82,7 @@ export default function HomePage() {
             {done} of {steps.length} done
           </p>
         </div>
-        <Shelf>
-          {steps.map((s) => (
-            <li key={stepId(period, s)} className="relative max-w-[6rem] min-w-0 flex-1">
-              <Pack role={s.role} className="block h-auto w-full" />
-              {doneToday.includes(stepId(period, s)) ? (
-                <span className="fade-in absolute right-0 bottom-1 grid size-7 place-items-center rounded-full bg-[#435a22] text-white">
-                  <Check size={16} strokeWidth={3} aria-hidden />
-                </span>
-              ) : null}
-            </li>
-          ))}
-        </Shelf>
-        <div className="mb-6">
+        <div className="mt-5 mb-6">
           <StepList steps={steps} period={period} />
         </div>
         <ButtonLink href="/routine" className="mt-auto">
@@ -116,9 +102,9 @@ export default function HomePage() {
         }
         className="bg-hair text-hair-ink hover:bg-hair-deep md:col-span-3 xl:col-span-5"
       >
-        <div className="flex items-end justify-center gap-1 px-4" aria-hidden>
-          {heads.map((id, i) => (
-            <HairDrawing key={id} styleId={id} shape={hair?.shape ?? "OVAL"} className={`min-w-0 flex-1 ${i === 1 ? "h-48" : "h-40"}`} />
+        <div className="flex gap-2.5 px-6 pb-6" aria-hidden>
+          {heads.map((id) => (
+            <Image key={id} src={hairPhoto(id)} alt="" width={560} height={700} unoptimized className="h-52 w-full min-w-0 flex-1 rounded-2xl object-cover object-top" />
           ))}
         </div>
       </Tile>
@@ -127,7 +113,7 @@ export default function HomePage() {
         <div className="flex gap-2.5 px-6 pb-6" aria-hidden>
           {SHOWCASE.map((id) => (
             <span key={id} className="block min-w-0 flex-1 rounded-2xl bg-white p-2.5">
-              <Image src={productPhoto(PRODUCTS_BY_ID[id])} alt="" width={600} height={600} unoptimized className="mx-auto h-28 w-full object-contain" />
+              <Image src={productPhoto(PRODUCTS_BY_ID[id])} alt="" width={600} height={600} unoptimized className="mx-auto h-40 w-full object-contain" />
             </span>
           ))}
         </div>
@@ -182,37 +168,12 @@ function Tile({ href, title, body, className, children }: { href: string; title:
   );
 }
 
-/** What scanning looks like: a face inside the camera's circle, with a dot on each measured area. */
+/** What scanning looks like: a face inside the circle the camera shows. */
 function ScanScene() {
   return (
-    <div className="relative flex min-h-64 items-end justify-center px-6" aria-hidden>
-      <svg viewBox="0 0 320 320" className="absolute bottom-0 h-[94%] max-h-[24rem] w-full">
-        <circle cx="160" cy="172" r="136" className="fill-disc" />
-        <circle cx="160" cy="172" r="136" fill="none" strokeWidth="7" strokeLinecap="round" strokeDasharray="150 63.6" strokeDashoffset="-31" className="stroke-primary" />
-      </svg>
-      <div className="relative h-[17rem] sm:h-[20rem]">
-        <HairDrawing styleId="long-bob" shape="OVAL" className="h-full" />
-        <svg viewBox="14 0 172 240" className="absolute inset-0 h-full">
-          {[
-            [100, 88],
-            [74, 136],
-            [126, 136],
-            [100, 168],
-          ].map(([x, y]) => (
-            <circle key={`${x}-${y}`} cx={x} cy={y} r="4.500" fill="#ee7f3b" stroke="#fffdf2" strokeWidth="2.500" />
-          ))}
-        </svg>
-      </div>
-    </div>
-  );
-}
-
-/** The packs in today's routine, standing on a shelf. Each gets a tick once its step is done. */
-function Shelf({ children }: { children: ReactNode }) {
-  return (
-    <div className="mt-5 mb-6" aria-hidden>
-      <ul className="flex items-end justify-center gap-1 px-4">{children}</ul>
-      <div className="h-2.5 rounded-full bg-ink" />
+    <div className="relative min-h-80 sm:min-h-[27rem]" aria-hidden>
+      <Image src="/photos/scan.webp" alt="" fill unoptimized priority sizes="(min-width: 80rem) 32vw, 100vw" className="object-cover object-[50%_20%]" />
+      <span className="absolute top-[7%] left-1/2 aspect-square h-[62%] -translate-x-1/2 rounded-full border-[5px] border-white" />
     </div>
   );
 }

@@ -17,11 +17,11 @@ Constraints: SRS §05 screen treatments; no gradients, no scan animation, no red
 
 THESIS: The bathroom shelf in daylight: today's routine stands on a shelf and gets ticked off. It refuses the category default of a purple "AI skin score" dashboard.
 
-OWN-WORLD: Aloe green (#435A22, sidebar #2A3620) and sunscreen yellow (#FFD65C) on cool white (#F1F4EA), white borderless panels, pill buttons, SN Pro rounded type, flat unbranded packs.
+OWN-WORLD: Aloe green (#435A22, sidebar #2A3620) and sunscreen yellow (#FFD65C) on cool white (#F1F4EA), white borderless panels, pill buttons, SN Pro rounded type, real photos of unbranded products.
 
 STORY: The visitor sees which steps are left today, scans or answers five questions, and reads plain observations with limits stated.
 
-FIRST VIEWPORT: Sidebar left; the yellow scan tile is largest, with today's routine and its shelf beside it; then one coloured tile per module (hairstyles coral, store sky, ingredients leaf, Ask pink, history green), each showing real content. Colourful dashboard asked for by the owner on 29 December 2026.
+FIRST VIEWPORT: Side menu closed; the yellow scan tile with a real portrait is largest, today's routine with step photos beside it; then one coloured tile per module, each showing real content. Real photos only, no drawings (owner, 29 December 2026).
 
 FORM: Layout pinned by the owner's mock-up. seed: none (pinned): "Redesign the entire ui in this screenshot but don't not use purple colour, instead use a non ai looking colour also font should be professional and round".
 

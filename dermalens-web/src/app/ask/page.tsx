@@ -64,7 +64,7 @@ export default function AskPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[76rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
+    <div className="mx-auto max-w-[120rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
       <div className="grid gap-12 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-16">
         <div>
           <PageTitle lead="General questions about ingredients, product types and routines, answered by Google Gemini. It won't diagnose or name skin conditions.">

@@ -5,13 +5,13 @@ import type { RoutineStep } from "@/lib/types";
 import { INGREDIENTS_BY_ID } from "@/lib/catalogue";
 import { PRODUCTS_BY_ID } from "@/lib/store";
 import { useApp } from "./AppProvider";
-import { Pack } from "./Pack";
+import { StepPhoto } from "./StepPhoto";
 import { SampleMark } from "./ui";
 
 export type Period = "am" | "pm";
 export const stepId = (period: Period, step: RoutineStep) => `${period}-${step.id ?? step.role}`;
 
-/** Ordered steps, each with its pack and a tick for today. */
+/** Ordered steps, each with its photo and a tick for today. */
 export function StepList({
   steps,
   period,
@@ -25,19 +25,13 @@ export function StepList({
 }) {
   const { doneToday, toggleStep } = useApp();
   return (
-    <ol className={detailed ? "space-y-7" : "space-y-1"}>
+    <ol className={detailed ? "space-y-7" : "space-y-3"}>
       {steps.map((s) => {
         const id = stepId(period, s);
         const done = doneToday.includes(id);
         return (
-          <li key={id} className="flex gap-3.5">
-            {detailed ? (
-              <Pack role={s.role} className="h-16 w-[3.2rem] shrink-0" />
-            ) : (
-              <span className="my-0.5 grid size-11 shrink-0 place-items-center rounded-xl bg-tint">
-                <Pack role={s.role} className="h-9" />
-              </span>
-            )}
+          <li key={id} className={`flex gap-3.5 ${detailed ? "" : "items-center"}`}>
+            <StepPhoto role={s.role} productId={s.productId} className="size-18" />
             <div className="min-w-0 flex-1">
               <div className="flex items-start gap-2">
                 <div className={`min-w-0 flex-1 ${detailed ? "pt-1" : "self-center"}`}>

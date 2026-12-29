@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { Download, PencilLine, Trash2, Upload } from "lucide-react";
 import { useAccount } from "@/components/AccountProvider";
 import { useApp } from "@/components/AppProvider";
-import { Logo } from "@/components/Pack";
+import { Logo } from "@/components/Logo";
 import { Button, ButtonLink, ConfirmDialog, Page, PageTitle, Panel, SectionTitle, Switch } from "@/components/ui";
 import { ALGORITHM_VERSION } from "@/lib/analysis/engine";
 import { parseBackup, serialiseBackup } from "@/lib/backup";

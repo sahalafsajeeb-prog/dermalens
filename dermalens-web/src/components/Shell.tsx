@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Bell,
   FlaskConical,
@@ -11,6 +11,7 @@ import {
   Info,
   ListChecks,
   Lock,
+  Menu,
   MessageCircle,
   ScanFace,
   Scissors,
@@ -18,11 +19,12 @@ import {
   Settings as SettingsIcon,
   ShoppingBag,
   UserRound,
+  X,
 } from "lucide-react";
 import { useAccount } from "./AccountProvider";
 import { useApp } from "./AppProvider";
 import { Avatar } from "./Avatar";
-import { Logo } from "./Pack";
+import { Logo } from "./Logo";
 import { Dialog } from "./ui";
 
 const NAV = [
@@ -47,6 +49,18 @@ export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [notice, setNotice] = useState(false);
+  // Closed on every visit, so pages get the full width.
+  const [menu, setMenu] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const phoneMenuButton = useRef<HTMLButtonElement>(null);
+  const closeMenu = useCallback(() => {
+    setMenu(false);
+    // Only the button for the current screen size is visible; focusing the other does nothing.
+    window.setTimeout(() => {
+      menuButton.current?.focus();
+      phoneMenuButton.current?.focus();
+    }, 0);
+  }, []);
   const onWelcome = pathname === "/welcome";
   // The dashboard can be looked at first; opening any module asks for agreement, then returns there.
   const open = onWelcome || pathname === "/";
@@ -63,6 +77,15 @@ export function Shell({ children }: { children: ReactNode }) {
     previousPath.current = pathname;
   }, [pathname, clearAnalysis]);
 
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) closeMenu();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menu, closeMenu]);
+
   const gated = !ready || (!settings.onboardingComplete && !open);
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
@@ -75,7 +98,7 @@ export function Shell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div data-reduce-motion={reduceMotion} className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div data-reduce-motion={reduceMotion} className={`min-h-dvh ${menu ? "lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]" : ""}`}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-3 focus:text-on-primary"
@@ -83,40 +106,59 @@ export function Shell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-side px-4 py-7 text-side-ink lg:flex">
-        <Link href="/" className="mb-9 px-3 text-[1.375rem] text-white">
-          <Logo />
-        </Link>
-        <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
-          {NAV.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={isActive(href) ? "page" : undefined}
-              className={`flex min-h-12 items-center gap-3.5 rounded-2xl px-4 font-semibold transition-colors duration-200 ${
-                isActive(href) ? "bg-side-active text-[#2b2a10]" : "hover:bg-side-hover hover:text-white"
-              }`}
-            >
-              <Icon size={21} strokeWidth={2} aria-hidden />
-              {label}
-            </Link>
-          ))}
-          <button
-            type="button"
-            onClick={() => setNotice(true)}
-            className="mt-auto flex min-h-12 items-center gap-3.5 rounded-2xl px-4 text-left font-semibold hover:bg-side-hover hover:text-white"
-          >
-            <Info size={21} strokeWidth={2} aria-hidden />
-            About
-          </button>
-        </nav>
-      </aside>
+      {menu ? (
+        <>
+          <button type="button" tabIndex={-1} aria-hidden onClick={closeMenu} className="fixed inset-0 z-30 bg-black/50 lg:hidden" />
+          <aside id="side-menu" className="fixed inset-y-0 left-0 z-40 flex h-dvh w-[17rem] flex-col overflow-y-auto bg-side px-4 py-5 text-side-ink lg:sticky lg:top-0 lg:z-auto lg:w-auto">
+            <div className="mb-6 flex items-center justify-between pl-3">
+              <Link href="/" className="text-[1.375rem] text-white">
+                <Logo />
+              </Link>
+              <button type="button" autoFocus aria-label="Close menu" onClick={closeMenu} className="grid size-12 place-items-center rounded-full hover:bg-side-hover hover:text-white">
+                <X size={22} strokeWidth={2} />
+              </button>
+            </div>
+            <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
+              {NAV.map(({ href, label, icon: Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => {
+                    // On a phone the menu covers the page, so it steps aside.
+                    if (!window.matchMedia("(min-width: 64rem)").matches) setMenu(false);
+                  }}
+                  aria-current={isActive(href) ? "page" : undefined}
+                  className={`flex min-h-12 items-center gap-3.5 rounded-2xl px-4 font-semibold transition-colors duration-200 ${
+                    isActive(href) ? "bg-side-active text-[#2b2a10]" : "hover:bg-side-hover hover:text-white"
+                  }`}
+                >
+                  <Icon size={21} strokeWidth={2} aria-hidden />
+                  {label}
+                </Link>
+              ))}
+              <button
+                type="button"
+                onClick={() => setNotice(true)}
+                className="mt-auto flex min-h-12 items-center gap-3.5 rounded-2xl px-4 text-left font-semibold hover:bg-side-hover hover:text-white"
+              >
+                <Info size={21} strokeWidth={2} aria-hidden />
+                About
+              </button>
+            </nav>
+          </aside>
+        </>
+      ) : null}
 
       <div className="flex min-h-dvh min-w-0 flex-col">
         <header className="flex items-center justify-between bg-side px-4 py-2 text-side-ink lg:hidden">
-          <Link href="/" className="inline-flex min-h-12 items-center text-[1.25rem] text-white">
-            <Logo />
-          </Link>
+          <div className="flex items-center gap-1">
+            <button ref={phoneMenuButton} type="button" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)} className="-ml-2 grid size-12 place-items-center rounded-full hover:bg-side-hover">
+              <Menu size={23} strokeWidth={2} />
+            </button>
+            <Link href="/" className="inline-flex min-h-12 items-center text-[1.25rem] text-white">
+              <Logo />
+            </Link>
+          </div>
           <div className="flex">
             <BellLink due={dueDay !== null} className="hover:bg-side-hover" />
             <Link href="/profile" aria-label="Your profile" className="grid size-12 place-items-center rounded-full hover:bg-side-hover">
@@ -129,7 +171,17 @@ export function Shell({ children }: { children: ReactNode }) {
         </header>
 
         {/* The ingredient guide has its own live search. */}
-        <div className="mx-auto hidden w-full max-w-[76rem] items-center gap-3 px-8 pt-6 lg:flex">
+        <div className="mx-auto hidden w-full max-w-[120rem] items-center gap-3 px-8 pt-6 lg:flex">
+          {menu ? null : (
+            <>
+              <button ref={menuButton} type="button" aria-label="Open menu" aria-expanded={false} onClick={() => setMenu(true)} className="grid size-12 shrink-0 place-items-center rounded-full bg-side text-side-ink hover:bg-side-hover">
+                <Menu size={23} strokeWidth={2} />
+              </button>
+              <Link href="/" className="mr-3 inline-flex min-h-12 shrink-0 items-center text-[1.375rem]">
+                <Logo />
+              </Link>
+            </>
+          )}
           {pathname !== "/ingredients" ? (
             <form
               role="search"

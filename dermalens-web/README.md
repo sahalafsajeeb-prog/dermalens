@@ -39,7 +39,7 @@ The camera needs `localhost` or HTTPS. Scanning runs on the device:
 | `/routine/answers` | Five-question questionnaire (FR-05) |
 | `/routine` | Morning and evening steps with reasons, ingredient sheet and cautions (FR-06) |
 | `/routine/custom` | Routine creator: add, remove, rename and reorder steps, choose store products |
-| `/hairstyle` | Face shape from the camera or by hand, matching hairstyles drawn over the photo, optional AI tips |
+| `/hairstyle` | Face shape from the camera or by hand, matching hairstyles shown as real photos (credits in `public/photos/CREDITS.md`), optional AI tips |
 | `/ingredients` | Search, product types and a "suits my answers" filter; unknown ingredients say so (FR-07) |
 | `/history` | Saved summaries, delete one or all (FR-08) |
 | `/signin` | Sign in or sign up with a one-time email code |

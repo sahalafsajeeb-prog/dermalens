@@ -35,7 +35,7 @@ export default function ResultPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[76rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
+    <div className="mx-auto max-w-[120rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
       {analysis.status === "processing" ? (
         <Processing
           stage={analysis.stage}

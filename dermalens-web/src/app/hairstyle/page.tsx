@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Camera, Check, Heart, Sparkle } from "lucide-react";
 import { canScan, useApp } from "@/components/AppProvider";
 import { FaceCamera } from "@/components/FaceCamera";
-import { HairDrawing, HairOnPhoto } from "@/components/HairDrawing";
 import { Button, ButtonLink, Note, Page, PageTitle, Panel, SectionTitle } from "@/components/ui";
 import { canvasFromFile, measureFace } from "@/lib/analysis/pipeline";
 import {
@@ -13,6 +13,7 @@ import {
   SHAPES,
   SHAPE_TEXT,
   estimateShape,
+  hairPhoto,
   suggestStyles,
   type FaceFit,
   type FaceShape,
@@ -150,7 +151,7 @@ export default function HairstylePage() {
                   }}
                   className="w-full rounded-[1.25rem] bg-hair px-2 pt-4 pb-3 text-center font-bold text-hair-ink transition-colors duration-200 hover:bg-hair-deep"
                 >
-                  <HairDrawing shape={s} className="mx-auto mb-2 h-24" />
+                  <ShapeOutline shape={s} />
                   {SHAPE_TEXT[s].name}
                 </button>
               </li>
@@ -162,10 +163,64 @@ export default function HairstylePage() {
   );
 }
 
+/** Picture frame, as on the scan result. */
+function Framed({ caption, children }: { caption: string; children: ReactNode }) {
+  return (
+    <figure>
+      <div className="rounded-[1.25rem] bg-[#2a3620] p-2 shadow-[0_14px_28px_-14px_rgb(34_43_23_/_0.55)] sm:p-3">
+        <div className="overflow-hidden rounded-xl border-6 border-white sm:border-10">{children}</div>
+      </div>
+      <figcaption className="mt-3 text-center font-semibold">{caption}</figcaption>
+    </figure>
+  );
+}
+
+/** The photo, cropped to a portrait around the head and kept inside the picture. */
+function FaceCrop({ url, width, height, fit }: Shot) {
+  const face = Math.hypot(fit.right.x - fit.left.x, fit.right.y - fit.left.y);
+  const w = Math.min(width, height * 0.8, face * 2.3);
+  const h = w / 0.8;
+  const x = Math.max(0, Math.min(width - w, (fit.left.x + fit.right.x) / 2 - w / 2));
+  const y = Math.max(0, Math.min(height - h, fit.top.y - h * 0.24));
+  return (
+    <svg viewBox={`${x} ${y} ${w} ${h}`} role="img" aria-label="Your photo" className="block aspect-[4/5] w-full">
+      <image href={url} width={width} height={height} />
+    </svg>
+  );
+}
+
+/** Half-widths at the forehead, cheeks and jaw, then the length, for a plain outline. */
+const OUTLINE: Record<FaceShape, [forehead: number, cheek: number, jaw: number, length: number]> = {
+  OVAL: [30, 35, 23, 96],
+  ROUND: [32, 39, 30, 84],
+  SQUARE: [36, 36, 34, 88],
+  LONG: [28, 30, 23, 106],
+  HEART: [37, 35, 16, 96],
+  DIAMOND: [21, 38, 17, 98],
+};
+
+function ShapeOutline({ shape }: { shape: FaceShape }) {
+  const [f, c, j, len] = OUTLINE[shape];
+  const top = 60 - len / 2;
+  const at = (n: number) => top + len * n;
+  const half = (s: 1 | -1) => (s === 1 ? (n: number) => 50 + n : (n: number) => 50 - n);
+  const [r, l] = [half(1), half(-1)];
+  return (
+    <svg viewBox="0 0 100 120" className="mx-auto mb-2 h-20" aria-hidden>
+      <path
+        d={`M50 ${top}C${r(f)} ${top} ${r(f + 2)} ${at(0.2)} ${r(c)} ${at(0.42)}C${r(c)} ${at(0.6)} ${r(j + 6)} ${at(0.72)} ${r(j)} ${at(0.84)}C${r(j - 6)} ${at(0.97)} ${r(8)} ${at(1)} 50 ${at(1)}C${l(8)} ${at(1)} ${l(j - 6)} ${at(0.97)} ${l(j)} ${at(0.84)}C${l(j + 6)} ${at(0.72)} ${l(c)} ${at(0.6)} ${l(c)} ${at(0.42)}C${l(f + 2)} ${at(0.2)} ${l(f)} ${top} 50 ${top}Z`}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function Results({ hair, shot, save, onScan }: { hair: HairChoices; shot: Shot | null; save: (p: Partial<HairChoices>) => void; onScan: (() => void) | null }) {
   const matches = suggestStyles(hair.shape, hair.type, hair.length);
   const [picked, setPicked] = useState<string | null>(null);
-  const [drawn, setDrawn] = useState(true);
   const current = matches.find((m) => m.style.id === picked) ?? matches[0];
   const { style, reason } = current;
   const saved = hair.saved.includes(style.id);
@@ -186,28 +241,17 @@ function Results({ hair, shot, save, onScan }: { hair: HairChoices; shot: Shot |
         Hairstyles for you
       </PageTitle>
 
-      <div ref={top} className="grid scroll-mt-4 items-start gap-6 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-10">
-        <figure className="mx-auto w-full max-w-[22rem]">
+      <div ref={top} className={`grid scroll-mt-4 items-start gap-6 lg:gap-10 ${shot ? "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]"}`}>
+        <div className={`grid gap-3 sm:gap-5 ${shot ? "grid-cols-2" : "mx-auto w-full max-w-[24rem]"}`}>
           {shot ? (
-            <div className="rounded-[1.25rem] bg-side p-3 shadow-[0_14px_28px_-14px_rgb(34_43_23_/_0.55)]">
-              <div className="rounded-xl bg-white p-3">
-                <HairOnPhoto {...shot} styleId={drawn ? style.id : null} alt={drawn ? `Your photo with ${style.name.toLowerCase()} drawn over it` : "Your photo"} />
-              </div>
-            </div>
-          ) : (
-            <div className="grid place-items-end justify-center rounded-[1.75rem] bg-hair px-6 pt-8">
-              <HairDrawing styleId={style.id} shape={hair.shape} className="h-72" />
-            </div>
-          )}
-          {shot ? (
-            <figcaption className="mt-3 flex items-center justify-between gap-3">
-              <Note>A drawing, to compare shapes.</Note>
-              <Button variant="quiet" aria-pressed={!drawn} onClick={() => setDrawn((d) => !d)}>
-                {drawn ? "Hide style" : "Show style"}
-              </Button>
-            </figcaption>
+            <Framed caption="You">
+              <FaceCrop {...shot} />
+            </Framed>
           ) : null}
-        </figure>
+          <Framed caption={style.name}>
+            <Image src={hairPhoto(style.id)} alt={`Someone with this style: ${style.name.toLowerCase()}`} width={560} height={700} unoptimized priority className="aspect-[4/5] w-full object-cover" />
+          </Framed>
+        </div>
 
         <div className="min-w-0">
           <Panel aria-labelledby="style-title">
@@ -269,7 +313,7 @@ function Results({ hair, shot, save, onScan }: { hair: HairChoices; shot: Shot |
         <SectionTitle id="styles-title">
           {matches.length} {matches.length === 1 ? "style" : "styles"}, best match first
         </SectionTitle>
-        <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5">
           {matches.map((m) => {
             const on = m.style.id === style.id;
             return (
@@ -279,27 +323,37 @@ function Results({ hair, shot, save, onScan }: { hair: HairChoices; shot: Shot |
                   aria-pressed={on}
                   onClick={() => {
                     setPicked(m.style.id);
-                    setDrawn(true);
                     top.current?.scrollIntoView({ block: "start" });
                   }}
-                  className={`relative flex size-full flex-col items-center rounded-[1.5rem] px-3 pt-5 pb-4 text-center text-hair-ink transition-colors duration-200 ${
+                  className={`relative flex size-full flex-col rounded-[1.5rem] p-2.5 pb-4 text-center text-hair-ink transition-colors duration-200 ${
                     on ? "bg-hair-deep" : "bg-hair hover:bg-hair-deep"
                   }`}
                 >
-                  <HairDrawing styleId={m.style.id} shape={hair.shape} className="h-36" />
+                  <Image src={hairPhoto(m.style.id)} alt="" width={560} height={700} unoptimized className="aspect-[4/5] w-full rounded-2xl object-cover" />
                   <span className="mt-3 leading-snug font-bold">{m.style.name}</span>
                   {on ? (
-                    <span className="absolute top-3 right-3 grid size-8 place-items-center rounded-full bg-[#435a22] text-white">
+                    <span className="absolute top-4.5 right-4.5 grid size-9 place-items-center rounded-full bg-[#435a22] text-white">
                       <Check size={18} strokeWidth={3} aria-hidden />
                     </span>
                   ) : hair.saved.includes(m.style.id) ? (
-                    <Heart size={20} strokeWidth={2} fill="currentColor" aria-label="Saved" className="absolute top-4 right-4" />
+                    <Heart size={20} strokeWidth={2} fill="currentColor" aria-label="Saved" className="absolute top-4.5 right-4.5 box-content rounded-full bg-white p-2 text-[#a3341c]" />
                   ) : null}
                 </button>
               </li>
             );
           })}
         </ul>
+        <Note className="mt-6">
+          Photos show the cut, not your face shape. From Burst and Wikimedia Commons; short bob with a fringe by{" "}
+          <a href="https://commons.wikimedia.org/wiki/File:Inverted_bob_haircut.jpg" target="_blank" rel="noreferrer" className="underline">
+            Thirteen Of Clubs
+          </a>
+          , cropped,{" "}
+          <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noreferrer" className="underline">
+            CC BY-SA 2.0
+          </a>
+          .
+        </Note>
       </section>
     </Page>
   );
@@ -331,7 +385,7 @@ function Chips<T extends string | null>({ label, value, options, onChange, note 
 }
 
 /** Optional online advice. Sends three choices from our own lists, never the photo or its measurements. */
-function Advice({ style, shape, type, children }: { style: string; shape: FaceShape; type: HairType | null; children: React.ReactNode }) {
+function Advice({ style, shape, type, children }: { style: string; shape: FaceShape; type: HairType | null; children: ReactNode }) {
   const [state, setState] = useState<{ busy?: boolean; answer?: string; error?: string }>({});
   const get = async () => {
     setState({ busy: true });

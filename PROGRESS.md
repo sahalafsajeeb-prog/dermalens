@@ -28,7 +28,8 @@ There are two apps:
 | 29 Dec 2026 | Made scanning quicker with almost no prompts, and put the photo in a frame with result tooltips (`5d67879`) |
 | 29 Dec 2026 | Added shine, fine texture and area difference, nose and chin, care guidance, and the demo store with suggestions from the result (`d50849d`) |
 | 29 Dec 2026 | Rebuilt the routine page: last scan, suggested routine, own routine editor and email reminders (`5e378cd`). Tested against stand-in account and mail servers |
-| 29 Dec 2026 | Added hairstyle suggestions (`/hairstyle`) and turned the home page into a colourful dashboard that opens before the consent page |
+| 29 Dec 2026 | Added hairstyle suggestions (`/hairstyle`) and turned the home page into a colourful dashboard that opens before the consent page (`f642504`) |
+| 29 Dec 2026 | Side menu closed by default with full-width pages, and real photos in place of drawings |
 
 ---
 

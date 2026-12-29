@@ -17,10 +17,8 @@ export interface HairChoices {
 
 export interface FaceFit {
   top: Point;
-  chin: Point;
   left: Point;
   right: Point;
-  oval: Point[];
   /** Each divided by the width across the cheekbones. */
   ratios: { length: number; jaw: number; forehead: number };
 }
@@ -99,25 +97,31 @@ export interface HairStyle {
   care: string;
 }
 
+// Every style here has a photo in public/photos/hair with the same name.
 export const STYLES: HairStyle[] = [
-  { id: "textured-crop", name: "Textured crop", length: "SHORT", types: ["STRAIGHT", "WAVY", "CURLY"], effects: ["FRINGE", "SOFT"], ask: "Short sides, choppy texture on top, with a short fringe.", care: "Trim every 4 to 5 weeks." },
-  { id: "quiff", name: "Quiff", length: "SHORT", types: ["STRAIGHT", "WAVY"], effects: ["HEIGHT"], ask: "Tapered sides with 7 to 10 cm left on top to brush up and back.", care: "Blow-dry upwards. Trim every 4 weeks." },
-  { id: "side-part", name: "Classic side part", length: "SHORT", types: ["STRAIGHT", "WAVY"], effects: ["HEIGHT", "SOFT"], ask: "A scissor cut with a natural side parting and tapered neck.", care: "Comb in place. Trim every 4 to 5 weeks." },
-  { id: "buzz", name: "Buzz cut", length: "SHORT", types: ["STRAIGHT", "WAVY", "CURLY", "COILY"], effects: ["SOFT"], ask: "One clipper length all over, with a soft taper at the neck.", care: "Almost none. Clip every 2 to 3 weeks." },
-  { id: "pixie", name: "Pixie with long fringe", length: "SHORT", types: ["STRAIGHT", "WAVY", "CURLY"], effects: ["FRINGE", "SOFT", "WIDTH"], ask: "Short at the neck, with a long fringe swept to one side.", care: "Quick to dry. Trim every 5 to 6 weeks." },
-  { id: "curl-top", name: "Curly top, short sides", length: "SHORT", types: ["CURLY", "COILY"], effects: ["HEIGHT", "SOFT"], ask: "Low taper on the sides, with the curls kept long on top.", care: "Leave-in conditioner. Trim every 4 weeks." },
-  { id: "round-afro", name: "Rounded afro", length: "SHORT", types: ["COILY", "CURLY"], effects: ["WIDTH", "SOFT", "JAW"], ask: "Shape it into an even, rounded outline.", care: "Moisturise often and reshape every 6 weeks." },
-  { id: "bob", name: "Chin-length bob", length: "MEDIUM", types: ["STRAIGHT", "WAVY"], effects: ["JAW", "WIDTH"], ask: "A bob that ends at the chin, with slightly soft ends.", care: "Trim every 6 to 8 weeks." },
-  { id: "fringe-bob", name: "Bob with a full fringe", length: "MEDIUM", types: ["STRAIGHT", "WAVY"], effects: ["FRINGE", "JAW"], ask: "A chin-length bob with a brow-length fringe.", care: "Fringe trim every 3 to 4 weeks." },
-  { id: "long-bob", name: "Long bob", length: "MEDIUM", types: ["STRAIGHT", "WAVY", "CURLY"], effects: ["LENGTH", "SOFT"], ask: "A collarbone-length cut with light layers.", care: "Trim every 8 weeks." },
-  { id: "curly-shag", name: "Curly shag", length: "MEDIUM", types: ["WAVY", "CURLY", "COILY"], effects: ["FRINGE", "WIDTH", "SOFT", "JAW"], ask: "Layers all over with a loose fringe, cut to your curl pattern.", care: "Air-dry with curl cream." },
-  { id: "box-braids", name: "Shoulder-length braids", length: "MEDIUM", types: ["CURLY", "COILY"], effects: ["LENGTH", "SOFT"], ask: "Medium box braids to the shoulder, not too tight at the hairline.", care: "Oil the scalp. Take out after 6 to 8 weeks." },
-  { id: "curtain-layers", name: "Layers with curtain fringe", length: "LONG", types: ["STRAIGHT", "WAVY"], effects: ["FRINGE", "SOFT", "JAW"], ask: "Long layers with a fringe that parts and blends at the cheekbones.", care: "Blow-dry the fringe. Trim every 8 weeks." },
-  { id: "long-layers", name: "Long layers", length: "LONG", types: ["STRAIGHT", "WAVY", "CURLY", "COILY"], effects: ["LENGTH", "SOFT"], ask: "Keep the length, with layers starting below the chin.", care: "Trim every 8 to 10 weeks." },
-  { id: "side-waves", name: "Side-parted waves", length: "LONG", types: ["WAVY", "CURLY"], effects: ["WIDTH", "SOFT", "HEIGHT"], ask: "Long, light layers with a deep side parting.", care: "Scrunch in mousse and air-dry." },
-  { id: "long-twists", name: "Long twists", length: "LONG", types: ["COILY", "CURLY"], effects: ["LENGTH", "SOFT", "WIDTH"], ask: "Two-strand twists past the shoulder, gentle at the hairline.", care: "Cover at night. Redo after 6 weeks." },
+  { id: "swept-back", name: "Swept-back top", length: "SHORT", types: ["STRAIGHT", "WAVY"], effects: ["HEIGHT"], ask: "Tapered sides with 7 to 10 cm left on top to comb back.", care: "Blow-dry upwards. Trim every 4 weeks." },
+  { id: "side-part", name: "Neat side part", length: "SHORT", types: ["STRAIGHT", "WAVY"], effects: ["HEIGHT", "SOFT"], ask: "Short sides and a slightly longer top, parted to one side.", care: "Comb in place. Trim every 4 weeks." },
+  { id: "skin-fade", name: "Skin fade", length: "SHORT", types: ["STRAIGHT", "WAVY", "CURLY", "COILY"], effects: ["HEIGHT"], ask: "A skin fade at the neck and sides, blended into a short top.", care: "Quick to style. Fade again every 2 to 3 weeks." },
+  { id: "natural-crop", name: "Short natural crop", length: "SHORT", types: ["COILY", "CURLY"], effects: ["SOFT"], ask: "An even, close crop that follows the shape of the head.", care: "Very little. Trim every 3 to 4 weeks." },
+  { id: "pixie", name: "Pixie cut", length: "SHORT", types: ["STRAIGHT", "WAVY"], effects: ["FRINGE", "SOFT"], ask: "Short at the neck and ears, with a longer top and fringe.", care: "Quick to dry. Trim every 5 to 6 weeks." },
+  { id: "curly-top", name: "Loose curly top", length: "SHORT", types: ["WAVY", "CURLY"], effects: ["HEIGHT", "SOFT", "WIDTH"], ask: "Shorter sides, with the curls left long and loose on top.", care: "Curl cream on damp hair. Trim every 5 weeks." },
+  { id: "cornrows", name: "Cornrows", length: "SHORT", types: ["COILY", "CURLY"], effects: ["HEIGHT"], ask: "Straight-back cornrows, not too tight at the hairline.", care: "Oil the scalp. Redo after 2 to 4 weeks." },
+  { id: "bob", name: "Straight bob", length: "MEDIUM", types: ["STRAIGHT"], effects: ["JAW", "LENGTH"], ask: "A one-length bob ending just below the chin.", care: "Trim every 6 to 8 weeks." },
+  { id: "fringe-bob", name: "Short bob with a fringe", length: "MEDIUM", types: ["STRAIGHT", "WAVY"], effects: ["FRINGE", "JAW"], ask: "A bob that is shorter at the back, with a full fringe.", care: "Fringe trim every 3 to 4 weeks." },
+  { id: "shoulder-layers", name: "Shoulder-length layers", length: "MEDIUM", types: ["STRAIGHT", "WAVY"], effects: ["LENGTH", "SOFT"], ask: "A shoulder-length cut with light layers at the ends.", care: "Trim every 8 weeks." },
+  { id: "shoulder-curls", name: "Shoulder-length curls", length: "MEDIUM", types: ["CURLY", "COILY", "WAVY"], effects: ["WIDTH", "SOFT", "JAW"], ask: "Rounded layers cut to your curl pattern, ending at the shoulder.", care: "Air-dry with curl cream." },
+  { id: "braided-crown", name: "Braided updo", length: "MEDIUM", types: ["COILY", "CURLY"], effects: ["HEIGHT"], ask: "Small braids gathered up and back from the face.", care: "Cover at night. Redo after 4 to 6 weeks." },
+  { id: "long-layers", name: "Long layers", length: "LONG", types: ["STRAIGHT", "WAVY"], effects: ["LENGTH", "SOFT"], ask: "Keep the length, with layers starting below the chin.", care: "Trim every 8 to 10 weeks." },
+  { id: "long-sleek", name: "Long and sleek", length: "LONG", types: ["STRAIGHT"], effects: ["LENGTH"], ask: "One length with blunt ends and a natural parting.", care: "Use heat protection. Trim every 8 to 10 weeks." },
+  { id: "framing-waves", name: "Face-framing waves", length: "LONG", types: ["STRAIGHT", "WAVY"], effects: ["SOFT", "FRINGE", "JAW"], ask: "Long layers with shorter pieces that frame the cheekbones.", care: "Wave with a large barrel. Trim every 8 weeks." },
+  { id: "brushed-waves", name: "Brushed-out waves", length: "LONG", types: ["WAVY", "CURLY", "STRAIGHT"], effects: ["WIDTH", "SOFT"], ask: "Long layers, set in curls and brushed into soft waves.", care: "Best for occasions. Hold with light spray." },
+  { id: "full-curls", name: "Full, loose curls", length: "LONG", types: ["CURLY", "COILY"], effects: ["WIDTH", "SOFT", "JAW"], ask: "Long layers that keep volume at the sides.", care: "Leave-in conditioner, then air-dry or diffuse." },
+  { id: "soft-curls", name: "Long, soft curls", length: "LONG", types: ["CURLY", "WAVY"], effects: ["LENGTH", "SOFT"], ask: "Long layers with the weight kept at the ends.", care: "Scrunch in mousse and air-dry." },
+  { id: "long-braids", name: "Long braids", length: "LONG", types: ["COILY", "CURLY"], effects: ["LENGTH", "HEIGHT"], ask: "Long box braids, worn down or wrapped up on top.", care: "Oil the scalp. Take out after 6 to 8 weeks." },
 ];
 export const STYLES_BY_ID: Record<string, HairStyle> = Object.fromEntries(STYLES.map((s) => [s.id, s]));
+/** A real photo of the cut (credits in public/photos/CREDITS.md). */
+export const hairPhoto = (id: string) => `/photos/hair/${id}.webp`;
 
 export interface HairMatch {
   style: HairStyle;

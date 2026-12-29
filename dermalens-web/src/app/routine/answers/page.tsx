@@ -45,7 +45,7 @@ export default function AnswersPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-[76rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
+    <div className="mx-auto max-w-[120rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
       <Link href="/routine" className="-ml-2 mb-6 inline-flex min-h-12 items-center gap-2 px-2 text-[0.9375rem] text-muted hover:text-ink">
         <ArrowLeft size={18} strokeWidth={2} aria-hidden />
         Routine

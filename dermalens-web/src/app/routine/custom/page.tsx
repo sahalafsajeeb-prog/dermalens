@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, Moon, Plus, Sun, Trash2 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
-import { Pack } from "@/components/Pack";
+import { StepPhoto } from "@/components/StepPhoto";
 import { Button, Note, Page, PageTitle, inputClass } from "@/components/ui";
 import { MAX_STEPS, MAX_STEP_NAME, type CustomStep } from "@/lib/details";
 import type { Slot } from "@/lib/reminders";
@@ -145,9 +145,7 @@ function Column({ slot, steps, onChange }: { slot: Slot; steps: CustomStep[]; on
           return (
             <li key={s.id} className="rounded-2xl bg-surface p-3 sm:p-4">
               <div className="flex items-center gap-3">
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-tint">
-                  <Pack role={s.role} className="h-10" />
-                </span>
+                <StepPhoto role={s.role} productId={s.productId} className="size-14" />
                 <input
                   value={s.name}
                   maxLength={MAX_STEP_NAME}
