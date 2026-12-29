@@ -47,6 +47,14 @@ Rebuild after changing keys: `npm run build`, then start the app again.
 
 Add the same names in **Settings > Environment Variables**, set `APP_URL` to the live address, then redeploy. `vercel.json` runs the follow-up email job once a day at about 04:00 UTC (09:30 in India). It runs only on Vercel, not on your PC.
 
+## 6. Routine reminders
+
+Reminders are sent every half hour by Supabase, because Vercel's free plan only runs daily jobs.
+
+1. Do step 5 first. `CRON_SECRET` can be any long random text without spaces.
+2. Open [`supabase/reminders.sql`](supabase/reminders.sql), copy it into **SQL Editor**, replace `PASTE_CRON_SECRET_HERE` with your `CRON_SECRET`, and press **Run**.
+3. On the site, sign in, open **Routine > Email reminders**, turn one on and press **Send me one now**.
+
 ## Check it works
 
 1. Sign up with your own email, enter the code, and add a profile photo.

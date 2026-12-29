@@ -1,11 +1,17 @@
 import { INGREDIENTS_BY_ID } from "./catalogue";
+import { PRODUCTS_BY_ID } from "./store";
 import {
   BUDGET_LABEL,
   FRAGRANCE_LABEL,
   LENGTH_LABEL,
   SENSITIVITY_LABEL,
   SKIN_TYPE_LABEL,
+  INDICATOR_TEXT,
+  ROLE_TITLE,
+  type Band,
+  type IndicatorKind,
   type Preferences,
+  type StepRole,
 } from "./types";
 
 // Details a person types in themselves. Nothing here is ever guessed from a photo.
@@ -26,9 +32,42 @@ export interface FaceDetails {
   goals: Goal[];
   /** Ingredient ids to keep out of the routine. */
   avoid: string[];
+  /** What the last scan used for the routine measured. Never the photo. */
+  scan: ScanSummary | null;
+  plan: CustomPlan | null;
+  reminders: Reminders | null;
 }
 
-export const EMPTY_DETAILS: FaceDetails = { birthYear: null, goals: [], avoid: [] };
+export interface ScanSummary {
+  timestamp: number;
+  bands: Partial<Record<IndicatorKind, Band>>;
+}
+
+export interface CustomStep {
+  id: string;
+  role: StepRole | "OTHER";
+  name: string;
+  productId: string | null;
+}
+
+/** A routine the person put together. Kept when they switch back to the suggestion. */
+export interface CustomPlan {
+  active: boolean;
+  am: CustomStep[];
+  pm: CustomStep[];
+}
+
+/** Email reminder times as HH:MM in the person's time zone; null is off. */
+export interface Reminders {
+  am: string | null;
+  pm: string | null;
+  tz: string;
+}
+
+export const MAX_STEPS = 8;
+export const MAX_STEP_NAME = 60;
+
+export const EMPTY_DETAILS: FaceDetails = { birthYear: null, goals: [], avoid: [], scan: null, plan: null, reminders: null };
 export const MIN_AGE = 18;
 
 /** Age reached this calendar year. */
@@ -41,6 +80,46 @@ export function validBirthYear(year: number, now = new Date()): boolean {
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
+function parseScan(v: unknown): ScanSummary | null {
+  if (!isRecord(v) || typeof v.timestamp !== "number" || Number.isNaN(new Date(v.timestamp).getTime()) || !isRecord(v.bands)) return null;
+  const bands = Object.entries(v.bands).filter(
+    ([k, b]) => Object.hasOwn(INDICATOR_TEXT, k) && (b === "Less" || b === "Some" || b === "More"),
+  );
+  return { timestamp: v.timestamp, bands: Object.fromEntries(bands) };
+}
+
+function parsePlan(v: unknown): CustomPlan | null {
+  if (!isRecord(v)) return null;
+  const steps = (x: unknown): CustomStep[] =>
+    (Array.isArray(x) ? x : [])
+      .filter(isRecord)
+      .filter((s) => typeof s.id === "string" && typeof s.name === "string" && s.name.trim() !== "")
+      .filter((s) => s.role === "OTHER" || (typeof s.role === "string" && Object.hasOwn(ROLE_TITLE, s.role)))
+      .slice(0, MAX_STEPS)
+      .map((s) => ({
+        id: (s.id as string).slice(0, 40),
+        role: s.role as CustomStep["role"],
+        name: (s.name as string).trim().slice(0, MAX_STEP_NAME),
+        productId: typeof s.productId === "string" && Object.hasOwn(PRODUCTS_BY_ID, s.productId) ? s.productId : null,
+      }));
+  const am = steps(v.am);
+  const pm = steps(v.pm);
+  return am.length && pm.length ? { active: v.active === true, am, pm } : null;
+}
+
+function parseReminders(v: unknown): Reminders | null {
+  if (!isRecord(v) || typeof v.tz !== "string") return null;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: v.tz });
+  } catch {
+    return null;
+  }
+  const time = (t: unknown) => (typeof t === "string" && /^([01]\d|2[0-3]):[03]0$/.test(t) ? t : null);
+  const am = time(v.am);
+  const pm = time(v.pm);
+  return am || pm ? { am, pm, tz: v.tz } : null;
+}
+
 /** Stored or imported data is checked field by field; anything unknown is dropped. */
 export function parseDetails(v: unknown): FaceDetails | null {
   if (!isRecord(v)) return null;
@@ -49,6 +128,9 @@ export function parseDetails(v: unknown): FaceDetails | null {
     birthYear: typeof v.birthYear === "number" && validBirthYear(v.birthYear) ? v.birthYear : null,
     goals: strings(v.goals).filter((g): g is Goal => Object.hasOwn(GOAL_LABEL, g)),
     avoid: strings(v.avoid).filter((i) => Object.hasOwn(INGREDIENTS_BY_ID, i)),
+    scan: parseScan(v.scan),
+    plan: parsePlan(v.plan),
+    reminders: parseReminders(v.reminders),
   };
 }
 

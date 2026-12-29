@@ -1,14 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { CATEGORIES, INGREDIENTS_BY_ID } from "@/lib/catalogue";
-import { generateRoutine } from "@/lib/routine";
+import { latestScan, routineInUse, suggestRoutine } from "@/lib/plan";
 import { summaryLines } from "@/lib/analysis/engine";
 import { AnalysisCancelled, analyse } from "@/lib/analysis/pipeline";
 import type { Backup } from "@/lib/backup";
-import { EMPTY_DETAILS, parseDetails, type FaceDetails } from "@/lib/details";
+import { EMPTY_DETAILS, parseDetails, type FaceDetails, type ScanSummary } from "@/lib/details";
 import {
-  DEFAULT_PREFERENCES,
   DEFAULT_SETTINGS,
   INDICATOR_TEXT,
   type AnalysisResult,
@@ -63,7 +61,11 @@ interface AppContextValue {
   saveDetails: (d: FaceDetails) => void;
   /** Swaps in an account's data on sign-in, or clears it on sign-out. */
   replaceData: (data: Backup) => void;
+  /** The routine in use: the person's own if they switched to it, otherwise the suggestion. */
   routine: Routine;
+  suggested: Routine;
+  /** The newest scan known here or in the account, unless rules-only mode is on. */
+  scan: ScanSummary | null;
   history: HistoryEntry[];
   deleteHistoryEntry: (id: string) => void;
   deleteAllHistory: () => void;
@@ -200,18 +202,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     write(KEYS.history, data.history);
   }, []);
 
-  const routine = useMemo(() => {
-    const suitable = CATEGORIES.filter((c) => !c.ingredientIds.some((i) => details.avoid.includes(i)));
-    const made = generateRoutine(preferences ?? DEFAULT_PREFERENCES, suitable);
-    if (!details.avoid.length) return made;
-    const names = details.avoid.map((i) => INGREDIENTS_BY_ID[i]?.name ?? i).join(", ");
-    const note = `You asked to avoid ${names}, so product types that typically contain them are left out. Formulas vary, so always check the label.`;
-    const extra = [note];
-    if (!made.morning.some((s) => s.role === "SUNSCREEN" && s.category)) {
-      extra.push("Every sunscreen type in our list contains something you avoid. Sunscreen still matters, so ask a pharmacist which one could suit you.");
-    }
-    return { ...made, cautions: [...extra, ...made.cautions] };
-  }, [preferences, details.avoid]);
+  const scan = useMemo(() => (settings.rulesOnlyMode ? null : latestScan(details, history)), [settings.rulesOnlyMode, details, history]);
+  const suggested = useMemo(() => suggestRoutine(preferences, details, scan), [preferences, details, scan]);
+  const routine = useMemo(() => routineInUse(suggested, details), [suggested, details]);
 
   const persistHistory = (next: HistoryEntry[]) => {
     write(KEYS.history, next);
@@ -325,6 +318,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     saveDetails,
     replaceData,
     routine,
+    suggested,
+    scan,
     history,
     deleteHistoryEntry,
     deleteAllHistory,

@@ -43,8 +43,7 @@ export function ProductSuggestions({ result }: { result: AnalysisResult }) {
         <p className="mt-2 leading-relaxed">No product in the store fits what you asked to avoid.</p>
       )}
       <Note className="mt-3">
-        Matched to this photo and {preferences ? "your answers" : "gentle defaults, as you haven't answered the skin questions"}. Your
-        routine still comes only from your answers. {DEMO_NOTE}
+        Matched to this photo and {preferences ? "your answers" : "gentle defaults, as you haven't answered the skin questions"}. {DEMO_NOTE}
       </Note>
     </section>
   );

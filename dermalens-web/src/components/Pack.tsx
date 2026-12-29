@@ -11,7 +11,7 @@ const ORANGE = "#ee7f3b";
 const SKY = "#8fc1d4";
 const EDGE = "#6b5630";
 
-export function Pack({ role, className = "" }: { role: StepRole; className?: string }) {
+export function Pack({ role, className = "" }: { role: StepRole | "OTHER"; className?: string }) {
   return (
     <svg viewBox="0 0 64 80" className={className} aria-hidden>
       {SHAPES[role]}
@@ -29,7 +29,7 @@ const dropper = (glass: string) => (
   </>
 );
 
-const SHAPES: Record<StepRole, React.ReactNode> = {
+const SHAPES: Record<StepRole | "OTHER", React.ReactNode> = {
   CLEANSER: (
     <>
       <path d="M17 9a5 5 0 0 1 5-5h15a5 5 0 0 1 5 5v3H24v3h-7z" fill={PUMP} />
@@ -61,6 +61,14 @@ const SHAPES: Record<StepRole, React.ReactNode> = {
   ),
   HYDRATING_SERUM: dropper(SKY),
   TREATMENT_SERUM: dropper(LEAF),
+  OTHER: (
+    <>
+      <rect x="20" y="12" width="24" height="13" rx="4" fill={EDGE} />
+      <rect x="12" y="24" width="40" height="55" rx="9" fill={CREAM} />
+      <path d="M12 44h40v20H12z" fill={SKY} />
+      <rect x="21" y="52" width="22" height="4" rx="2" fill={CREAM} />
+    </>
+  ),
 };
 
 /** Wordmark: a leaf in a lens. `onBanner` swaps the two colours for yellow grounds. */

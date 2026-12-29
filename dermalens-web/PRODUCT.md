@@ -18,7 +18,7 @@ This web app is a **companion demo** to the primary Android app (`../DermaLens`,
 
 ## Positioning
 
-Honesty over impressiveness. Scanning runs on the user's device, scan photos are never uploaded or stored, an account is optional, the app abstains rather than guesses on poor images, and it never diagnoses, grades, or infers skin type, age or ethnicity. The routine comes from the user's own answers, not the photo. Store suggestions may use the photo's measurements, and say so.
+Honesty over impressiveness. Scanning runs on the user's device, scan photos are never uploaded or stored, an account is optional, the app abstains rather than guesses on poor images, and it never diagnoses, grades, or infers skin type, age or ethnicity. The routine starts from the user's own answers. If they choose to use a scan, its measurements can add an optional step or a tip, and the step says so.
 
 ## Operating Context
 
@@ -41,6 +41,7 @@ Mirrors SRS FR-01..FR-10 and the Android implementation:
 - Profile: name, photo, age (self-reported, 18+), goals and ingredients to avoid. Only the questionnaire answers and avoided ingredients change the routine.
 - Settings: photo consent, rules-only mode, reduce motion, delete all data.
 - Care guidance beside the result: everyday tips for what was measured, and when to get medical help, with NHS and AAD sources. It never names a condition.
+- Routine page in four steps: scan (or the last scan saved in the account, measurements only), suggested routine, own routine editor, email reminders at chosen times.
 - Demo store (added at the owner's request, 29 December 2026): 16 real products with Open Beauty Facts photos (CC BY-SA), made-up prices, a bag and demo orders kept in the browser. It takes no payment, card or address, and has no reviews or medical claims. Answers, fragrance and ingredients to avoid always overrule the photo.
 - Terminology: "colour variation", "spot-like contrast", "redness-leaning difference"; never acne, pigmentation disorder, inflammation, or severity scores.
 
@@ -60,7 +61,7 @@ Mirrors SRS FR-01..FR-10 and the Android implementation:
 
 1. Abstain rather than guess: a rejected photo with clear guidance beats a weak result.
 2. Describe, never diagnose.
-3. Self-reported answers alone drive the routine. The photo may only shape store suggestions, within those answers.
+3. Self-reported answers come first. A scan may only add tips, an optional serum or store suggestions, within those answers (owner's decision, 29 December 2026).
 4. Scan photos never leave the device. Other data goes online only when someone signs in or uses Ask; nothing is kept without explicit consent.
 5. Show the measurement honestly, limitations included.
 

@@ -38,6 +38,7 @@ The camera needs `localhost` or HTTPS. Scanning runs on the device:
 | `/store`, `/store/[id]`, `/store/bag` | Demo store: 16 real products, made-up prices, bag and demo orders in `localStorage`. No payment. Photos: Open Beauty Facts, CC BY-SA |
 | `/routine/answers` | Five-question questionnaire (FR-05) |
 | `/routine` | Morning and evening steps with reasons, ingredient sheet and cautions (FR-06) |
+| `/routine/custom` | Routine creator: add, remove, rename and reorder steps, choose store products |
 | `/ingredients` | Search, product types and a "suits my answers" filter; unknown ingredients say so (FR-07) |
 | `/history` | Saved summaries, delete one or all (FR-08) |
 | `/signin` | Sign in or sign up with a one-time email code |

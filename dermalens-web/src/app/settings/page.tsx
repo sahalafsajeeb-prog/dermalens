@@ -134,7 +134,7 @@ export default function SettingsPage() {
             />
             <Switch
               label="Rules-only mode"
-              hint="Skip photo analysis entirely. Your routine comes from your answers only."
+              hint="Skip photo analysis entirely. Your routine then ignores any past scan."
               checked={settings.rulesOnlyMode}
               onChange={(v) => updateSettings({ rulesOnlyMode: v })}
             />

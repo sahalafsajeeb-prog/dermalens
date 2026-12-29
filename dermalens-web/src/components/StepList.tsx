@@ -1,14 +1,15 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, ScanFace } from "lucide-react";
 import type { RoutineStep } from "@/lib/types";
 import { INGREDIENTS_BY_ID } from "@/lib/catalogue";
+import { PRODUCTS_BY_ID } from "@/lib/store";
 import { useApp } from "./AppProvider";
 import { Pack } from "./Pack";
 import { SampleMark } from "./ui";
 
 export type Period = "am" | "pm";
-export const stepId = (period: Period, step: RoutineStep) => `${period}-${step.role}`;
+export const stepId = (period: Period, step: RoutineStep) => `${period}-${step.id ?? step.role}`;
 
 /** Ordered steps, each with its pack and a tick for today. */
 export function StepList({
@@ -46,7 +47,11 @@ export function StepList({
                   </h3>
                   {detailed ? (
                     <p className="mt-0.5 text-[0.9375rem] text-muted">
-                      {s.category
+                      {s.custom
+                        ? s.productId
+                          ? `${PRODUCTS_BY_ID[s.productId].brand} ${PRODUCTS_BY_ID[s.productId].name}`
+                          : null
+                        : s.category
                         ? s.category.name
                         : "No matching category in the local catalogue. Choose a gentle, fragrance-free option."}
                       {s.category?.isSample ? <SampleMark /> : null}
@@ -71,7 +76,13 @@ export function StepList({
               </div>
               {detailed ? (
                 <>
-                  <p className="mt-2 max-w-[60ch] leading-relaxed">{s.reason}</p>
+                  {s.reason ? <p className="mt-2 max-w-[60ch] leading-relaxed">{s.reason}</p> : null}
+                  {s.fromScan ? (
+                    <p className="mt-2 flex max-w-[60ch] gap-2 leading-relaxed font-semibold">
+                      <ScanFace size={19} strokeWidth={2} aria-label="From your scan:" role="img" className="mt-1 shrink-0" />
+                      {s.fromScan}
+                    </p>
+                  ) : null}
                   {s.ingredientIds.length && onIngredient ? (
                     <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Typical ingredients">
                       {s.ingredientIds.map((i) => (

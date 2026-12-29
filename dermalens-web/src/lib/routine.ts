@@ -8,7 +8,7 @@ import {
   type StepRole,
 } from "./types";
 
-// Explicit rules driven by self-reported answers only. The photo never feeds in.
+// Explicit rules driven by self-reported answers only. A saved scan is applied afterwards, in plan.ts.
 // Same rules as the Android RoutineEngine (rules-1.0).
 
 export const RULE_VERSION = "rules-1.0";

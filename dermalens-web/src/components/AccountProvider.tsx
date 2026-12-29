@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { isEntry } from "@/lib/backup";
-import { parseDetails, parsePreferences } from "@/lib/details";
+import { parseDetails, parsePreferences, type FaceDetails } from "@/lib/details";
 import { daysBetween, latestDue, localDate, type CheckIn } from "@/lib/followups";
 import { getSupabase } from "@/lib/supabase";
 import { mergeHistory } from "@/lib/sync";
@@ -45,6 +45,8 @@ interface AccountValue {
   saveCheckIn: (c: CheckIn) => Promise<boolean>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<string | null>;
+  /** Emails one reminder now. Resolves to an error message, or null when it was sent. */
+  sendTestReminder: (slot: "am" | "pm") => Promise<string | null>;
 }
 
 const AccountContext = createContext<AccountValue | null>(null);
@@ -65,6 +67,13 @@ function writeLink(link: Link | null) {
   } catch {
     // Storage blocked: the account still works for this session.
   }
+}
+
+/** On first sign-in here, a newer guest scan or a guest routine joins what the account already has. */
+function bringAlong(cloud: FaceDetails, guest: FaceDetails | null): FaceDetails {
+  if (!guest) return cloud;
+  const newer = guest.scan && (!cloud.scan || guest.scan.timestamp > cloud.scan.timestamp);
+  return { ...cloud, scan: newer ? guest.scan : cloud.scan, plan: cloud.plan ?? guest.plan };
 }
 
 const NOTHING = { preferences: null, details: null, history: [] };
@@ -152,7 +161,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       activeUid.current = uid;
       replaceData({
         preferences: keepLocal ? here.preferences : (cloudPrefs ?? here.preferences),
-        details: keepLocal ? here.details : (cloudDetails ?? here.details),
+        details: keepLocal ? here.details : cloudDetails && !mine ? bringAlong(cloudDetails, here.details) : (cloudDetails ?? here.details),
         history: mergeHistory(here.history, cloud, mine ? link.ids : []),
       });
       setProfile({
@@ -329,6 +338,24 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     return null;
   }, [supabase, leave]);
 
+  const sendTestReminder = useCallback<AccountValue["sendTestReminder"]>(
+    async (slot) => {
+      if (!supabase) return "Accounts aren't set up.";
+      await queue.current; // so the email uses what was just saved
+      const { data } = await supabase.auth.getSession();
+      try {
+        const res = await fetch(`/api/reminders/test?slot=${slot}`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${data.session?.access_token ?? ""}` },
+        });
+        return res.ok ? null : (((await res.json()) as { error?: string }).error ?? "The email couldn't be sent.");
+      } catch {
+        return "Couldn't reach the server. Check your connection and try again.";
+      }
+    },
+    [supabase],
+  );
+
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   const status: Status = !supabase
@@ -363,8 +390,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       saveCheckIn,
       signOut,
       deleteAccount,
+      sendTestReminder,
     }),
-    [status, user, profile, avatarUrl, checkIns, dueDay, syncError, reload, updateProfile, setAvatar, saveCheckIn, signOut, deleteAccount],
+    [status, user, profile, avatarUrl, checkIns, dueDay, syncError, reload, updateProfile, setAvatar, saveCheckIn, signOut, deleteAccount, sendTestReminder],
   );
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;

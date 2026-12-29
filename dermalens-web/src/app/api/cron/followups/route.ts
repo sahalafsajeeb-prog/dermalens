@@ -1,7 +1,7 @@
-import nodemailer from "nodemailer";
 import { button, emailHtml, escapeHtml, paragraph } from "@/lib/email";
 import { daysBetween, followUpText, latestDue } from "@/lib/followups";
 import { getAdmin } from "@/lib/server/admin";
+import { cronAllowed, getMailer } from "@/lib/server/mail";
 
 // Run once a day by Vercel Cron (vercel.json). Emails people who asked for routine updates.
 
@@ -20,26 +20,13 @@ interface Row {
 }
 
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
-    return Response.json({ error: "Not allowed." }, { status: 401 });
-  }
+  if (!cronAllowed(request)) return Response.json({ error: "Not allowed." }, { status: 401 });
   const admin = getAdmin();
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, APP_URL } = process.env;
-  if (!admin || !SMTP_HOST || !MAIL_FROM || !APP_URL) {
-    return Response.json({ error: "Email updates aren't set up." }, { status: 503 });
-  }
+  const mailer = getMailer();
+  if (!admin || !mailer) return Response.json({ error: "Email updates aren't set up." }, { status: 503 });
+  const { mail, from, appUrl: APP_URL } = mailer;
 
   const started = Date.now();
-  const port = Number(SMTP_PORT || 465);
-  const mail = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port,
-    secure: port === 465,
-    auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASS } : undefined,
-    connectionTimeout: 10_000,
-    socketTimeout: 15_000,
-  });
   const today = new Date().toISOString().slice(0, 10);
   let sent = 0;
   let failed = 0;
@@ -81,7 +68,7 @@ export async function GET(request: Request) {
         const text = followUpText(day);
         const name = row.full_name.replace(/\s+/g, " ").trim();
         await mail.sendMail({
-          from: MAIL_FROM,
+          from,
           to: u.user.email,
           subject: `DermaLens: ${text.title}`,
           text: [

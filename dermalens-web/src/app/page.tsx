@@ -8,7 +8,7 @@ import { StepList, stepId, type Period } from "@/components/StepList";
 import { ButtonLink, Panel, SectionTitle } from "@/components/ui";
 
 export default function HomePage() {
-  const { settings, preferences, routine, history, doneToday } = useApp();
+  const { settings, preferences, routine, suggested, history, doneToday } = useApp();
   const scanOn = canScan(settings);
   const hour = new Date().getHours();
   const period: Period = hour < 16 ? "am" : "pm";
@@ -69,7 +69,7 @@ export default function HomePage() {
 
           <Shelf period={period}>
             {steps.map((s, i) => (
-              <li key={s.role} className="relative min-w-0 max-w-[8.5rem] flex-1">
+              <li key={stepId(period, s)} className="relative min-w-0 max-w-[8.5rem] flex-1">
                 <Pack role={s.role} className="block h-auto w-full" />
                 {done[i] ? (
                   <span className="fade-in absolute right-0 bottom-1 grid size-8 place-items-center rounded-full bg-[#435a22] text-white">
@@ -104,7 +104,7 @@ export default function HomePage() {
         <section aria-labelledby="tip-title" className="rounded-[1.5rem] bg-tint p-6">
           <SectionTitle id="tip-title">{period === "am" ? "Before you go out" : "Trying something new?"}</SectionTitle>
           <p className="mt-2 leading-relaxed">
-            {period === "am" ? routine.morning.find((s) => s.role === "SUNSCREEN")?.reason : routine.cautions[0]}
+            {period === "am" ? suggested.morning.find((s) => s.role === "SUNSCREEN")?.reason : routine.cautions[0]}
           </p>
         </section>
       </div>

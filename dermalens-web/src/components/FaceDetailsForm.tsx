@@ -46,7 +46,7 @@ export function FaceDetailsForm() {
           return;
         }
         savePreferences(prefs);
-        saveDetails({ ...draft, birthYear: year.trim() ? Number(year) : null });
+        saveDetails({ ...details, goals: draft.goals, avoid: draft.avoid, birthYear: year.trim() ? Number(year) : null });
         setResult("saved");
       }}
     >

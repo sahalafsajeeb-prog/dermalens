@@ -96,13 +96,20 @@ export interface ProductCategory {
 }
 
 export interface RoutineStep {
+  /** Set on steps the person made; suggested steps are known by their role. */
+  id?: string;
   number: number;
-  role: StepRole;
+  role: StepRole | "OTHER";
   title: string;
   /** Null when the local catalogue has no compatible category: never invented. */
   category: ProductCategory | null;
   reason: string;
   ingredientIds: string[];
+  /** Why the last scan matters for this step. */
+  fromScan?: string;
+  /** Demo store product chosen for a custom step. */
+  productId?: string;
+  custom?: boolean;
 }
 
 export interface Routine {

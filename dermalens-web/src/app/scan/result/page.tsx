@@ -10,6 +10,7 @@ import { ProductSuggestions } from "@/components/ProductSuggestions";
 import { ResultPhoto } from "@/components/ResultPhoto";
 import { Button, ButtonLink, ConfirmDialog, Note, PageTitle, Tag } from "@/components/ui";
 import { ALGORITHM_LABEL } from "@/lib/analysis/engine";
+import { summariseScan } from "@/lib/plan";
 import { areaValue } from "@/lib/analysis/values";
 import {
   INDICATOR_TEXT,
@@ -137,7 +138,8 @@ function Completed({
   state: Extract<AnalysisState, { status: "completed" }>;
   onDone: () => void;
 }) {
-  const { saveSummary } = useApp();
+  const { saveSummary, details, saveDetails } = useApp();
+  const router = useRouter();
   const signedIn = useAccount().status === "signedIn";
   const { result, image, saved } = state;
   const [active, setActive] = useState<IndicatorKind | null>(() => result.indicators.find((i) => i.available)?.kind ?? null);
@@ -215,9 +217,15 @@ function Completed({
         <ProductSuggestions result={result} />
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink href="/routine" className="min-h-14 px-8">
-            View my routine
-          </ButtonLink>
+          <Button
+            className="min-h-14 px-8"
+            onClick={() => {
+              saveDetails({ ...details, scan: summariseScan(result) });
+              router.push("/routine");
+            }}
+          >
+            Use this for my routine
+          </Button>
           <Button variant="secondary" className="min-h-14" disabled={saved} onClick={() => setConfirmSave(true)}>
             {saved ? (
               <>
@@ -231,6 +239,7 @@ function Completed({
             Done, discard photo
           </Button>
         </div>
+        <Note className="mt-3">Using it for your routine keeps the observations, never the photo.</Note>
       </div>
 
       <ConfirmDialog

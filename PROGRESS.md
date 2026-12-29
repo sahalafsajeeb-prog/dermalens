@@ -26,7 +26,8 @@ There are two apps:
 | 28 Dec 2026 | Designed the emails: two sign-in code emails and the routine check-in. All 42 account checks pass on a stand-in server (`ac20682`) |
 | 29 Dec 2026 | Set up a daily Supabase keep-alive task on this PC |
 | 29 Dec 2026 | Made scanning quicker with almost no prompts, and put the photo in a frame with result tooltips (`5d67879`) |
-| 29 Dec 2026 | Added shine, fine texture and area difference, nose and chin, care guidance, and the demo store with suggestions from the result |
+| 29 Dec 2026 | Added shine, fine texture and area difference, nose and chin, care guidance, and the demo store with suggestions from the result (`d50849d`) |
+| 29 Dec 2026 | Rebuilt the routine page: last scan, suggested routine, own routine editor and email reminders. Tested against stand-in account and mail servers |
 
 ---
 
@@ -63,7 +64,7 @@ npm run dev            # http://localhost:3000  (phone on same Wi-Fi: http://192
 npm run build; npx next start -p 3001   # production
 ```
 
-**Screens:** `/welcome` (consent), `/` (home), `/scan`, `/scan/result`, `/routine`, `/routine/answers`, `/ingredients`, `/history`, `/settings`, `/ask`, `/signin`, `/profile`, `/updates`, `/store`, `/store/[id]`, `/store/bag`.
+**Screens:** `/welcome` (consent), `/` (home), `/scan`, `/scan/result`, `/routine`, `/routine/answers`, `/ingredients`, `/history`, `/settings`, `/ask`, `/signin`, `/profile`, `/updates`, `/store`, `/store/[id]`, `/store/bag`, `/routine/custom`.
 
 **Done:**
 - The analysis and routine rules come from the Android app and use the same catalogue. The web app can also leave out ingredients the person avoids.
@@ -91,7 +92,8 @@ npm run build; npx next start -p 3001   # production
 **To do / ideas:**
 - [x] Run `dermalens-web/supabase/schema.sql` in Supabase.
 - [ ] Save the SMTP password in Supabase (Authentication > Emails > SMTP Settings), so emails reach people outside the project team. Then paste the two designs from `dermalens-web/supabase/templates/` into the email templates; Supabase locks them until then.
-- [ ] Add the mail settings, `APP_URL` and `CRON_SECRET` on Vercel for follow-up emails.
+- [ ] Add the mail settings, `APP_URL` and `CRON_SECRET` on Vercel for follow-up emails and reminders.
+- [ ] Run `dermalens-web/supabase/reminders.sql` in Supabase, with the real `CRON_SECRET` pasted in, so reminders are sent.
 - [ ] Create fresh Gemini, Supabase and mail credentials before sharing the site, then update them everywhere they are used.
 - [x] Permanent link: https://dermalens-flax.vercel.app
 - [ ] If the PC's LAN IP changes, update `allowedDevOrigins` in `next.config.ts`.

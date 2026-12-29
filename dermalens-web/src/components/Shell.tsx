@@ -206,7 +206,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="space-y-4 leading-relaxed">
           <p>
             DermaLens is a student prototype. It describes simple colour and contrast measurements in a photo and
-            suggests a general skincare routine from your answers. The store is a demo: nothing is sold.
+            suggests a general skincare routine from your answers and, if you choose, your last scan. The store is a demo: nothing is sold.
           </p>
           <p>
             It is not a medical device. It does not diagnose, identify skin conditions or recommend treatment, and its
