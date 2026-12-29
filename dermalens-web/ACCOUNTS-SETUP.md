@@ -31,7 +31,7 @@ In **Authentication > Emails > Templates**, change **both** of these:
 
 To change the design, edit `src/lib/email.ts`, run `npm run emails` and paste again.
 
-Both are needed: new people get the second one, returning people get the first.
+Both are needed: new people get the first one, returning people get the second.
 
 In **Authentication > URL Configuration**, set **Site URL** to the live address, and add `<live address>/signin` and `http://localhost:3001/signin` under **Redirect URLs**.
 
