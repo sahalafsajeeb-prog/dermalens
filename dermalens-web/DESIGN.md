@@ -30,6 +30,7 @@ Tokens live in `src/app/globals.css`. Three themes, chosen in Settings: Light (d
 - **Shelf**: the packs in the current routine; each gets a tick once the step is done. This is the signature element.
 - **Progress ring**: one arc per step, counting what the user ticked today. It must never show a skin score.
 - **Face guide** (`FaceGuide.tsx`): circle over the live camera, white when searching, yellow with an instruction when something must change, green when all checks pass. The green fill is a real 1.3 s hold countdown to the automatic photo, never a decorative scan.
+- **Result photo** (`ResultPhoto.tsx`): a dot on each measured area with a white tooltip giving its value for the selected observation. No boxes, heatmap or score.
 - **History table**: becomes stacked rows on phones. There is no trend line, because the values are uncalibrated and not comparable between photos.
 
 ## Motion

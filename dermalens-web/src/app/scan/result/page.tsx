@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { useAccount } from "@/components/AccountProvider";
 import { useApp, type AnalysisState } from "@/components/AppProvider";
+import { ResultPhoto } from "@/components/ResultPhoto";
 import { Button, ButtonLink, ConfirmDialog, Note, PageTitle, Tag } from "@/components/ui";
 import { ALGORITHM_LABEL } from "@/lib/analysis/engine";
 import { CLINICIAN_NOTE } from "@/lib/routine";
@@ -12,10 +13,8 @@ import {
   INDICATOR_TEXT,
   ISSUE_TEXT,
   STAGES,
-  type AnalysisResult,
   type Indicator,
   type IndicatorKind,
-  type RegionMeasurement,
 } from "@/lib/types";
 
 export default function ResultPage() {
@@ -136,12 +135,6 @@ function Processing({ stage, onCancel }: { stage: (typeof STAGES)[number]["id"];
 
 // ---------------------------------------------------------------- result
 
-function regionValue(kind: IndicatorKind, m: RegionMeasurement): string {
-  if (kind === "COLOUR_VARIATION") return `${m.colourSpread.toFixed(1)} ΔE`;
-  if (kind === "REDNESS_LIKE") return `${m.rednessSpread.toFixed(1)} a*`;
-  return `${(m.spotFraction * 100).toFixed(1)}%`;
-}
-
 function Completed({
   state,
   onDone,
@@ -152,23 +145,22 @@ function Completed({
   const { saveSummary } = useApp();
   const signedIn = useAccount().status === "signedIn";
   const { result, image, saved } = state;
-  const [active, setActive] = useState<IndicatorKind | null>(null);
-  const [showAreas, setShowAreas] = useState(true);
+  const [active, setActive] = useState<IndicatorKind | null>(() => result.indicators.find((i) => i.available)?.kind ?? null);
+  const [showResults, setShowResults] = useState(true);
   const [confirmSave, setConfirmSave] = useState(false);
-  const activeIndicator = result.indicators.find((i) => i.kind === active && i.available) ?? null;
 
   return (
     <div className="fade-in grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-10">
       <div className="md:sticky md:top-8 md:self-start">
-        <Photo image={image} result={result} showAreas={showAreas} activeKind={activeIndicator ? active : null} />
+        <ResultPhoto image={image} result={result} showResults={showResults} kind={active} />
         <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3 text-[0.9375rem]">
           <input
             type="checkbox"
-            checked={showAreas}
-            onChange={(e) => setShowAreas(e.target.checked)}
+            checked={showResults}
+            onChange={(e) => setShowResults(e.target.checked)}
             className="size-5 accent-primary"
           />
-          Show measured areas
+          Show results on photo
         </label>
         <Note>
           Measured: {result.measured.map((m) => m.region.label.toLowerCase()).join(", ")}.
@@ -183,14 +175,14 @@ function Completed({
           <Tag tone="plain">{ALGORITHM_LABEL}</Tag>
         </div>
 
-        <p className="mb-3 text-[0.9375rem] text-muted">Select an observation to see each area&rsquo;s own value on the photo.</p>
+        <p className="mb-3 text-[0.9375rem] text-muted">Select an observation to see its value for each area on the photo.</p>
         <ul className="rounded-[1.5rem] bg-surface p-3" role="list">
           {result.indicators.map((ind) => (
             <IndicatorRow
               key={ind.kind}
               indicator={ind}
               active={active === ind.kind}
-              onSelect={() => setActive((a) => (a === ind.kind ? null : ind.kind))}
+              onSelect={() => setActive(ind.kind)}
             />
           ))}
         </ul>
@@ -276,88 +268,5 @@ function IndicatorRow({ indicator, active, onSelect }: { indicator: Indicator; a
         </span>
       </button>
     </li>
-  );
-}
-
-/** The photo still in memory, with neutral outlines. No heatmap, no score. */
-function Photo({
-  image,
-  result,
-  showAreas,
-  activeKind,
-}: {
-  image: HTMLCanvasElement;
-  result: AnalysisResult;
-  showAreas: boolean;
-  activeKind: IndicatorKind | null;
-}) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const c = ref.current;
-    if (!c) return;
-    c.width = image.width;
-    c.height = image.height;
-    c.getContext("2d")?.drawImage(image, 0, 0);
-  }, [image]);
-
-  const w = image.width;
-  const h = image.height;
-  const unit = Math.max(w, h) / 100;
-
-  return (
-    <figure className="relative overflow-hidden rounded-[1.5rem] bg-sunk" style={{ aspectRatio: `${w} / ${h}`, maxHeight: "78vh" }}>
-      <canvas ref={ref} className="size-full object-contain" aria-label="Your photo" role="img" />
-      {showAreas ? (
-        <svg viewBox={`0 0 ${w} ${h}`} className="pointer-events-none absolute inset-0 size-full" aria-hidden>
-          {result.measured.map((m) => {
-            const b = m.region.box;
-            const bw = b.right - b.left;
-            return (
-              <g key={m.region.id}>
-                <rect x={b.left} y={b.top} width={bw} height={b.bottom - b.top} rx={unit * 0.6} fill="none" stroke="#222b17" strokeOpacity="0.55" strokeWidth={unit * 0.7} />
-                <rect
-                  x={b.left}
-                  y={b.top}
-                  width={bw}
-                  height={b.bottom - b.top}
-                  rx={unit * 0.6}
-                  fill={activeKind ? "rgb(255 255 255 / 0.14)" : "none"}
-                  stroke="#ffffff"
-                  strokeWidth={unit * (activeKind ? 0.45 : 0.3)}
-                />
-                {activeKind ? (
-                  <g>
-                    <rect
-                      x={b.left + bw / 2 - unit * 7}
-                      y={b.top - unit * 5.2}
-                      width={unit * 14}
-                      height={unit * 4.2}
-                      rx={unit * 2.1}
-                      fill="#ffffff"
-                    />
-                    <text
-                      x={b.left + bw / 2}
-                      y={b.top - unit * 2.25}
-                      textAnchor="middle"
-                      fill="#222b17"
-                      fontSize={unit * 2.4}
-                      fontWeight={600}
-                      style={{ fontVariantNumeric: "tabular-nums" }}
-                    >
-                      {regionValue(activeKind, m)}
-                    </text>
-                  </g>
-                ) : null}
-              </g>
-            );
-          })}
-        </svg>
-      ) : null}
-      {activeKind ? (
-        <figcaption className="sr-only">
-          {result.measured.map((m) => `${m.region.label}: ${regionValue(activeKind, m)}`).join("; ")}
-        </figcaption>
-      ) : null}
-    </figure>
   );
 }
