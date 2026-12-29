@@ -19,6 +19,7 @@ import {
   type Routine,
   type Settings,
 } from "@/lib/types";
+import { MAX_QUANTITY, bagTotal, parseBag, type Bag, type DemoOrder } from "@/lib/store";
 
 // Everything here lives in this browser. Settings, answers and opt-in text summaries go to
 // localStorage; the photo only ever exists in memory and is dropped on clear().
@@ -30,6 +31,8 @@ const KEYS = {
   history: "dermalens.history.v1",
   today: "dermalens.today.v1",
   details: "dermalens.details.v1",
+  bag: "dermalens.bag.v1",
+  orders: "dermalens.orders.v1",
 } as const;
 
 export type AnalysisState =
@@ -68,6 +71,11 @@ interface AppContextValue {
   doneToday: string[];
   toggleStep: (id: string) => void;
   restore: (backup: Backup) => void;
+  /** Demo store: product id to quantity. */
+  bag: Bag;
+  setQuantity: (id: string, quantity: number) => void;
+  orders: DemoOrder[];
+  placeDemoOrder: () => void;
   analysis: AnalysisState;
   startAnalysis: (load: () => Promise<HTMLCanvasElement | null>) => void;
   cancelAnalysis: () => void;
@@ -103,6 +111,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [details, setDetails] = useState<FaceDetails>(EMPTY_DETAILS);
   const [today, setToday] = useState<TodayLog>({ date: "", steps: [] });
+  const [bag, setBag] = useState<Bag>({});
+  const [orders, setOrders] = useState<DemoOrder[]>([]);
   const [analysis, setAnalysis] = useState<AnalysisState>({ status: "idle" });
   const [systemReduce, setSystemReduce] = useState(false);
   const controller = useRef<AbortController | null>(null);
@@ -114,6 +124,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setPreferences(read<Preferences>(KEYS.preferences));
     setHistory(read<HistoryEntry[]>(KEYS.history) ?? []);
     setDetails(parseDetails(read(KEYS.details)) ?? EMPTY_DETAILS);
+    setBag(parseBag(read(KEYS.bag)));
+    setOrders(read<DemoOrder[]>(KEYS.orders) ?? []);
     const log = read<TodayLog>(KEYS.today);
     if (log?.date === todayKey() && Array.isArray(log.steps)) setToday(log);
     setReady(true);
@@ -140,6 +152,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return next;
     });
   }, []);
+
+  const setQuantity = useCallback((id: string, quantity: number) => {
+    setBag((prev) => {
+      const next = parseBag({ ...prev, [id]: Math.min(MAX_QUANTITY, quantity) });
+      write(KEYS.bag, next);
+      return next;
+    });
+  }, []);
+
+  /** No payment, address or request: the order is only a note in this browser. */
+  const placeDemoOrder = useCallback(() => {
+    const lines = Object.entries(bag).map(([id, quantity]) => ({ id, quantity }));
+    if (!lines.length) return;
+    const next = [{ id: `DEMO-${Date.now().toString(36).toUpperCase()}`, timestamp: Date.now(), lines, total: bagTotal(bag) }, ...orders];
+    setOrders(next);
+    write(KEYS.orders, next);
+    setBag({});
+    write(KEYS.bag, null);
+  }, [bag, orders]);
 
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setSettings((prev) => {
@@ -276,6 +307,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     Object.values(KEYS).forEach((k) => write(k, null));
     setAnalysis({ status: "idle" });
     setHistory([]);
+    setBag({});
+    setOrders([]);
     setPreferences(null);
     setDetails(EMPTY_DETAILS);
     setToday({ date: "", steps: [] });
@@ -299,6 +332,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     doneToday: today.steps,
     toggleStep,
     restore,
+    bag,
+    setQuantity,
+    orders,
+    placeDemoOrder,
     analysis,
     startAnalysis,
     cancelAnalysis,

@@ -5,16 +5,19 @@ import { useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { useAccount } from "@/components/AccountProvider";
 import { useApp, type AnalysisState } from "@/components/AppProvider";
+import { CareGuidance } from "@/components/CareGuidance";
+import { ProductSuggestions } from "@/components/ProductSuggestions";
 import { ResultPhoto } from "@/components/ResultPhoto";
 import { Button, ButtonLink, ConfirmDialog, Note, PageTitle, Tag } from "@/components/ui";
 import { ALGORITHM_LABEL } from "@/lib/analysis/engine";
-import { CLINICIAN_NOTE } from "@/lib/routine";
+import { areaValue } from "@/lib/analysis/values";
 import {
   INDICATOR_TEXT,
   ISSUE_TEXT,
   STAGES,
   type Indicator,
   type IndicatorKind,
+  type RegionMeasurement,
 } from "@/lib/types";
 
 export default function ResultPage() {
@@ -95,6 +98,8 @@ export default function ResultPage() {
 
 // ---------------------------------------------------------------- processing
 
+const AREA_NAME: Record<string, string> = { cheek_photo_left: "Cheek on left", cheek_photo_right: "Cheek on right" };
+
 const GRID = "grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-12";
 
 /** Same layout as the result, so the photo is in place at once and only the right side changes. */
@@ -152,6 +157,14 @@ function Completed({
           />
           Show results on photo
         </label>
+        <nav aria-label="On this page" className="my-2 flex flex-wrap gap-3">
+          <a href="#care-title" className="inline-flex min-h-12 items-center rounded-full bg-sunk px-5 font-semibold hover:bg-line">
+            Care guidance
+          </a>
+          <a href="#suggest-title" className="inline-flex min-h-12 items-center rounded-full bg-sunk px-5 font-semibold hover:bg-line">
+            Suggested products
+          </a>
+        </nav>
         {result.excluded.length ? (
           <Note>Left out: {result.excluded.map((m) => m.region.label.toLowerCase()).join("; ")}.</Note>
         ) : null}
@@ -170,6 +183,7 @@ function Completed({
               key={ind.kind}
               indicator={ind}
               active={active === ind.kind}
+              measured={result.measured}
               onSelect={() => setActive(ind.kind)}
             />
           ))}
@@ -197,10 +211,8 @@ function Completed({
           </ul>
         </details>
 
-        <div className="mt-8 rounded-[1.5rem] bg-tint px-6 py-5">
-          <p className="font-semibold">Your routine is based on your answers, not on this photo.</p>
-          <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted">{CLINICIAN_NOTE}</p>
-        </div>
+        <CareGuidance indicators={result.indicators} />
+        <ProductSuggestions result={result} />
 
         <div className="mt-8 flex flex-wrap gap-3">
           <ButtonLink href="/routine" className="min-h-14 px-8">
@@ -233,7 +245,17 @@ function Completed({
   );
 }
 
-function IndicatorRow({ indicator, active, onSelect }: { indicator: Indicator; active: boolean; onSelect: () => void }) {
+function IndicatorRow({
+  indicator,
+  active,
+  measured,
+  onSelect,
+}: {
+  indicator: Indicator;
+  active: boolean;
+  measured: RegionMeasurement[];
+  onSelect: () => void;
+}) {
   const text = INDICATOR_TEXT[indicator.kind];
   if (!indicator.available) {
     return (
@@ -261,6 +283,16 @@ function IndicatorRow({ indicator, active, onSelect }: { indicator: Indicator; a
           <span className="text-[1.375rem] leading-none font-extrabold">{indicator.band}</span>
         </span>
         <span className="mt-1.5 block max-w-[56ch] text-[1rem] leading-relaxed">{indicator.description}</span>
+        {active ? (
+          <span className="tabular mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem]">
+            {measured.map((m) => (
+              <span key={m.region.id}>
+                <span className="text-muted">{AREA_NAME[m.region.id] ?? m.region.label}</span>{" "}
+                <span className="font-bold">{areaValue(indicator.kind, m, measured)}</span>
+              </span>
+            ))}
+          </span>
+        ) : null}
       </button>
     </li>
   );

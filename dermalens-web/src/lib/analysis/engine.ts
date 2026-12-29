@@ -16,8 +16,9 @@ import type {
   RegionMeasurement,
   SkinRegion,
 } from "../types";
+import { areaDistance } from "./values";
 
-export const ALGORITHM_VERSION = "img-rules-0.1-web";
+export const ALGORITHM_VERSION = "img-rules-0.2-web";
 export const ALGORITHM_LABEL = "Experimental image-processing rules · no ML skin model";
 
 export interface PixelImage {
@@ -58,6 +59,12 @@ export const F = {
   SPOT_SOME: 0.015,
   SPOT_MORE: 0.04,
   SPOT_DEPTH: 5,
+  SHINE_SOME: 0.03,
+  SHINE_MORE: 0.1,
+  TEXTURE_SOME: 1.2,
+  TEXTURE_MORE: 2.2,
+  AREA_SOME: 5,
+  AREA_MORE: 9,
   REGION_L_DEVIATION: 18,
   REDNESS_MIN_L: 40,
   REDNESS_MAX_L: 85,
@@ -240,8 +247,8 @@ export function qualityGate(img: PixelImage, faceBox: Box): QualityReport {
 // ---------------------------------------------------------------- regions
 
 /**
- * Three small sample rectangles (forehead, two cheeks) placed from landmarks, kept clear of
- * eyes, nose, lips and the hairline as far as landmarks allow. Not skin segmentation.
+ * Up to five small sample rectangles (forehead, two cheeks, nose, chin) placed from landmarks, kept clear of
+ * eyes, nostrils, lips and the hairline as far as landmarks allow. Not skin segmentation.
  */
 export function planRegions(face: DetectedFace, w: number, h: number): SkinRegion[] {
   const a = face.landmarks.EYE_A;
@@ -285,6 +292,21 @@ export function planRegions(face: DetectedFace, w: number, h: number): SkinRegio
     let bottom = cy + half;
     if (mouthTop != null) bottom = Math.min(bottom, mouthTop - 0.05 * d);
     regions.push({ id, label, box: roundBox(intersect({ left: cx - half, top, right: cx + half, bottom }, bounds)) });
+  }
+  const nose = face.landmarks.NOSE_TIP;
+  if (nose && nose.y - midY > 0.3 * d) {
+    // The bridge, above the nostrils.
+    const cx = midX + (nose.x - midX) * 0.6;
+    const cy = midY + (nose.y - midY) * 0.6;
+    const box = { left: cx - 0.12 * d, top: cy - 0.14 * d, right: cx + 0.12 * d, bottom: cy + 0.14 * d };
+    regions.push({ id: "nose", label: "Nose", box: roundBox(intersect(box, bounds)) });
+  }
+  if (mouthYs.length === 2) {
+    const { MOUTH_LEFT: ml, MOUTH_RIGHT: mr } = face.landmarks;
+    const cx = (ml!.x + mr!.x) / 2;
+    const top = Math.max(...mouthYs) + 0.32 * d;
+    const box = { left: cx - 0.2 * d, top, right: cx + 0.2 * d, bottom: Math.min(top + 0.24 * d, bounds.bottom - 0.04 * height(bounds)) };
+    regions.push({ id: "chin", label: "Chin", box: roundBox(intersect(box, bounds)) });
   }
   return regions.filter((r) => width(r.box) >= 12 && height(r.box) >= 12);
 }
@@ -375,9 +397,23 @@ export function measureRegion(img: PixelImage, region: SkinRegion): RegionMeasur
   let spots = 0;
   for (let i = 0; i < n; i++) if (smooth[i] - local[i] < -F.SPOT_DEPTH) spots++;
 
+  // Reflections are brighter and less colourful than the skin around them.
+  const meanChroma = Math.hypot(mA, mB);
+  const fine = boxBlur(L, w, h, 2);
+  let shine = 0;
+  let texture = 0;
+  for (let i = 0; i < n; i++) {
+    if (L[i] > mL + 10 && Math.hypot(A[i], B[i]) < meanChroma * 0.8) shine++;
+    texture += Math.abs(L[i] - fine[i]);
+  }
+
   return {
     region,
     meanL: mL,
+    meanA: mA,
+    meanB: mB,
+    shineFraction: shine / n,
+    texture: texture / n,
     colourSpread: percentile(deltas, 0.9),
     rednessSpread: percentile(red, 0.9),
     spotFraction: spots / n,
@@ -415,7 +451,7 @@ export function summarise(faceBox: Box, quality: QualityReport, measurements: Re
     return {
       ...base,
       limitations,
-      indicators: (["COLOUR_VARIATION", "REDNESS_LIKE", "SPOT_LIKE_CONTRAST"] as const).map((kind) => ({
+      indicators: (["COLOUR_VARIATION", "REDNESS_LIKE", "SPOT_LIKE_CONTRAST", "SHINE", "TEXTURE", "AREA_DIFFERENCE"] as const).map((kind) => ({
         kind,
         available: false as const,
         reason,
@@ -454,8 +490,95 @@ export function summarise(faceBox: Box, quality: QualityReport, measurements: Re
         More: "Spot-like contrast appears more often in the measured areas of this photo.",
       }[sb],
     },
+    shineIndicator(valid, quality),
+    textureIndicator(valid, quality),
+    areaIndicator(valid, quality),
   ];
   return { ...base, limitations, indicators };
+}
+
+const AREA_IN_TEXT: Record<string, string> = {
+  forehead: "the forehead",
+  cheek_photo_left: "the cheek on the left",
+  cheek_photo_right: "the cheek on the right",
+  nose: "the nose",
+  chin: "the chin",
+};
+const areaInText = (m: RegionMeasurement) => AREA_IN_TEXT[m.region.id] ?? m.region.label.toLowerCase();
+
+function shineIndicator(valid: RegionMeasurement[], quality: QualityReport): Indicator {
+  const kind = "SHINE" as const;
+  if (quality.clippedFraction > IDEAL.CLIPPED || quality.meanLuma > IDEAL.MAX_LUMA) {
+    return { kind, available: false, reason: "The photo was too bright to tell shine from glare." };
+  }
+  // Shine sits in patches, so the shiniest area says more than the middle one.
+  const v = Math.max(...valid.map((m) => m.shineFraction));
+  const b = band(v, F.SHINE_SOME, F.SHINE_MORE);
+  const where = areaInText(valid.find((m) => m.shineFraction === v)!);
+  return {
+    kind,
+    available: true,
+    band: b,
+    value: v,
+    formatted: `${(v * 100).toFixed(1)}% of the shiniest area`,
+    description: {
+      Less: "Few bright reflections were measured.",
+      Some: `Some bright reflections were measured, most on ${where}.`,
+      More: `Many bright reflections were measured, most on ${where}.`,
+    }[b],
+  };
+}
+
+function textureIndicator(valid: RegionMeasurement[], quality: QualityReport): Indicator {
+  const kind = "TEXTURE" as const;
+  if (quality.sharpness < IDEAL.SHARPNESS) {
+    return { kind, available: false, reason: "The photo wasn't sharp enough to measure fine texture." };
+  }
+  const v = median(valid.map((m) => m.texture));
+  const b = band(v, F.TEXTURE_SOME, F.TEXTURE_MORE);
+  return {
+    kind,
+    available: true,
+    band: b,
+    value: v,
+    formatted: `${v.toFixed(1)} L*`,
+    description: {
+      Less: "The surface looks fairly smooth in this photo.",
+      Some: "Some fine texture was measured in this photo.",
+      More: "More noticeable fine texture was measured in this photo.",
+    }[b],
+  };
+}
+
+function areaIndicator(valid: RegionMeasurement[], quality: QualityReport): Indicator {
+  const kind = "AREA_DIFFERENCE" as const;
+  if (quality.sideImbalance > IDEAL.IMBALANCE) {
+    return { kind, available: false, reason: "Uneven light would be mistaken for a difference between areas." };
+  }
+  let v = 0;
+  let pair = [valid[0], valid[1]];
+  for (const a of valid)
+    for (const c of valid) {
+      const d = areaDistance(a, c);
+      if (d > v) {
+        v = d;
+        pair = [a, c];
+      }
+    }
+  const b = band(v, F.AREA_SOME, F.AREA_MORE);
+  const names = pair.map(areaInText).join(" and ");
+  return {
+    kind,
+    available: true,
+    band: b,
+    value: v,
+    formatted: `${v.toFixed(1)} ΔE`,
+    description: {
+      Less: "The measured areas look close in colour.",
+      Some: `Some difference in colour was measured, largest between ${names}.`,
+      More: `A clearer difference in colour was measured, largest between ${names}.`,
+    }[b],
+  };
 }
 
 function rednessIndicator(valid: RegionMeasurement[], limitations: string[]): Indicator {

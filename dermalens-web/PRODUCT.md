@@ -18,7 +18,7 @@ This web app is a **companion demo** to the primary Android app (`../DermaLens`,
 
 ## Positioning
 
-Honesty over impressiveness. Scanning runs on the user's device, scan photos are never uploaded or stored, an account is optional, the app abstains rather than guesses on poor images, and it never diagnoses, grades, or infers skin type, age or ethnicity. The routine comes from the user's own answers, not the photo.
+Honesty over impressiveness. Scanning runs on the user's device, scan photos are never uploaded or stored, an account is optional, the app abstains rather than guesses on poor images, and it never diagnoses, grades, or infers skin type, age or ethnicity. The routine comes from the user's own answers, not the photo. Store suggestions may use the photo's measurements, and say so.
 
 ## Operating Context
 
@@ -34,12 +34,14 @@ Mirrors SRS FR-01..FR-10 and the Android implementation:
 - Consent before image access (18+ confirmation; "continue without photos" path).
 - Camera and file input; denial leaves the questionnaire usable.
 - Quality gate: no face, multiple faces, face too small / cut off / turned, too dark, overexposed, uneven lighting, blurry → reject with actionable retake instructions.
-- Experimental indicators (colour variation, redness-leaning difference, spot-like contrast) with descriptive Less/Some/More bands, raw values labelled uncalibrated; redness suppressed when unreliable.
+- Experimental indicators (colour variation, redness-leaning difference, spot-like contrast, shine, fine texture, difference between areas) over the forehead, cheeks, nose and chin, with descriptive Less/Some/More bands, raw values labelled uncalibrated; redness suppressed when unreliable.
 - Rules-based routine (rule set `rules-1.0`): AM gentle cleanser → moisturiser → SPF 30+; PM cleanser → moisturiser; fragrance excluded for sensitivity; actives excluded for very sensitive skin; patch-test and clinician-referral cautions always shown.
 - Ingredient catalogue with source notes; unknown ingredients say "not in catalogue" rather than inventing facts; sample entries labelled.
 - History: text summaries only, saved only on explicit confirmation; delete one / delete all.
 - Profile: name, photo, age (self-reported, 18+), goals and ingredients to avoid. Only the questionnaire answers and avoided ingredients change the routine.
 - Settings: photo consent, rules-only mode, reduce motion, delete all data.
+- Care guidance beside the result: everyday tips for what was measured, and when to get medical help, with NHS and AAD sources. It never names a condition.
+- Demo store (added at the owner's request, 29 December 2026): 16 real products with Open Beauty Facts photos (CC BY-SA), made-up prices, a bag and demo orders kept in the browser. It takes no payment, card or address, and has no reviews or medical claims. Answers, fragrance and ingredients to avoid always overrule the photo.
 - Terminology: "colour variation", "spot-like contrast", "redness-leaning difference"; never acne, pigmentation disorder, inflammation, or severity scores.
 
 ## Brand Commitments
@@ -58,7 +60,7 @@ Mirrors SRS FR-01..FR-10 and the Android implementation:
 
 1. Abstain rather than guess: a rejected photo with clear guidance beats a weak result.
 2. Describe, never diagnose.
-3. Self-reported answers drive recommendations; the photo never does.
+3. Self-reported answers alone drive the routine. The photo may only shape store suggestions, within those answers.
 4. Scan photos never leave the device. Other data goes online only when someone signs in or uses Ask; nothing is kept without explicit consent.
 5. Show the measurement honestly, limitations included.
 

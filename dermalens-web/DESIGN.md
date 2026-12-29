@@ -31,6 +31,7 @@ Tokens live in `src/app/globals.css`. Three themes, chosen in Settings: Light (d
 - **Progress ring**: one arc per step, counting what the user ticked today. It must never show a skin score.
 - **Face guide** (`FaceGuide.tsx`): white circle over the live camera, green when the photo is usable. The green fill is a real 0.5 s hold countdown to the automatic photo, never a decorative scan. No words unless the same problem lasts 1.5 s, then three or four at most.
 - **Result photo** (`ResultPhoto.tsx`): the photo as a 4:5 portrait in a picture frame (green moulding, white mount, yellow line), the one place a shadow is used. A dot on each measured area with a white tooltip giving its value for the selected observation. No boxes, heatmap or score.
+- **Store** (`Store.tsx`): product photos always sit on white, in every theme. Every store page carries the yellow "Demo store" tag. No ratings, discounts or urgency.
 - **History table**: becomes stacked rows on phones. There is no trend line, because the values are uncalibrated and not comparable between photos.
 
 ## Motion

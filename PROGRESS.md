@@ -1,6 +1,6 @@
 # DermaLens: work progress
 
-Last updated: 28 December 2026
+Last updated: 29 December 2026
 
 DermaLens is an AI-assisted skin observation and skincare routine prototype, built from `DermaLens_Final_One_Week_SRS_and_Claude_Prompt.pdf`. It is local-first and **non-diagnostic**: it never names skin conditions and always points to a clinician for concerns.
 
@@ -24,6 +24,9 @@ There are two apps:
 | 28 Dec 2026 | Connected a Supabase project locally and on Vercel. Tables and private photo storage created and checked |
 | 28 Dec 2026 | Set the sign-in return addresses in Supabase and made emailed sign-in links work as well as codes |
 | 28 Dec 2026 | Designed the emails: two sign-in code emails and the routine check-in. All 42 account checks pass on a stand-in server (`ac20682`) |
+| 29 Dec 2026 | Set up a daily Supabase keep-alive task on this PC |
+| 29 Dec 2026 | Made scanning quicker with almost no prompts, and put the photo in a frame with result tooltips (`5d67879`) |
+| 29 Dec 2026 | Added shine, fine texture and area difference, nose and chin, care guidance, and the demo store with suggestions from the result |
 
 ---
 
@@ -60,7 +63,7 @@ npm run dev            # http://localhost:3000  (phone on same Wi-Fi: http://192
 npm run build; npx next start -p 3001   # production
 ```
 
-**Screens:** `/welcome` (consent), `/` (home), `/scan`, `/scan/result`, `/routine`, `/routine/answers`, `/ingredients`, `/history`, `/settings`, `/ask`, `/signin`, `/profile`, `/updates`.
+**Screens:** `/welcome` (consent), `/` (home), `/scan`, `/scan/result`, `/routine`, `/routine/answers`, `/ingredients`, `/history`, `/settings`, `/ask`, `/signin`, `/profile`, `/updates`, `/store`, `/store/[id]`, `/store/bag`.
 
 **Done:**
 - The analysis and routine rules come from the Android app and use the same catalogue. The web app can also leave out ingredients the person avoids.

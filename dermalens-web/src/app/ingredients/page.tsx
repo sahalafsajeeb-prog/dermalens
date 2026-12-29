@@ -175,7 +175,7 @@ export default function IngredientsPage() {
       </div>
       <Note className="mt-6 max-w-[60ch]">
         &ldquo;Sample entry&rdquo; marks illustrative items included to show how filtering works. Product types are
-        generic; no brands are listed because current formulations aren&rsquo;t verified.
+        generic. The demo store shows real products, whose current formulas aren&rsquo;t verified.
       </Note>
       <IngredientSheet id={open} onClose={() => setOpen(null)} />
     </div>

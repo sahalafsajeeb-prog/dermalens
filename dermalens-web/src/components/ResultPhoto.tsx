@@ -1,19 +1,20 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import type { AnalysisResult, Box, IndicatorKind, RegionMeasurement } from "@/lib/types";
+import { areaValue } from "@/lib/analysis/values";
+import type { AnalysisResult, Box, IndicatorKind } from "@/lib/types";
 
 const SHORT_TITLE: Record<IndicatorKind, string> = {
   COLOUR_VARIATION: "Colour variation",
   REDNESS_LIKE: "Redness-leaning",
   SPOT_LIKE_CONTRAST: "Spot-like contrast",
+  SHINE: "Shine",
+  TEXTURE: "Fine texture",
+  AREA_DIFFERENCE: "From average",
 };
 
-function regionValue(kind: IndicatorKind, m: RegionMeasurement): string {
-  if (kind === "COLOUR_VARIATION") return `${m.colourSpread.toFixed(1)} ΔE`;
-  if (kind === "REDNESS_LIKE") return `${m.rednessSpread.toFixed(1)} a*`;
-  return `${(m.spotFraction * 100).toFixed(1)}%`;
-}
+/** Areas with room for a tooltip. The nose and chin are listed beside the photo instead. */
+const WITH_TIP = ["forehead", "cheek_photo_left", "cheek_photo_right"];
 
 /** Tooltip width, and how far it reaches past its dot on the side nearest the nose. */
 const TIP = "8.75rem";
@@ -72,7 +73,7 @@ export function ResultPhoto({
       {result && showResults && kind ? (
         <figcaption>
           <ul role="list">
-            {result.measured.map((m) => {
+            {result.measured.filter((m) => WITH_TIP.includes(m.region.id)).map((m) => {
               const { id, label, box } = m.region;
               const x = `${(((box.left + box.right) / 2 - left) / w) * 100}%`;
               const y = `${(((box.top + box.bottom) / 2 - top) / h) * 100}%`;
@@ -105,7 +106,7 @@ export function ResultPhoto({
                   >
                     <span className="tabular block text-[0.875rem] leading-tight font-bold">
                       <span aria-hidden>{forehead ? "Forehead" : "Cheek"}</span>
-                      <span className="sr-only">{label}:</span> {regionValue(kind, m)}
+                      <span className="sr-only">{label}:</span> {areaValue(kind, m, result.measured)}
                     </span>
                     <span className="block text-[0.8125rem] leading-tight">{SHORT_TITLE[kind]}</span>
                   </span>

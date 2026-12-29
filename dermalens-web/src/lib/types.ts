@@ -184,7 +184,13 @@ export const ISSUE_TEXT: Record<QualityIssue, { title: string; instruction: stri
   },
 };
 
-export type IndicatorKind = "COLOUR_VARIATION" | "REDNESS_LIKE" | "SPOT_LIKE_CONTRAST";
+export type IndicatorKind =
+  | "COLOUR_VARIATION"
+  | "REDNESS_LIKE"
+  | "SPOT_LIKE_CONTRAST"
+  | "SHINE"
+  | "TEXTURE"
+  | "AREA_DIFFERENCE";
 
 export const INDICATOR_TEXT: Record<IndicatorKind, { title: string; measureNote: string }> = {
   COLOUR_VARIATION: {
@@ -199,6 +205,18 @@ export const INDICATOR_TEXT: Record<IndicatorKind, { title: string; measureNote:
   SPOT_LIKE_CONTRAST: {
     title: "Spot-like contrast",
     measureNote: "Share of measured pixels noticeably darker than their immediate surroundings",
+  },
+  SHINE: {
+    title: "Shine",
+    measureNote: "Share of measured pixels much brighter and paler than the area average, as reflections are",
+  },
+  TEXTURE: {
+    title: "Fine texture",
+    measureNote: "Average fine-scale lightness change (CIELAB L*) between neighbouring pixels",
+  },
+  AREA_DIFFERENCE: {
+    title: "Difference between areas",
+    measureNote: "Largest colour difference between any two measured areas (CIELAB ΔE, lightness half-weighted)",
   },
 };
 
@@ -244,9 +262,13 @@ export interface SkinRegion {
 export interface RegionMeasurement {
   region: SkinRegion;
   meanL: number;
+  meanA: number;
+  meanB: number;
   colourSpread: number;
   rednessSpread: number;
   spotFraction: number;
+  shineFraction: number;
+  texture: number;
 }
 
 export interface QualityReport {

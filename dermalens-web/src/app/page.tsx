@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Camera, Check, FlaskConical, History, ListChecks, MessageCircle, Moon, Sun } from "lucide-react";
+import { Camera, Check, History, ListChecks, MessageCircle, Moon, ShoppingBag, Sun } from "lucide-react";
 import { canScan, useApp } from "@/components/AppProvider";
 import { Pack } from "@/components/Pack";
 import { StepList, stepId, type Period } from "@/components/StepList";
@@ -18,7 +18,7 @@ export default function HomePage() {
 
   const links = [
     { href: "/routine", icon: ListChecks, title: "Full routine", body: "Morning and evening, with reasons" },
-    { href: "/ingredients", icon: FlaskConical, title: "Ingredients", body: "What they do, and cautions" },
+    { href: "/store", icon: ShoppingBag, title: "Store", body: "Cleansers, serums, sunscreen" },
     {
       href: "/history",
       icon: History,

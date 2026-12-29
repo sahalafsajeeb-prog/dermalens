@@ -15,6 +15,7 @@ import {
   ScanFace,
   Search,
   Settings as SettingsIcon,
+  ShoppingBag,
   UserRound,
 } from "lucide-react";
 import { useAccount } from "./AccountProvider";
@@ -28,11 +29,14 @@ const NAV = [
   { href: "/scan", label: "Scan", icon: ScanFace, tab: true },
   { href: "/routine", label: "Routine", icon: ListChecks, tab: true },
   { href: "/ingredients", label: "Ingredients", icon: FlaskConical, tab: true },
-  { href: "/history", label: "History", icon: HistoryIcon, tab: true },
+  { href: "/store", label: "Store", icon: ShoppingBag, tab: true },
+  { href: "/history", label: "History", icon: HistoryIcon, tab: false },
   { href: "/ask", label: "Ask", icon: MessageCircle, tab: false },
   { href: "/profile", label: "Profile", icon: UserRound, tab: false },
   { href: "/settings", label: "Settings", icon: SettingsIcon, tab: false },
 ];
+
+const keepsPhoto = (path: string) => path === "/scan/result" || path === "/store" || path.startsWith("/store/");
 
 /** Sidebar (tab bar on phones), consent gate and the persistent non-diagnostic notice (FR-10). */
 export function Shell({ children }: { children: ReactNode }) {
@@ -47,10 +51,11 @@ export function Shell({ children }: { children: ReactNode }) {
     if (ready && !settings.onboardingComplete && !onWelcome) router.replace("/welcome");
   }, [ready, settings.onboardingComplete, onWelcome, router]);
 
-  // Privacy: once the visitor leaves the result page, the photo is dropped from memory.
+  // Privacy: the photo is dropped from memory once the visitor leaves the result.
+  // Looking at a suggested product in the store keeps it, so they can come back.
   const previousPath = useRef(pathname);
   useEffect(() => {
-    if (previousPath.current === "/scan/result" && pathname !== "/scan/result") clearAnalysis();
+    if (keepsPhoto(previousPath.current) && !keepsPhoto(pathname)) clearAnalysis();
     previousPath.current = pathname;
   }, [pathname, clearAnalysis]);
 
@@ -201,7 +206,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="space-y-4 leading-relaxed">
           <p>
             DermaLens is a student prototype. It describes simple colour and contrast measurements in a photo and
-            suggests a general skincare routine from your answers.
+            suggests a general skincare routine from your answers. The store is a demo: nothing is sold.
           </p>
           <p>
             It is not a medical device. It does not diagnose, identify skin conditions or recommend treatment, and its
