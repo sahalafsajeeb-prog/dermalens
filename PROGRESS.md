@@ -24,12 +24,14 @@ There are two apps:
 | 28 Dec 2026 | Connected a Supabase project locally and on Vercel. Tables and private photo storage created and checked |
 | 28 Dec 2026 | Set the sign-in return addresses in Supabase and made emailed sign-in links work as well as codes |
 | 28 Dec 2026 | Designed the emails: two sign-in code emails and the routine check-in. All 42 account checks pass on a stand-in server (`ac20682`) |
-| 29 Dec 2026 | Set up a daily Supabase keep-alive task on this PC |
+| 29 Dec 2026 | Showed scan results as tooltips instead of squares (`d9818b0`) |
+| 29 Dec 2026 | Set up a daily Supabase keep-alive task on this PC (`4e3625f`) |
+| 29 Dec 2026 | Corrected which sign-in email goes to new and returning people in the setup guide (`5226fa7`) |
 | 29 Dec 2026 | Made scanning quicker with almost no prompts, and put the photo in a frame with result tooltips (`5d67879`) |
 | 29 Dec 2026 | Added shine, fine texture and area difference, nose and chin, care guidance, and the demo store with suggestions from the result (`d50849d`) |
 | 29 Dec 2026 | Rebuilt the routine page: last scan, suggested routine, own routine editor and email reminders (`5e378cd`). Tested against stand-in account and mail servers |
 | 29 Dec 2026 | Added hairstyle suggestions (`/hairstyle`) and turned the home page into a colourful dashboard that opens before the consent page (`f642504`) |
-| 29 Dec 2026 | Side menu closed by default with full-width pages, and real photos in place of drawings |
+| 29 Dec 2026 | Side menu closed by default with full-width pages, and real photos in place of drawings (`caa5022`). Live on Vercel |
 
 ---
 
@@ -66,16 +68,20 @@ npm run dev            # http://localhost:3000  (phone on same Wi-Fi: http://192
 npm run build; npx next start -p 3001   # production
 ```
 
-**Screens:** `/welcome` (consent), `/` (home), `/scan`, `/scan/result`, `/routine`, `/routine/answers`, `/ingredients`, `/history`, `/settings`, `/ask`, `/signin`, `/profile`, `/updates`, `/store`, `/store/[id]`, `/store/bag`, `/routine/custom`.
+**Screens:** `/welcome` (consent), `/` (home), `/scan`, `/scan/result`, `/routine`, `/routine/answers`, `/ingredients`, `/history`, `/settings`, `/ask`, `/signin`, `/profile`, `/updates`, `/store`, `/store/[id]`, `/store/bag`, `/routine/custom`, `/hairstyle`.
 
 **Done:**
 - The analysis and routine rules come from the Android app and use the same catalogue. The web app can also leave out ingredients the person avoids.
 - Guest storage is `localStorage` only (settings, answers, details, opt-in summaries). The photo stays in memory and is dropped when you leave the result.
-- **Design** (redesigned 28 December 2026 from the SkinSense mock-up): sidebar dashboard in aloe green and sunscreen yellow, SN Pro rounded font, Light/Dark/Blush themes, two text sizes. Documented in `dermalens-web/DESIGN.md`. The Android app still has the older ivory look.
-- **Automatic face scan:** the camera opens with the Scan page, tracks the face on the device, gives live instructions (`src/lib/analysis/guide.ts`), fills the circle green and takes the photo itself. Manual capture and upload remain.
-- Daily routine checklist with a progress ring, top-bar ingredient search, and backup/restore of answers and summaries as a JSON file (no photos).
+- **Design** (redesigned 28 December 2026 from the SkinSense mock-up): aloe green and sunscreen yellow, a dashboard with one colour per module, a side menu that starts closed, real photos (credits in `dermalens-web/public/photos/CREDITS.md`), SN Pro rounded font, Light/Dark/Blush themes, two text sizes. Documented in `dermalens-web/DESIGN.md`. The Android app still has the older ivory look.
+- **Automatic face scan:** the camera opens with the Scan page, tracks the face on the device, shows a short hint only if someone is stuck (`src/lib/analysis/guide.ts`), fills the circle green and takes the photo itself. The Scan and Hairstyle pages share this camera (`src/components/FaceCamera.tsx`). Manual capture and upload remain.
+- **Scan result:** the photo in a frame with tooltips, six observations by area, care guidance and product suggestions. It never names a condition.
+- **Routine** in four steps: last scan (measurements only), suggested routine, own routine editor, email reminders at chosen times. Answers count for more than the scan (`src/lib/plan.ts`).
+- **Hairstyles:** face shape estimated on the device or picked by hand, 19 styles with real photos, filters, saved styles and optional Gemini tips. Only the style, face shape and hair type are sent.
+- **Demo store:** 16 real products with made-up prices. Nothing is sold and no payment is taken.
+- Daily routine checklist on the dashboard, top-bar ingredient search, and backup/restore of answers and summaries as a JSON file (no photos).
 - **Ask page (Google Gemini):**
-  - The server route `src/app/api/ask/route.ts` keeps the key server-side in `.env.local` (`GEMINI_API_KEY`, git-ignored).
+  - The server code in `src/lib/server/gemini.ts`, used by the Ask and Hairstyle routes, keeps the key server-side in `.env.local` (`GEMINI_API_KEY`, git-ignored).
   - Model `gemini-3.5-flash`, falling back to `gemini-3.5-flash-lite`.
   - Prompt rules forbid diagnosis; tested, it refused to name a condition.
   - Requests from other websites are blocked; tested.
@@ -88,8 +94,9 @@ npm run build; npx next start -p 3001   # production
 
 **Not yet verified:**
 - [ ] A real face photo end to end: MediaPipe detection, then measurements, then the results overlay and per-area values. Nothing has been tested with an actual face yet.
+- [ ] The face-shape estimate on real people. Its limits are our own estimates.
 - [ ] The live camera on a phone.
-- [ ] Real sign-in codes, photo upload and follow-up emails.
+- [ ] Real sign-in codes, photo upload, follow-up emails and routine reminders.
 
 **To do / ideas:**
 - [x] Run `dermalens-web/supabase/schema.sql` in Supabase.
@@ -113,7 +120,8 @@ npm run build; npx next start -p 3001   # production
 | Web overview | `dermalens-web/README.md` |
 | Web product and design notes | `dermalens-web/PRODUCT.md`, `dermalens-web/DESIGN.md`, `dermalens-web/.impeccable/surfaces/` |
 | Analysis engine (web) | `dermalens-web/src/lib/analysis/engine.ts`, `pipeline.ts` |
-| Routine rules (web) | `dermalens-web/src/lib/routine.ts` |
-| Accounts setup and database | `dermalens-web/ACCOUNTS-SETUP.md`, `dermalens-web/supabase/schema.sql` |
-| Gemini route | `dermalens-web/src/app/api/ask/route.ts` |
+| Routine rules (web) | `dermalens-web/src/lib/routine.ts`, `plan.ts` |
+| Hairstyle rules (web) | `dermalens-web/src/lib/hair.ts` |
+| Accounts setup and database | `dermalens-web/ACCOUNTS-SETUP.md`, `dermalens-web/supabase/schema.sql`, `reminders.sql` |
+| Gemini code | `dermalens-web/src/lib/server/gemini.ts` |
 | Screenshots | `dermalens-web/.impeccable/review/` |
