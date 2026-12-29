@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import type { AnalysisResult, IndicatorKind, RegionMeasurement } from "@/lib/types";
+import { useLayoutEffect, useRef } from "react";
+import type { AnalysisResult, Box, IndicatorKind, RegionMeasurement } from "@/lib/types";
 
 const SHORT_TITLE: Record<IndicatorKind, string> = {
   COLOUR_VARIATION: "Colour variation",
@@ -19,7 +19,20 @@ function regionValue(kind: IndicatorKind, m: RegionMeasurement): string {
 const TIP = "8.75rem";
 const REACH = "1rem";
 
-/** The photo still in memory, with each area's value in a tooltip. No heatmap, no score. */
+/** The largest 4:5 portrait around the face, or around the middle until the face is known. */
+function portrait(w: number, h: number, face?: Box): Box {
+  let cw = Math.min(w, h * 0.8);
+  let ch = Math.min(h, w / 0.8);
+  if (face && face.right - face.left > cw) cw = w;
+  if (face && face.bottom - face.top > ch) ch = h;
+  const cx = face ? (face.left + face.right) / 2 : w / 2;
+  const cy = face ? (face.top + face.bottom) / 2 : h / 2;
+  const left = Math.min(Math.max(0, cx - cw / 2), w - cw);
+  const top = Math.min(Math.max(0, cy - ch / 2), h - ch);
+  return { left, top, right: left + cw, bottom: top + ch };
+}
+
+/** The photo still in memory, in a picture frame, with each area's value in a tooltip. No heatmap, no score. */
 export function ResultPhoto({
   image,
   result,
@@ -27,33 +40,42 @@ export function ResultPhoto({
   kind,
 }: {
   image: HTMLCanvasElement;
-  result: AnalysisResult;
+  /** Missing while the photo is still being measured. */
+  result?: AnalysisResult;
   showResults: boolean;
   kind: IndicatorKind | null;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
+  const crop = portrait(image.width, image.height, result?.faceBox);
+  const { left, top } = crop;
+  const w = crop.right - left;
+  const h = crop.bottom - top;
+
+  // Before paint, so the photo doesn't blink when the results arrive.
+  useLayoutEffect(() => {
     const c = ref.current;
     if (!c) return;
-    c.width = image.width;
-    c.height = image.height;
-    c.getContext("2d")?.drawImage(image, 0, 0);
-  }, [image]);
-
-  const w = image.width;
-  const h = image.height;
+    c.width = Math.round(w);
+    c.height = Math.round(h);
+    c.getContext("2d")?.drawImage(image, left, top, w, h, 0, 0, c.width, c.height);
+  }, [image, left, top, w, h]);
 
   return (
-    // Capped by width, not height, so percentages always line up with the photo.
-    <figure className="relative mx-auto w-full" style={{ aspectRatio: `${w} / ${h}`, maxWidth: `calc(78vh * ${w / h})` }}>
-      <canvas ref={ref} className="size-full rounded-[1.5rem] bg-sunk" aria-label="Your photo" role="img" />
-      {showResults && kind ? (
+    // Green moulding, white mount, thin yellow line. Capped by width so percentages line up with the photo.
+    <div
+      className="mx-auto w-full rounded-[1.75rem] bg-[#2a3620] p-2.5 shadow-[0_18px_40px_-18px_rgb(34_43_23/0.55)] sm:p-3"
+      style={{ maxWidth: `calc(64vh * ${w / h} + 5rem)` }}
+    >
+      <div className="rounded-[1.125rem] bg-[#fffdf5] p-3.5 sm:p-6">
+        <figure className="relative w-full rounded-lg outline-2 outline-offset-4 outline-[#ffd65c]" style={{ aspectRatio: `${w} / ${h}` }}>
+          <canvas ref={ref} className="size-full rounded-lg bg-[#e8edda]" aria-label="Your photo" role="img" />
+      {result && showResults && kind ? (
         <figcaption>
           <ul role="list">
             {result.measured.map((m) => {
               const { id, label, box } = m.region;
-              const x = `${((box.left + box.right) / 2 / w) * 100}%`;
-              const y = `${((box.top + box.bottom) / 2 / h) * 100}%`;
+              const x = `${(((box.left + box.right) / 2 - left) / w) * 100}%`;
+              const y = `${(((box.top + box.bottom) / 2 - top) / h) * 100}%`;
               // The forehead tooltip sits above its dot. Cheek tooltips hang below and outwards, clear of the eyes.
               const forehead = id === "forehead";
               const start = forehead
@@ -93,6 +115,8 @@ export function ResultPhoto({
           </ul>
         </figcaption>
       ) : null}
-    </figure>
+        </figure>
+      </div>
+    </div>
   );
 }

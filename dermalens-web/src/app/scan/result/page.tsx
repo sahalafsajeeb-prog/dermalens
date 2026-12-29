@@ -35,6 +35,7 @@ export default function ResultPage() {
       {analysis.status === "processing" ? (
         <Processing
           stage={analysis.stage}
+          image={analysis.image}
           onCancel={() => {
             cancelAnalysis();
             router.push("/scan");
@@ -94,41 +95,30 @@ export default function ResultPage() {
 
 // ---------------------------------------------------------------- processing
 
-function Processing({ stage, onCancel }: { stage: (typeof STAGES)[number]["id"]; onCancel: () => void }) {
-  const current = STAGES.findIndex((s) => s.id === stage);
+const GRID = "grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-12";
+
+/** Same layout as the result, so the photo is in place at once and only the right side changes. */
+function Processing({
+  stage,
+  image,
+  onCancel,
+}: {
+  stage: (typeof STAGES)[number]["id"];
+  image?: HTMLCanvasElement;
+  onCancel: () => void;
+}) {
   return (
-    <div className="max-w-[40rem]">
-      <PageTitle lead="In this browser. Nothing is uploaded.">Checking your photo</PageTitle>
-      <ol aria-live="polite" className="rounded-[1.5rem] bg-surface p-4 sm:p-6">
-        {STAGES.map((s, i) => {
-          const status = i < current ? "done" : i === current ? "active" : "waiting";
-          return (
-            <li key={s.id} className="flex min-h-14 items-center gap-4 py-3">
-              <span aria-hidden className="grid size-7 shrink-0 place-items-center">
-                {status === "done" ? (
-                  <span className="grid size-6 place-items-center rounded-full bg-tint">
-                    <Check size={15} strokeWidth={2.25} />
-                  </span>
-                ) : status === "active" ? (
-                  <span className="size-3 rounded-full bg-primary" />
-                ) : (
-                  <span className="size-2.5 rounded-full border-[1.5px] border-muted" />
-                )}
-              </span>
-              <span className={`text-[1rem] ${status === "waiting" ? "text-muted" : ""} ${status === "active" ? "font-semibold" : ""}`}>
-                {s.label}
-                <span className="sr-only">
-                  {status === "done" ? ", done" : status === "active" ? ", in progress" : ", waiting"}
-                </span>
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-      <Note className="mt-6">The analysis stops if any check fails, and you&rsquo;ll see how to retake the photo.</Note>
-      <Button variant="secondary" className="mt-6" onClick={onCancel}>
-        Cancel
-      </Button>
+    <div className={GRID}>
+      <div>{image ? <ResultPhoto image={image} showResults={false} kind={null} /> : null}</div>
+      <div>
+        <PageTitle>Reading your photo</PageTitle>
+        <p role="status" className="text-[1rem] text-muted">
+          {STAGES.find((s) => s.id === stage)?.label}
+        </p>
+        <Button variant="secondary" className="mt-6" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
     </div>
   );
 }
@@ -150,7 +140,7 @@ function Completed({
   const [confirmSave, setConfirmSave] = useState(false);
 
   return (
-    <div className="fade-in grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-10">
+    <div className={GRID}>
       <div className="md:sticky md:top-8 md:self-start">
         <ResultPhoto image={image} result={result} showResults={showResults} kind={active} />
         <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3 text-[0.9375rem]">
@@ -162,20 +152,18 @@ function Completed({
           />
           Show results on photo
         </label>
-        <Note>
-          Measured: {result.measured.map((m) => m.region.label.toLowerCase()).join(", ")}.
-          {result.excluded.length ? ` Left out: ${result.excluded.map((m) => m.region.label.toLowerCase()).join(", ")}.` : ""}
-        </Note>
+        {result.excluded.length ? (
+          <Note>Left out: {result.excluded.map((m) => m.region.label.toLowerCase()).join("; ")}.</Note>
+        ) : null}
       </div>
 
-      <div>
-        <PageTitle>What this photo shows</PageTitle>
+      <div className="fade-in">
+        <PageTitle>Your observations</PageTitle>
         <div className="-mt-3 mb-6 flex flex-wrap gap-2">
-          <Tag>Passed quality checks</Tag>
+          <Tag>{result.quality.fair ? "Usable photo, not ideal" : "Good photo"}</Tag>
           <Tag tone="plain">{ALGORITHM_LABEL}</Tag>
         </div>
 
-        <p className="mb-3 text-[0.9375rem] text-muted">Select an observation to see its value for each area on the photo.</p>
         <ul className="rounded-[1.5rem] bg-surface p-3" role="list">
           {result.indicators.map((ind) => (
             <IndicatorRow
@@ -189,10 +177,20 @@ function Completed({
 
         <details className="group mt-4 rounded-[1.5rem] bg-surface px-7 py-2">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold [&::-webkit-details-marker]:hidden">
-            Limitations of this result
+            How this was measured
             <ChevronDown size={18} strokeWidth={2} aria-hidden className="transition-transform duration-200 group-open:rotate-180" />
           </summary>
           <ul className="space-y-2.5 pb-5 text-[0.9375rem] leading-relaxed text-muted">
+            {result.indicators.map((i) =>
+              i.available ? (
+                <li key={i.kind}>
+                  <span className="font-semibold text-ink">
+                    {INDICATOR_TEXT[i.kind].title}, {i.formatted}:
+                  </span>{" "}
+                  {INDICATOR_TEXT[i.kind].measureNote}. Uncalibrated.
+                </li>
+              ) : null,
+            )}
             {result.limitations.map((l) => (
               <li key={l}>{l}</li>
             ))}
@@ -263,9 +261,6 @@ function IndicatorRow({ indicator, active, onSelect }: { indicator: Indicator; a
           <span className="text-[1.375rem] leading-none font-extrabold">{indicator.band}</span>
         </span>
         <span className="mt-1.5 block max-w-[56ch] text-[1rem] leading-relaxed">{indicator.description}</span>
-        <span className="tabular mt-2 block text-[0.9375rem] text-muted">
-          Measured {indicator.formatted} · {text.measureNote}. Uncalibrated.
-        </span>
       </button>
     </li>
   );

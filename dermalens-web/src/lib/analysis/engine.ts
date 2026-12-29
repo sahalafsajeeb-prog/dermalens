@@ -1,5 +1,6 @@
 // Pure analysis core: face gate → quality gate → region planning → measurement → summary.
-// A TypeScript port of the Android app's AnalysisEngine (img-rules-0.1). Thresholds are
+// A TypeScript port of the Android app's AnalysisEngine (img-rules-0.1), with looser photo gates
+// so scanning is easy; photos outside the original limits carry a warning. Thresholds are
 // experimental starting points, not validated; see ../../../docs/ALGORITHM.md in the Android project.
 
 import type {
@@ -31,20 +32,23 @@ export const WORKING_MAX_SIDE = 1024;
 
 export const Q = {
   MIN_IMAGE_SIDE: 240,
-  MIN_FACE_WIDTH_FRACTION: 0.22,
-  MIN_FACE_WIDTH_PX: 160,
-  MAX_OUTSIDE_FRACTION: 0.08,
-  /** Nose-tip offset from the eye midpoint, as a share of eye distance (~18° of yaw). */
-  MAX_YAW_RATIO: 0.22,
-  MAX_ROLL_DEGREES: 15,
-  MIN_MEAN_LUMA: 70,
-  MAX_MEAN_LUMA: 205,
+  MIN_FACE_WIDTH_FRACTION: 0.15,
+  MIN_FACE_WIDTH_PX: 120,
+  MAX_OUTSIDE_FRACTION: 0.12,
+  /** Nose-tip offset from the eye midpoint, as a share of eye distance (~26° of yaw). */
+  MAX_YAW_RATIO: 0.32,
+  MAX_ROLL_DEGREES: 25,
+  MIN_MEAN_LUMA: 45,
+  MAX_MEAN_LUMA: 225,
   CLIP_LEVEL: 250,
-  MAX_CLIPPED_FRACTION: 0.12,
-  MAX_SIDE_IMBALANCE: 0.3,
-  MIN_SHARPNESS: 30,
+  MAX_CLIPPED_FRACTION: 0.25,
+  MAX_SIDE_IMBALANCE: 0.5,
+  MIN_SHARPNESS: 8,
   SHARPNESS_SAMPLE_WIDTH: 256,
 } as const;
+
+/** The original, stricter limits. Beyond these a photo is still measured, but the result says so. */
+const IDEAL = { MIN_LUMA: 70, MAX_LUMA: 205, CLIPPED: 0.12, IMBALANCE: 0.3, SHARPNESS: 30 } as const;
 
 export const F = {
   COLOUR_SOME: 4,
@@ -193,7 +197,7 @@ function laplacianVariance(g: Gray): number {
 export function qualityGate(img: PixelImage, faceBox: Box): QualityReport {
   const box = roundBox(clampTo(faceBox, img.width, img.height));
   if (width(box) < 8 || height(box) < 8) {
-    return { issues: ["FACE_CUT_OFF"], meanLuma: 0, clippedFraction: 0, sideImbalance: 0, sharpness: 0 };
+    return { issues: ["FACE_CUT_OFF"], meanLuma: 0, clippedFraction: 0, sideImbalance: 0, sharpness: 0, fair: true };
   }
   let sum = 0;
   let clipped = 0;
@@ -224,7 +228,13 @@ export function qualityGate(img: PixelImage, faceBox: Box): QualityReport {
   if (bright) issues.push("OVEREXPOSED");
   if (imbalance > Q.MAX_SIDE_IMBALANCE) issues.push("UNEVEN_LIGHTING");
   if (!dark && !bright && sharpness < Q.MIN_SHARPNESS) issues.push("BLURRY");
-  return { issues, meanLuma: mean, clippedFraction, sideImbalance: imbalance, sharpness };
+  const fair =
+    mean < IDEAL.MIN_LUMA ||
+    mean > IDEAL.MAX_LUMA ||
+    clippedFraction > IDEAL.CLIPPED ||
+    imbalance > IDEAL.IMBALANCE ||
+    sharpness < IDEAL.SHARPNESS;
+  return { issues, meanLuma: mean, clippedFraction, sideImbalance: imbalance, sharpness, fair };
 }
 
 // ---------------------------------------------------------------- regions
@@ -387,6 +397,9 @@ const band = (v: number, some: number, more: number): Band => (v < some ? "Less"
 
 export function summarise(faceBox: Box, quality: QualityReport, measurements: RegionMeasurement[]): AnalysisResult {
   const limitations = [...BASE_LIMITATIONS];
+  if (quality.fair) {
+    limitations.unshift("The light or sharpness wasn't ideal, so treat these values as rougher than usual.");
+  }
   const medL = median(measurements.map((m) => m.meanL));
   const valid = measurements.filter((m) => Math.abs(m.meanL - medL) <= F.REGION_L_DEVIATION);
   const excluded = measurements.filter((m) => !valid.includes(m));

@@ -34,7 +34,7 @@ The camera needs `localhost` or HTTPS. Scanning runs on the device:
 | `/welcome` | Purpose, limits and privacy, with an 18+ and "not a medical tool" confirmation, or continue without photos (FR-01) |
 | `/` | Scan button and this morning's routine |
 | `/scan` | Webcam (started on request) with an oval guide and live lighting feedback, or file upload (FR-02) |
-| `/scan/result` | Real stage list with Cancel. Quality rejection says what to change. Results show measured areas and indicator bands with uncalibrated values, limitations, and an opt-in text summary (FR-03/04) |
+| `/scan/result` | Framed photo at once, with the real current stage and Cancel. Quality rejection says what to change. Results show measured areas and indicator bands with uncalibrated values, limitations, and an opt-in text summary (FR-03/04) |
 | `/routine/answers` | Five-question questionnaire (FR-05) |
 | `/routine` | Morning and evening steps with reasons, ingredient sheet and cautions (FR-06) |
 | `/ingredients` | Search, product types and a "suits my answers" filter; unknown ingredients say so (FR-07) |

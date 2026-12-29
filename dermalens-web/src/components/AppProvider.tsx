@@ -34,7 +34,7 @@ const KEYS = {
 
 export type AnalysisState =
   | { status: "idle" }
-  | { status: "processing"; stage: AnalysisStage }
+  | { status: "processing"; stage: AnalysisStage; image?: HTMLCanvasElement }
   | { status: "rejected"; issues: QualityIssue[] }
   | { status: "completed"; result: AnalysisResult; image: HTMLCanvasElement; saved: boolean }
   | { status: "failed"; message: string };
@@ -234,7 +234,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const outcome = await analyse(
           canvas,
           (stage) => {
-            if (!ac.signal.aborted) setAnalysis({ status: "processing", stage });
+            if (!ac.signal.aborted) setAnalysis({ status: "processing", stage, image: canvas });
           },
           ac.signal,
         );
@@ -262,7 +262,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const entry: HistoryEntry = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       timestamp: Date.now(),
-      qualityStatus: "Passed quality checks",
+      qualityStatus: analysis.result.quality.fair ? "Usable photo, light or sharpness not ideal" : "Passed quality checks",
       indicators: summaryLines(analysis.result, INDICATOR_TEXT),
       limitations: analysis.result.limitations,
       algorithmVersion: analysis.result.algorithmVersion,

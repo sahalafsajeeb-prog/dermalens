@@ -255,6 +255,8 @@ export interface QualityReport {
   clippedFraction: number;
   sideImbalance: number;
   sharpness: number;
+  /** The photo was usable, but its light or sharpness was not ideal. */
+  fair: boolean;
 }
 
 export interface AnalysisResult {

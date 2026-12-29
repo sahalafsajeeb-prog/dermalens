@@ -3,28 +3,27 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Camera, Check, ImageUp, PencilLine, SwitchCamera } from "lucide-react";
+import { Camera, ImageUp, SwitchCamera } from "lucide-react";
 import { canScan, useApp } from "@/components/AppProvider";
-import { FaceGuide, type GuideTone } from "@/components/FaceGuide";
-import { Button, ButtonLink, Note, PageTitle } from "@/components/ui";
-import { guidanceText, guide, type Guidance } from "@/lib/analysis/guide";
+import { FaceGuide } from "@/components/FaceGuide";
+import { Button, ButtonLink, PageTitle } from "@/components/ui";
+import { GUIDANCE_TEXT, guide, type Guidance } from "@/lib/analysis/guide";
 import { canvasFromFile, canvasFromVideo, checkCapture, preloadFaceModel, trackFace } from "@/lib/analysis/pipeline";
-import { ISSUE_TEXT } from "@/lib/types";
 
 type CamState = "off" | "starting" | "on" | "denied" | "unavailable";
 interface Live {
-  tone: GuideTone;
+  ready: boolean;
   message: string;
   progress: number;
   done: boolean;
 }
 
-const LOADING: Live = { tone: "searching", message: "Getting face detection ready…", progress: 0, done: false };
+const LOADING: Live = { ready: false, message: "Getting ready…", progress: 0, done: false };
 /** How long every check must keep passing before the photo is taken. */
-const HOLD_MS = 1300;
+const HOLD_MS = 500;
 const LOOP_GAP_MS = 60;
-/** A new instruction must persist this long before it replaces the old one, so the text doesn't flicker. */
-const SETTLE_MS = 220;
+/** Stay quiet unless the same problem lasts this long; most people never see a prompt. */
+const HINT_AFTER_MS = 1500;
 
 const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
 
@@ -107,7 +106,7 @@ export default function ScanPage() {
     };
   }, [allowed, start, stop]);
 
-  // Follow the face, say what to change, and take the photo once everything has passed for a moment.
+  // Follow the face and take the photo as soon as it is usable. Hints appear only if someone is stuck.
   useEffect(() => {
     if (cam !== "on") return;
     let active = true;
@@ -117,8 +116,7 @@ export default function ScanPage() {
     const run = async () => {
       let held = 0;
       let last = performance.now();
-      let shown: Guidance | null = null;
-      let candidate: Guidance | null = null;
+      let current: Guidance | null = null;
       let since = 0;
       while (active) {
         const video = videoRef.current;
@@ -140,18 +138,16 @@ export default function ScanPage() {
           viewH: video.clientHeight,
           videoW: video.videoWidth,
           videoH: video.videoHeight,
-          mirrored,
           holding: held > 0,
         });
-        held = g === "HOLD" ? held + dt : Math.max(0, held - dt * 3);
-        if (g !== candidate) {
-          candidate = g;
+        held = g === "HOLD" ? held + dt : Math.max(0, held - dt);
+        if (g !== current) {
+          current = g;
           since = now;
         }
-        if (shown === null || now - since >= SETTLE_MS || g === "HOLD") shown = g;
         setLive({
-          tone: shown === "HOLD" ? "ready" : shown === "NO_FACE" ? "searching" : "adjust",
-          message: guidanceText(shown, mirrored),
+          ready: g === "HOLD",
+          message: g !== "HOLD" && now - since >= HINT_AFTER_MS ? GUIDANCE_TEXT[g] : "",
           progress: Math.min(1, held / HOLD_MS),
           done: false,
         });
@@ -161,23 +157,23 @@ export default function ScanPage() {
           const issues = await checkCapture(frame);
           if (!active) return;
           if (issues.length === 0) {
-            setLive({ tone: "ready", message: "Photo taken", progress: 1, done: true });
-            await sleep(450);
+            setLive({ ready: true, message: "", progress: 1, done: true });
+            await sleep(250);
             if (active) submit(frame);
             return;
           }
-          // Say why, then let the person try again without leaving the camera.
-          setLive({ tone: "adjust", message: ISSUE_TEXT[issues[0]].title, progress: 0, done: false });
-          await sleep(1600);
+          // Usually movement blur: try again without leaving the camera.
+          setLive({ ready: false, message: issues[0] === "BLURRY" ? "Hold still" : "One more try", progress: 0, done: false });
+          await sleep(700);
           held = 0;
-          shown = null;
+          current = null;
           last = performance.now();
         }
         await sleep(LOOP_GAP_MS);
       }
     };
     run().catch(() => {
-      if (active) setLive({ tone: "adjust", message: "Automatic photo isn’t available. Use Take photo now.", progress: 0, done: false });
+      if (active) setLive({ ready: false, message: "Tap Take photo", progress: 0, done: false });
     });
     return () => {
       active = false;
@@ -213,123 +209,91 @@ export default function ScanPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[76rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
-      <Link href="/" className="-ml-2 mb-6 inline-flex min-h-12 items-center gap-2 px-2 text-[0.9375rem] text-muted hover:text-ink">
-        <ArrowLeft size={18} strokeWidth={2} aria-hidden />
-        Home
-      </Link>
-      <div className="grid gap-10 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:gap-10">
-        <div>
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-[#2a3620] sm:aspect-[4/3]">
-            <video
-              ref={videoRef}
-              playsInline
-              muted
-              aria-label="Camera preview"
-              className={`absolute inset-0 size-full object-cover ${facing === "user" ? "-scale-x-100" : ""} ${
-                cam === "on" ? "opacity-100" : "opacity-0"
-              } transition-opacity duration-200`}
-            />
-            {cam === "on" ? (
-              <FaceGuide {...live} />
+    <div className="mx-auto max-w-[44rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
+      <h1 className="mb-5 text-center text-[clamp(1.875rem,3.2vw,2.5rem)] leading-[1.1] font-extrabold tracking-[-0.025em]">
+        Scan your face
+      </h1>
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-[#2a3620] sm:aspect-[4/3]">
+        <video
+          ref={videoRef}
+          playsInline
+          muted
+          aria-label="Camera preview"
+          className={`absolute inset-0 size-full object-cover ${facing === "user" ? "-scale-x-100" : ""} ${
+            cam === "on" ? "opacity-100" : "opacity-0"
+          } transition-opacity duration-200`}
+        />
+        {cam === "on" ? (
+          <FaceGuide {...live} />
+        ) : (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 p-8 text-center text-white">
+            {cam === "denied" ? (
+              <p className="max-w-[30ch] text-[1rem] leading-relaxed">
+                Camera access is blocked for this site. You can allow it in your browser&rsquo;s site settings, or
+                upload a photo instead.
+              </p>
+            ) : cam === "unavailable" ? (
+              <p className="max-w-[32ch] text-[1rem] leading-relaxed">
+                {typeof window !== "undefined" && !window.isSecureContext
+                  ? "The live camera needs a secure (https) connection. Tap \u201cUpload\u201d: on a phone it lets you take a selfie with your camera."
+                  : "No camera could be opened in this browser. You can upload a photo instead."}
+              </p>
             ) : (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 p-8 text-center text-white">
-                {cam === "denied" ? (
-                  <p className="max-w-[30ch] text-[1rem] leading-relaxed">
-                    Camera access is blocked for this site. You can allow it in your browser&rsquo;s site settings, or
-                    upload a photo instead.
-                  </p>
-                ) : cam === "unavailable" ? (
-                  <p className="max-w-[32ch] text-[1rem] leading-relaxed">
-                    {typeof window !== "undefined" && !window.isSecureContext
-                      ? "The live camera needs a secure (https) connection. Tap \u201cUpload a photo instead\u201d: on a phone it lets you take a selfie with your camera."
-                      : "No camera could be opened in this browser. You can upload a photo instead."}
-                  </p>
-                ) : (
-                  <>
-                    <p className="max-w-[32ch] text-[1rem] leading-relaxed text-white">
-                      The camera runs only while this page is open. Frames stay in this browser and nothing is recorded.
-                    </p>
-                    <Button
-                      onClick={() => start(facing)}
-                      disabled={cam === "starting"}
-                      variant="inverse"
-                    >
-                      <Camera size={18} strokeWidth={2} aria-hidden />
-                      {cam === "starting" ? "Opening camera…" : "Start camera"}
-                    </Button>
-                  </>
-                )}
-              </div>
+              <>
+                <Button
+                  onClick={() => start(facing)}
+                  disabled={cam === "starting"}
+                  variant="inverse"
+                >
+                  <Camera size={18} strokeWidth={2} aria-hidden />
+                  {cam === "starting" ? "Opening camera…" : "Start camera"}
+                </Button>
+              </>
             )}
           </div>
-        </div>
-
-        <div>
-          <PageTitle lead="Fit your face inside the circle and follow the prompts. When it fills with green, the photo is taken for you.">
-            Scan your face
-          </PageTitle>
-          <div className="flex flex-col gap-3">
-            <Button className="min-h-14 text-[1rem]" onClick={capture} disabled={cam !== "on"}>
-              <Camera size={19} strokeWidth={2} aria-hidden />
-              Take photo now
-            </Button>
-            <Button variant="secondary" className="min-h-14" onClick={() => fileRef.current?.click()}>
-              <ImageUp size={19} strokeWidth={2} aria-hidden />
-              Upload a photo instead
-            </Button>
-            <ButtonLink href="/profile#face" variant="secondary" className="min-h-14">
-              <PencilLine size={19} strokeWidth={2} aria-hidden />
-              Enter face details by hand
-            </ButtonLink>
-            {cam === "on" && cameraCount > 1 ? (
-              <Button
-                variant="quiet"
-                onClick={() => {
-                  const next = facing === "user" ? "environment" : "user";
-                  setFacing(next);
-                  void start(next);
-                }}
-              >
-                <SwitchCamera size={18} strokeWidth={2} aria-hidden />
-                Switch camera
-              </Button>
-            ) : null}
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              className="sr-only"
-              tabIndex={-1}
-              aria-hidden
-              onChange={(e) => {
-                onFile(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-          </div>
-
-          <div className="mt-7 rounded-[1.5rem] bg-surface p-6">
-          <h2 className="text-[1.25rem] font-bold">For a usable photo</h2>
-          <ul className="mt-3 space-y-2.5">
-            {[
-              "Soft, even daylight from the front",
-              "Glasses off, hair pulled back",
-              "Neutral expression, phone or laptop at eye level",
-              "No filters or beauty mode. Make-up changes results.",
-            ].map((t) => (
-              <li key={t} className="flex gap-3">
-                <Check size={19} strokeWidth={2.5} aria-hidden className="mt-0.5 shrink-0 text-primary" />
-                {t}
-              </li>
-            ))}
-          </ul>
-          </div>
-          <Note className="mt-4">
-            The photo is analysed in this browser and discarded when you leave the result. It is never uploaded or saved.
-          </Note>
-        </div>
+        )}
       </div>
+      <div className="mt-5 flex flex-wrap justify-center gap-3">
+        <Button className="min-h-14 px-8" onClick={capture} disabled={cam !== "on"}>
+          <Camera size={19} strokeWidth={2} aria-hidden />
+          Take photo
+        </Button>
+        <Button variant="secondary" className="min-h-14" onClick={() => fileRef.current?.click()}>
+          <ImageUp size={19} strokeWidth={2} aria-hidden />
+          Upload
+        </Button>
+        {cam === "on" && cameraCount > 1 ? (
+          <Button
+            variant="quiet"
+            onClick={() => {
+              const next = facing === "user" ? "environment" : "user";
+              setFacing(next);
+              void start(next);
+            }}
+          >
+            <SwitchCamera size={18} strokeWidth={2} aria-hidden />
+            Switch camera
+          </Button>
+        ) : null}
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden
+          onChange={(e) => {
+            onFile(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      </div>
+      <p className="mt-5 text-center text-[0.9375rem] text-muted">
+        Your photo stays in this browser.{" "}
+        <Link href="/profile#face" className="underline hover:text-ink">
+          Enter details by hand
+        </Link>
+      </p>
     </div>
   );
 }
