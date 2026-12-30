@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui";
+import { UPLOADS } from "@/lib/realistic";
 
 const POINTS = [
   {
@@ -18,7 +19,7 @@ const POINTS = [
   },
   {
     title: "Your privacy",
-    body: "Photos are processed in this browser and never uploaded. Photos aren't saved; short text summaries are saved only if you choose, on this device or in your account if you sign in.",
+    body: `Photos are processed in this browser and ${UPLOADS}. Photos aren't saved; short text summaries are saved only if you choose, on this device or in your account if you sign in.`,
   },
 ];
 

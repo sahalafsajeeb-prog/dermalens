@@ -11,6 +11,7 @@ import { hairPhoto, SHAPE_TEXT, STYLES_BY_ID, suggestStyles } from "@/lib/hair";
 import { noticedIn } from "@/lib/plan";
 import { PRODUCTS_BY_ID, productPhoto } from "@/lib/store";
 import { INDICATOR_TEXT } from "@/lib/types";
+import { UPLOADS } from "@/lib/realistic";
 
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" });
 const SHOWCASE = ["cerave-hydrating-cleanser", "ordinary-hyaluronic-acid", "lrp-anthelios-xl"];
@@ -64,7 +65,7 @@ export default function HomePage() {
               </ButtonLink>
             ) : null}
           </div>
-          {scanOn ? <p className="mt-4 text-[0.9375rem]">Your photo is never uploaded.</p> : null}
+          {scanOn ? <p className="mt-4 text-[0.9375rem]">Your photo is {UPLOADS}.</p> : null}
         </div>
         <ScanScene />
       </section>

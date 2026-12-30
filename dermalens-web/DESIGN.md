@@ -29,7 +29,7 @@ Tokens live in `src/app/globals.css`. Three themes, chosen in Settings: Light (d
 - **Buttons**: full pills, at least 48 px tall.
 - **Step photo** (`StepPhoto.tsx`): a square, unbranded photo per routine step, or the store product the person chose. Real photos only: no drawn products or people (owner's decision, 29 December 2026). Sources in `public/photos/CREDITS.md`.
 - **Dashboard** (`/`): the yellow scan tile is the largest and comes first. Every other tile has its module's colour and shows real content (today's steps, hairstyles, products), never an icon with a caption. Sizes differ on purpose.
-- **Hairstyle photos**: real photos of each cut, framed beside the visitor's own photo. Never described as a face shape.
+- **Hairstyle photos**: after a scan, every style is shown on the visitor's own photo, using cut-outs of real hair in their own hair colour. Without a scan, real photos of each cut. Never described as a face shape.
 - **Face guide** (`FaceGuide.tsx`): white circle over the live camera, green when the photo is usable. The green fill is a real 0.5 s hold countdown to the automatic photo, never a decorative scan. No words unless the same problem lasts 1.5 s, then three or four at most.
 - **Result photo** (`ResultPhoto.tsx`): the photo as a 4:5 portrait in a picture frame (green moulding, white mount, yellow line), the one place a shadow is used. A dot on each measured area with a white tooltip giving its value for the selected observation. No boxes, heatmap or score.
 - **Store** (`Store.tsx`): product photos always sit on white, in every theme. Every store page carries the yellow "Demo store" tag. No ratings, discounts or urgency.

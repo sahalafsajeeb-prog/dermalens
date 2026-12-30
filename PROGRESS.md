@@ -1,6 +1,6 @@
 # DermaLens: work progress
 
-Last updated: 29 December 2026
+Last updated: 30 December 2026
 
 DermaLens is an AI-assisted skin observation and skincare routine prototype, built from `DermaLens_Final_One_Week_SRS_and_Claude_Prompt.pdf`. It is local-first and **non-diagnostic**: it never names skin conditions and always points to a clinician for concerns.
 
@@ -32,6 +32,7 @@ There are two apps:
 | 29 Dec 2026 | Rebuilt the routine page: last scan, suggested routine, own routine editor and email reminders (`5e378cd`). Tested against stand-in account and mail servers |
 | 29 Dec 2026 | Added hairstyle suggestions (`/hairstyle`) and turned the home page into a colourful dashboard that opens before the consent page (`f642504`) |
 | 29 Dec 2026 | Side menu closed by default with full-width pages, and real photos in place of drawings (`caa5022`). Live on Vercel |
+| 30 Dec 2026 | Hairstyles now appear on the scanned person's own photo, in their own hair colour, made in the browser. Optional realistic Gemini pictures built but switched off |
 
 ---
 
@@ -77,7 +78,7 @@ npm run build; npx next start -p 3001   # production
 - **Automatic face scan:** the camera opens with the Scan page, tracks the face on the device, shows a short hint only if someone is stuck (`src/lib/analysis/guide.ts`), fills the circle green and takes the photo itself. The Scan and Hairstyle pages share this camera (`src/components/FaceCamera.tsx`). Manual capture and upload remain.
 - **Scan result:** the photo in a frame with tooltips, six observations by area, care guidance and product suggestions. It never names a condition.
 - **Routine** in four steps: last scan (measurements only), suggested routine, own routine editor, email reminders at chosen times. Answers count for more than the scan (`src/lib/plan.ts`).
-- **Hairstyles:** face shape estimated on the device or picked by hand, 19 styles with real photos, filters, saved styles and optional Gemini tips. Only the style, face shape and hair type are sent.
+- **Hairstyles:** face shape estimated on the device or picked by hand, 19 styles tried on the person's own photo in the browser (the skin scan photo is reused), filters, saved styles and optional Gemini tips, which send only the style, face shape and hair type. Realistic Gemini pictures are switched off.
 - **Demo store:** 16 real products with made-up prices. Nothing is sold and no payment is taken.
 - Daily routine checklist on the dashboard, top-bar ingredient search, and backup/restore of answers and summaries as a JSON file (no photos).
 - **Ask page (Google Gemini):**
@@ -95,6 +96,8 @@ npm run build; npx next start -p 3001   # production
 **Not yet verified:**
 - [ ] A real face photo end to end: MediaPipe detection, then measurements, then the results overlay and per-area values. Nothing has been tested with an actual face yet.
 - [ ] The face-shape estimate on real people. Its limits are our own estimates.
+- [ ] The hairstyle try-on with real selfies. It was tested with stock portraits only.
+- [ ] A real realistic picture from Gemini: the free plan allows none, so only a simulated reply was tested.
 - [ ] The live camera on a phone.
 - [ ] Real sign-in codes, photo upload, follow-up emails and routine reminders.
 
@@ -105,6 +108,7 @@ npm run build; npx next start -p 3001   # production
 - [ ] Run `dermalens-web/supabase/reminders.sql` in Supabase, with the real `CRON_SECRET` pasted in, so reminders are sent.
 - [ ] Create fresh Gemini, Supabase and mail credentials before sharing the site, then update them everywhere they are used.
 - [x] Permanent link: https://dermalens-flax.vercel.app
+- [ ] For realistic hairstyle pictures: turn on billing for the Gemini key, set `NEXT_PUBLIC_REALISTIC_HAIR=on` on Vercel and redeploy. The limit of 10 pictures a day per visitor is kept in memory, so set a budget alert with Google too.
 - [ ] If the PC's LAN IP changes, update `allowedDevOrigins` in `next.config.ts`.
 - [ ] Optional: disable Next.js telemetry with `npx next telemetry disable`.
 - [ ] Optional: fix the Impeccable setup issues it reported (`/impeccable doctor`).

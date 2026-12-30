@@ -1,8 +1,9 @@
 "use client";
 
-import type { FaceLandmarker as FaceLandmarkerType, FaceLandmarkerResult } from "@mediapipe/tasks-vision";
+import type { FaceLandmarker as FaceLandmarkerType, FaceLandmarkerResult, ImageSegmenter as ImageSegmenterType } from "@mediapipe/tasks-vision";
 import type { AnalysisOutcome, AnalysisStage, DetectedFace, Point, QualityIssue } from "../types";
 import type { FaceFit } from "../hair";
+import { OUTLINE_POINTS } from "./tryon-core";
 import { Q, WORKING_MAX_SIDE, faceGate, qualityGate, runEngine, type PixelImage } from "./engine";
 
 // Browser-side pipeline. MediaPipe Face Landmarker (Apache-2.0) runs from files bundled
@@ -28,6 +29,30 @@ function getLandmarker(): Promise<FaceLandmarkerType> {
     });
   }
   return landmarkerPromise;
+}
+
+let segmenterPromise: Promise<ImageSegmenterType> | null = null;
+
+/** How surely each pixel is hair, 0 to 1. MediaPipe Hair Segmenter (Apache-2.0), also bundled in /public. */
+export async function findHair(canvas: HTMLCanvasElement): Promise<Float32Array> {
+  segmenterPromise ??= (async () => {
+    const { FilesetResolver, ImageSegmenter } = await import("@mediapipe/tasks-vision");
+    const fileset = await FilesetResolver.forVisionTasks("/mediapipe/wasm");
+    return ImageSegmenter.createFromOptions(fileset, {
+      baseOptions: { modelAssetPath: "/models/hair_segmenter.tflite", delegate: "CPU" },
+      runningMode: "IMAGE",
+      outputConfidenceMasks: true,
+      outputCategoryMask: false,
+    });
+  })();
+  segmenterPromise.catch(() => {
+    segmenterPromise = null;
+  });
+  const result = (await segmenterPromise).segment(canvas);
+  const mask = result.confidenceMasks?.at(-1)?.getAsFloat32Array().slice();
+  result.close();
+  if (mask?.length !== canvas.width * canvas.height) throw new Error("No hair mask");
+  return mask;
 }
 
 /** Warm the model while the user is lining up the shot. */
@@ -189,6 +214,7 @@ export async function measureFace(canvas: HTMLCanvasElement): Promise<{ issues: 
       top: at(10),
       left: at(234),
       right: at(454),
+      outline: OUTLINE_POINTS.map(at),
       ratios: { length: span(10, 152) / cheeks, jaw: span(172, 397) / cheeks, forehead: span(54, 284) / cheeks },
     },
   };

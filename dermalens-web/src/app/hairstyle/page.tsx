@@ -5,42 +5,47 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Camera, Check, Heart, Sparkle } from "lucide-react";
 import { canScan, useApp } from "@/components/AppProvider";
 import { FaceCamera } from "@/components/FaceCamera";
-import { Button, ButtonLink, Note, Page, PageTitle, Panel, SectionTitle } from "@/components/ui";
+import { Button, ButtonLink, ConfirmDialog, Note, Page, PageTitle, Panel, SectionTitle } from "@/components/ui";
 import { canvasFromFile, measureFace } from "@/lib/analysis/pipeline";
+import { startTryOn, type TryOn } from "@/lib/analysis/tryon";
 import {
   HAIR_LENGTH_LABEL,
   HAIR_TYPE_LABEL,
   SHAPES,
   SHAPE_TEXT,
+  STYLES,
   estimateShape,
   hairPhoto,
   suggestStyles,
-  type FaceFit,
   type FaceShape,
   type HairChoices,
   type HairLength,
   type HairType,
 } from "@/lib/hair";
 import { ISSUE_TEXT, type QualityIssue } from "@/lib/types";
+import { REALISTIC } from "@/lib/realistic";
 
 interface Shot {
-  url: string;
-  width: number;
-  height: number;
-  fit: FaceFit;
+  tryOn: TryOn;
   near: FaceShape | null;
 }
 
 /** Hairstyle ideas from the outline of the face. The photo lives only on this page and is dropped on leaving. */
 export default function HairstylePage() {
-  const { settings, details, saveDetails } = useApp();
+  const { settings, details, saveDetails, analysis } = useApp();
+  const scanned = analysis.status === "completed" ? analysis.image : null;
   const hair = details.hair;
   const allowed = canScan(settings);
   const [shot, setShot] = useState<Shot | null>(null);
   const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [issue, setIssue] = useState<QualityIssue | null>(null);
+  /** The skin scan photo already taken up here, so the camera stays shut while it loads. */
+  const [used, setUsed] = useState<HTMLCanvasElement | null>(null);
   const visit = useRef(0);
+
+  // Drops the previous photo and its pictures when it is replaced or the page is left.
+  useEffect(() => () => shot?.tryOn.close(), [shot]);
 
   const save = useCallback(
     (patch: Partial<HairChoices>) => {
@@ -62,6 +67,7 @@ export default function HairstylePage() {
       setScanning(false);
       setBusy(false);
       setIssue(null);
+      setUsed(null);
     },
     [],
   );
@@ -77,7 +83,12 @@ export default function HairstylePage() {
       if (id !== visit.current) return;
       if (photo && found && "fit" in found) {
         const { shape, near } = estimateShape(found.fit.ratios);
-        setShot({ url: photo.toDataURL("image/jpeg", 0.9), width: photo.width, height: photo.height, fit: found.fit, near });
+        const tryOn = await startTryOn(photo, found.fit);
+        if (id !== visit.current) {
+          tryOn.close();
+          return;
+        }
+        setShot({ tryOn, near });
         setScanning(false);
         saveRef.current({ shape });
         problem = null;
@@ -92,7 +103,19 @@ export default function HairstylePage() {
   const onCapture = useCallback((photo: HTMLCanvasElement) => void read(async () => photo), [read]);
   const onFile = useCallback((file: File) => void read(() => canvasFromFile(file)), [read]);
 
-  if (hair && !scanning) {
+  // Arriving from a skin scan: use the same photo, so the styles are shown on the same person.
+  useEffect(() => {
+    if (!scanned || !allowed) return;
+    const t = window.setTimeout(() => {
+      setUsed(scanned);
+      void read(async () => scanned);
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, [scanned, allowed, read]);
+
+  const working = busy || Boolean(scanned && allowed && used !== scanned);
+
+  if (hair && !scanning && !(working && !shot)) {
     return (
       <Results
         hair={hair}
@@ -114,10 +137,10 @@ export default function HairstylePage() {
               Open settings
             </ButtonLink>
           </Panel>
-        ) : busy || issue ? (
+        ) : working || issue ? (
           <Panel role="status" className="grid min-h-72 place-content-center justify-items-center gap-3 text-center">
-            {busy ? (
-              <p className="text-[1.1875rem] font-bold">Measuring your face shape…</p>
+            {working ? (
+              <p className="text-[1.1875rem] font-bold">Trying hairstyles on your photo…</p>
             ) : issue ? (
               <>
                 <p className="text-[1.1875rem] font-bold">{ISSUE_TEXT[issue].title}</p>
@@ -175,18 +198,23 @@ function Framed({ caption, children }: { caption: string; children: ReactNode })
   );
 }
 
-/** The photo, cropped to a portrait around the head and kept inside the picture. */
-function FaceCrop({ url, width, height, fit }: Shot) {
-  const face = Math.hypot(fit.right.x - fit.left.x, fit.right.y - fit.left.y);
-  const w = Math.min(width, height * 0.8, face * 2.3);
-  const h = w / 0.8;
-  const x = Math.max(0, Math.min(width - w, (fit.left.x + fit.right.x) / 2 - w / 2));
-  const y = Math.max(0, Math.min(height - h, fit.top.y - h * 0.24));
-  return (
-    <svg viewBox={`${x} ${y} ${w} ${h}`} role="img" aria-label="Your photo" className="block aspect-[4/5] w-full">
-      <image href={url} width={width} height={height} />
-    </svg>
-  );
+/** Every style on the visitor's own photo, best match first. Undefined while it is being made, null if it failed. */
+function useOwnPictures(tryOn: TryOn | undefined, order: string[]) {
+  const [made, setMade] = useState<{ from?: TryOn; urls: Record<string, string | null> }>({ urls: {} });
+  const first = useRef(order);
+  useEffect(() => {
+    if (!tryOn) return;
+    let live = true;
+    // The rest follow, so changing a filter later needs no waiting.
+    const all = [...new Set([...first.current, ...STYLES.map((s) => s.id)])];
+    tryOn.dress(all, (style, url) => {
+      if (live) setMade((m) => ({ from: tryOn, urls: { ...(m.from === tryOn ? m.urls : {}), [style]: url } }));
+    });
+    return () => {
+      live = false;
+    };
+  }, [tryOn]);
+  return made.from === tryOn ? made.urls : {};
 }
 
 /** Half-widths at the forehead, cheeks and jaw, then the length, for a plain outline. */
@@ -225,6 +253,12 @@ function Results({ hair, shot, save, onScan }: { hair: HairChoices; shot: Shot |
   const { style, reason } = current;
   const saved = hair.saved.includes(style.id);
   const top = useRef<HTMLDivElement>(null);
+  const own = useOwnPictures(shot?.tryOn, matches.map((m) => m.style.id));
+  const [real, setReal] = useState<Record<string, string>>({});
+  const [showReal, setShowReal] = useState(true);
+  const failed = Boolean(shot) && matches.some((m) => own[m.style.id] === null);
+  const picture = (id: string) => (shot ? own[id] : undefined);
+  const realNow = shot && showReal ? real[style.id] : undefined;
 
   return (
     <Page>
@@ -245,11 +279,12 @@ function Results({ hair, shot, save, onScan }: { hair: HairChoices; shot: Shot |
         <div className={`grid gap-3 sm:gap-5 ${shot ? "grid-cols-2" : "mx-auto w-full max-w-[24rem]"}`}>
           {shot ? (
             <Framed caption="You">
-              <FaceCrop {...shot} />
+              {/* eslint-disable-next-line @next/next/no-img-element -- made in the browser, nothing to optimise */}
+              <img src={shot.tryOn.photo} alt="Your photo" className="block aspect-[4/5] w-full object-cover" />
             </Framed>
           ) : null}
-          <Framed caption={style.name}>
-            <Image src={hairPhoto(style.id)} alt={`Someone with this style: ${style.name.toLowerCase()}`} width={560} height={700} unoptimized priority className="aspect-[4/5] w-full object-cover" />
+          <Framed caption={shot && picture(style.id) !== null ? `You, ${style.name.toLowerCase()}` : style.name}>
+            <StylePicture id={style.id} own={realNow ?? picture(style.id)} waiting={Boolean(shot)} alt={style.name.toLowerCase()} priority className="aspect-[4/5] w-full object-cover" />
           </Framed>
         </div>
 
@@ -269,6 +304,20 @@ function Results({ hair, shot, save, onScan }: { hair: HairChoices; shot: Shot |
                 <dd>{style.care}</dd>
               </div>
             </dl>
+            {REALISTIC && shot ? (
+              <Realistic
+                key={style.id}
+                style={style.id}
+                photo={shot.tryOn.photo}
+                made={Boolean(real[style.id])}
+                shown={showReal}
+                onShown={setShowReal}
+                onMade={(url) => {
+                  setReal((r) => ({ ...r, [style.id]: url }));
+                  setShowReal(true);
+                }}
+              />
+            ) : null}
             <Advice key={`${style.id}-${hair.shape}-${hair.type}`} style={style.id} shape={hair.shape} type={hair.type}>
               <Button
                 variant={saved ? "secondary" : "primary"}
@@ -329,7 +378,7 @@ function Results({ hair, shot, save, onScan }: { hair: HairChoices; shot: Shot |
                     on ? "bg-hair-deep" : "bg-hair hover:bg-hair-deep"
                   }`}
                 >
-                  <Image src={hairPhoto(m.style.id)} alt="" width={560} height={700} unoptimized className="aspect-[4/5] w-full rounded-2xl object-cover" />
+                  <StylePicture id={m.style.id} own={picture(m.style.id)} waiting={Boolean(shot)} alt="" className="aspect-[4/5] w-full rounded-2xl object-cover" />
                   <span className="mt-3 leading-snug font-bold">{m.style.name}</span>
                   {on ? (
                     <span className="absolute top-4.5 right-4.5 grid size-9 place-items-center rounded-full bg-[#435a22] text-white">
@@ -343,7 +392,12 @@ function Results({ hair, shot, save, onScan }: { hair: HairChoices; shot: Shot |
             );
           })}
         </ul>
-        <Note className="mt-6">
+        {shot ? (
+          <Note className="mt-6">
+            Previews made in this browser from your photo and cut-outs of real hair. A salon result will differ, and your own hair may show faintly around short styles.
+          </Note>
+        ) : null}
+        {shot && !failed ? null : <Note className="mt-6">
           Photos show the cut, not your face shape. From Burst and Wikimedia Commons; short bob with a fringe by{" "}
           <a href="https://commons.wikimedia.org/wiki/File:Inverted_bob_haircut.jpg" target="_blank" rel="noreferrer" className="underline">
             Thirteen Of Clubs
@@ -353,9 +407,64 @@ function Results({ hair, shot, save, onScan }: { hair: HairChoices; shot: Shot |
             CC BY-SA 2.0
           </a>
           .
-        </Note>
+        </Note>}
       </section>
     </Page>
+  );
+}
+
+/** The style on the visitor's own photo, or a photo of someone else with the cut when there is no scan. */
+function StylePicture({ id, own, waiting, alt, priority, className }: { id: string; own: string | null | undefined; waiting: boolean; alt: string; priority?: boolean; className: string }) {
+  if (own) {
+    // eslint-disable-next-line @next/next/no-img-element -- made in the browser, nothing to optimise
+    return <img src={own} alt={alt && `You with this style: ${alt}`} className={className} />;
+  }
+  if (waiting && own === undefined) return <span role={alt ? "status" : undefined} aria-label={alt ? "Making your preview" : undefined} className={`block bg-sunk ${className}`} />;
+  return <Image src={hairPhoto(id)} alt={alt && `Someone with this style: ${alt}`} width={560} height={700} unoptimized priority={priority} className={className} />;
+}
+
+/** Optional picture from Gemini. The one place a photo leaves the browser, so permission is asked for each photo sent. */
+function Realistic({ style, photo, made, shown, onShown, onMade }: { style: string; photo: string; made: boolean; shown: boolean; onShown: (v: boolean) => void; onMade: (url: string) => void }) {
+  const [ask, setAsk] = useState(false);
+  const [state, setState] = useState<{ busy?: boolean; error?: string }>({});
+  const send = async () => {
+    setState({ busy: true });
+    try {
+      const res = await fetch("/api/hairstyle/photo", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ style, photo: photo.slice(photo.indexOf(",") + 1) }),
+      });
+      const data = (await res.json()) as { image?: string; error?: string };
+      setState(data.image ? {} : { error: data.error ?? "No picture came back. Try again." });
+      if (data.image) onMade(data.image);
+    } catch {
+      setState({ error: "Couldn't reach the server. Check your connection and try again." });
+    }
+  };
+  return (
+    <div className="mt-6" aria-live="polite">
+      {made ? (
+        <Button variant="secondary" onClick={() => onShown(!shown)}>
+          {shown ? "Show the quick preview" : "Show the realistic picture"}
+        </Button>
+      ) : (
+        <Button variant="secondary" disabled={state.busy} onClick={() => setAsk(true)}>
+          <Sparkle size={19} strokeWidth={2} aria-hidden />
+          {state.busy ? "Making your picture…" : "Make a realistic picture"}
+        </Button>
+      )}
+      {state.error ? <p className="mt-3 font-semibold text-danger">{state.error}</p> : null}
+      {made && shown ? <Note className="mt-3">Made by Google Gemini. It can get details wrong, including your face.</Note> : null}
+      <ConfirmDialog
+        open={ask}
+        onClose={() => setAsk(false)}
+        title="Send your photo to Google?"
+        body="To make this picture, your cropped face photo is sent to Google Gemini, which handles it under Google's own terms. DermaLens doesn't keep it. The quick preview stays in this browser."
+        confirmLabel="Send my photo"
+        onConfirm={() => void send()}
+      />
+    </div>
   );
 }
 

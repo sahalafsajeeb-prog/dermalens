@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAccount } from "@/components/AccountProvider";
 import { Button, ButtonLink, Field, Note, Page, PageTitle, Panel, inputClass } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase";
+import { UPLOADS } from "@/lib/realistic";
 
 const RESEND_SECONDS = 60;
 
@@ -155,7 +156,7 @@ export default function SignInPage() {
               </form>
               <Note className="mt-6">
                 Signing in copies your answers, face details and saved summaries from this device to your account, stored
-                online with Supabase. Face scan photos are never uploaded. You can delete your account at any time.
+                online with Supabase. Face scan photos are {UPLOADS}. You can delete your account at any time.
               </Note>
             </>
           ) : (

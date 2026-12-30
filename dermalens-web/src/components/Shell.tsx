@@ -40,7 +40,7 @@ const NAV = [
   { href: "/settings", label: "Settings", icon: SettingsIcon, tab: false },
 ];
 
-const keepsPhoto = (path: string) => path === "/scan/result" || path === "/store" || path.startsWith("/store/");
+const keepsPhoto = (path: string) => path === "/scan/result" || path === "/hairstyle" || path === "/store" || path.startsWith("/store/");
 
 /** Sidebar (tab bar on phones), consent gate and the persistent non-diagnostic notice (FR-10). */
 export function Shell({ children }: { children: ReactNode }) {
@@ -70,7 +70,7 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [ready, settings.onboardingComplete, open, pathname, router]);
 
   // Privacy: the photo is dropped from memory once the visitor leaves the result.
-  // Looking at a suggested product in the store keeps it, so they can come back.
+  // The hairstyle page uses the same photo, and the store keeps it so they can come back.
   const previousPath = useRef(pathname);
   useEffect(() => {
     if (keepsPhoto(previousPath.current) && !keepsPhoto(pathname)) clearAnalysis();

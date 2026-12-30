@@ -19,6 +19,8 @@ export interface FaceFit {
   top: Point;
   left: Point;
   right: Point;
+  /** Points round the face, in the order of OUTLINE_POINTS in tryon-core.ts. */
+  outline: Point[];
   /** Each divided by the width across the cheekbones. */
   ratios: { length: number; jaw: number; forehead: number };
 }
