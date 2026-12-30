@@ -28,17 +28,26 @@ import { Logo } from "./Logo";
 import { Dialog } from "./ui";
 
 const NAV = [
-  { href: "/", label: "Home", icon: House, tab: true },
-  { href: "/scan", label: "Scan", icon: ScanFace, tab: true },
-  { href: "/routine", label: "Routine", icon: ListChecks, tab: true },
-  { href: "/hairstyle", label: "Hairstyle", icon: Scissors, tab: true },
-  { href: "/ingredients", label: "Ingredients", icon: FlaskConical, tab: false },
-  { href: "/store", label: "Store", icon: ShoppingBag, tab: true },
-  { href: "/history", label: "History", icon: HistoryIcon, tab: false },
-  { href: "/ask", label: "Ask", icon: MessageCircle, tab: false },
-  { href: "/profile", label: "Profile", icon: UserRound, tab: false },
-  { href: "/settings", label: "Settings", icon: SettingsIcon, tab: false },
+  { href: "/", label: "Home", icon: House },
+  { href: "/scan", label: "Scan", icon: ScanFace },
+  { href: "/routine", label: "Routine", icon: ListChecks },
+  { href: "/hairstyle", label: "Hairstyle", icon: Scissors },
+  { href: "/ingredients", label: "Ingredients", icon: FlaskConical },
+  { href: "/store", label: "Store", icon: ShoppingBag },
+  { href: "/history", label: "History", icon: HistoryIcon },
+  { href: "/ask", label: "Ask", icon: MessageCircle },
+  { href: "/profile", label: "Profile", icon: UserRound },
+  { href: "/settings", label: "Settings", icon: SettingsIcon },
 ];
+
+/** The phone dock, left to right. The scan is the raised button in the middle. */
+const DOCK = [
+  { href: "/", colour: "text-dock-home" },
+  { href: "/routine", colour: "text-dock-routine" },
+  { href: "/scan", colour: "text-dock-scan-ink" },
+  { href: "/hairstyle", colour: "text-dock-hair" },
+  { href: "/store", colour: "text-dock-shop" },
+].map((d) => ({ ...d, ...NAV.find((n) => n.href === d.href)! }));
 
 const keepsPhoto = (path: string) => path === "/scan/result" || path === "/hairstyle" || path === "/store" || path.startsWith("/store/");
 
@@ -164,7 +173,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link href="/profile" aria-label="Your profile" className="grid size-12 place-items-center rounded-full hover:bg-side-hover">
               <Avatar url={avatarUrl} name={profile?.fullName ?? ""} className="size-8 text-[1rem]" />
             </Link>
-            <Link href="/settings" aria-label="Settings and privacy" className="grid size-12 place-items-center rounded-full hover:bg-side-hover">
+            <Link href="/settings" aria-label="Settings and privacy" className="grid size-12 max-[22rem]:hidden place-items-center rounded-full hover:bg-side-hover">
               <SettingsIcon size={21} strokeWidth={2} />
             </Link>
           </div>
@@ -231,7 +240,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => setNotice(true)}
-            className="flex min-h-12 w-full items-center justify-center gap-2.5 bg-sunk px-5 py-2 text-left text-[0.8125rem] leading-snug hover:text-primary"
+            className="flex min-h-12 w-full items-center justify-center gap-2.5 bg-sunk px-5 pt-2 pb-8 text-left text-[0.8125rem] leading-snug hover:text-primary lg:pb-2"
           >
             <Info size={16} strokeWidth={2} aria-hidden className="shrink-0" />
             <span>
@@ -240,20 +249,31 @@ export function Shell({ children }: { children: ReactNode }) {
               <span className="font-semibold underline">Read more</span>
             </span>
           </button>
-          <nav aria-label="Main" className="grid grid-cols-5 bg-side pb-[env(safe-area-inset-bottom)] text-side-ink lg:hidden">
-            {NAV.filter((n) => n.tab).map(({ href, label, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={isActive(href) ? "page" : undefined}
-                className="flex min-h-16 flex-col items-center justify-center gap-1 text-[0.75rem] font-semibold"
-              >
-                <span className={`grid h-7 w-13 place-items-center rounded-full ${isActive(href) ? "bg-side-active text-[#2b2a10]" : ""}`}>
-                  <Icon size={20} strokeWidth={2} aria-hidden />
-                </span>
-                {label}
-              </Link>
-            ))}
+          <nav aria-label="Main" className="grid grid-cols-5 border-t border-line bg-dock px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] lg:hidden">
+            {DOCK.map(({ href, label, icon: Icon, colour }) => {
+              const on = isActive(href);
+              if (href === "/scan") {
+                return (
+                  <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`relative flex min-h-15 flex-col items-center justify-end pb-1.5 text-[0.8125rem] font-bold ${colour}`}>
+                    <span className={`absolute bottom-7 grid size-17 place-items-center rounded-full border-4 border-dock text-white transition-colors duration-200 ${on ? "bg-dock-scan-deep" : "bg-dock-scan"}`}>
+                      <Icon size={34} strokeWidth={2} aria-hidden />
+                    </span>
+                    <span className={on ? "underline decoration-2 underline-offset-3" : ""}>{label}</span>
+                  </Link>
+                );
+              }
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={on ? "page" : undefined}
+                  className={`flex min-h-15 flex-col items-center justify-center gap-1 rounded-2xl text-[0.8125rem] font-semibold transition-colors duration-200 ${on ? "bg-primary text-on-primary" : colour}`}
+                >
+                  <Icon size={23} strokeWidth={2} aria-hidden />
+                  {label}
+                </Link>
+              );
+            })}
           </nav>
         </footer>
       </div>

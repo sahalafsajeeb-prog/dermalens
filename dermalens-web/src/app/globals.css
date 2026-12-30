@@ -35,6 +35,15 @@
   --color-side-hover: #394829;
   --color-side-active: #ffd65c;
   --color-danger: #a3341c;
+  /* Phone dock: one colour per item, and a coral used only for the scan button. */
+  --color-dock: #ffffff;
+  --color-dock-home: #435a22;
+  --color-dock-routine: #8a5200;
+  --color-dock-scan: #d9482b;
+  --color-dock-scan-deep: #ad3318;
+  --color-dock-scan-ink: #b0361b;
+  --color-dock-hair: #96345a;
+  --color-dock-shop: #1a6079;
 
   --font-sans: var(--font-sn-pro), "Nunito", ui-rounded, "Segoe UI", sans-serif;
 
@@ -77,6 +86,12 @@
   --color-side: #0f130a;
   --color-side-hover: #232b18;
   --color-danger: #ffa28c;
+  --color-dock: #212819;
+  --color-dock-home: #c3da8e;
+  --color-dock-routine: #f3c565;
+  --color-dock-scan-ink: #ffa28c;
+  --color-dock-hair: #f5adc6;
+  --color-dock-shop: #9dcfe1;
 }
 
 :root[data-theme="blush"] {
@@ -97,6 +112,7 @@
   --color-side-ink: #f6ddd5;
   --color-side-hover: #6b362c;
   --color-side-active: #f9bda9;
+  --color-dock-home: #94402f;
 }
 
 /* Every size is in rem, so this scales the whole interface. */

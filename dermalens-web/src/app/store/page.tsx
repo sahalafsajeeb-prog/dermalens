@@ -98,7 +98,7 @@ export default function StorePage() {
         <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer" className="underline">
           CC BY-SA
         </a>
-        , cropped and resized.
+        , cropped and resized, some with the background removed.
       </Note>
     </Page>
   );

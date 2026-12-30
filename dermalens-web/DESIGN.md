@@ -24,7 +24,7 @@ Tokens live in `src/app/globals.css`. Three themes, chosen in Settings: Light (d
 
 ## Components
 
-- **Shell**: the 15 rem side menu is closed on every visit so pages use the full width (up to 120 rem). The menu button opens it beside the page from 1024 px up, and over the page on phones, which also keep a five-item tab bar. The disclaimer strip stays at the bottom of every screen (FR-10).
+- **Shell**: the 15 rem side menu is closed on every visit so pages use the full width (up to 120 rem). The menu button opens it beside the page from 1024 px up, and over the page on phones, which also keep a five-item dock: white, one colour per item, a filled tile for the current page, and a larger raised coral Scan button in the centre. The coral (`dock-scan`) is used for nothing else in the dock. The disclaimer strip stays at the bottom of every screen (FR-10).
 - **Panel**: white, 1.5 rem radius, no border or shadow. Never nested.
 - **Buttons**: full pills, at least 48 px tall.
 - **Step photo** (`StepPhoto.tsx`): a square, unbranded photo per routine step, or the store product the person chose. Real photos only: no drawn products or people (owner's decision, 29 December 2026). Sources in `public/photos/CREDITS.md`.

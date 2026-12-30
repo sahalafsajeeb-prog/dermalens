@@ -43,7 +43,7 @@ Mirrors SRS FR-01..FR-10 and the Android implementation:
 - Care guidance beside the result: everyday tips for what was measured, and when to get medical help, with NHS and AAD sources. It never names a condition.
 - Hairstyle suggestions: face shape estimated on the device from the outline of the face (or picked by hand), rule-based styles, each cut tried on their own photo in the browser (photos of other people only when there is no scan), an optional realistic picture from Gemini that is off by default and asks before sending the photo, optional text tips from Gemini. No gender, age or ethnicity is guessed. The shape cut-offs are our own and not validated.
 - Routine page in four steps: scan (or the last scan saved in the account, measurements only), suggested routine, own routine editor, email reminders at chosen times.
-- Demo store (added at the owner's request, 29 December 2026): 16 real products with Open Beauty Facts photos (CC BY-SA), made-up prices, a bag and demo orders kept in the browser. It takes no payment, card or address, and has no reviews or medical claims. Answers, fragrance and ingredients to avoid always overrule the photo.
+- Demo store (added at the owner's request, 29 December 2026): 38 real products with Open Beauty Facts photos (CC BY-SA), made-up prices, a bag and demo orders kept in the browser. It takes no payment, card or address, and has no reviews or medical claims. Answers, fragrance and ingredients to avoid always overrule the photo.
 - Terminology: "colour variation", "spot-like contrast", "redness-leaning difference"; never acne, pigmentation disorder, inflammation, or severity scores.
 
 ## Brand Commitments
