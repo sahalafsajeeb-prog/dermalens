@@ -28,8 +28,10 @@ export function downloadScanFiles(priority: RequestPriority = "auto"): Promise<v
 
 /** About 8 MB, so not on data saver or a slow connection. Waits until the page itself has settled. */
 export function downloadScanFilesWhenIdle(): () => void {
-  const link = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (link?.saveData || (link?.effectiveType && link.effectiveType !== "4g")) return () => undefined;
+  const link = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; type?: string } }).connection;
+  const speed = link?.effectiveType ?? "4g";
+  // Good Wi-Fi far from the server is often reported as "3g", so that only counts on mobile data.
+  if (link?.saveData || speed.endsWith("2g") || (speed === "3g" && link?.type === "cellular")) return () => undefined;
   const t = window.setTimeout(() => void downloadScanFiles("low"), 1500);
   return () => window.clearTimeout(t);
 }
