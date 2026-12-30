@@ -127,7 +127,7 @@ export const STAGES: { id: AnalysisStage; label: string }[] = [
   { id: "PREPARING", label: "Preparing a private working copy" },
   { id: "LOCATING_FACE", label: "Finding a single face" },
   { id: "CHECKING_QUALITY", label: "Checking lighting and sharpness" },
-  { id: "MEASURING", label: "Measuring colour and contrast in skin areas" },
+  { id: "MEASURING", label: "Measuring your skin, eyes and lips" },
   { id: "SUMMARISING", label: "Writing a plain-language summary" },
 ];
 
@@ -192,45 +192,106 @@ export const ISSUE_TEXT: Record<QualityIssue, { title: string; instruction: stri
 };
 
 export type IndicatorKind =
-  | "COLOUR_VARIATION"
-  | "REDNESS_LIKE"
+  | "BLEMISHES"
   | "SPOT_LIKE_CONTRAST"
-  | "SHINE"
+  | "PORES"
   | "TEXTURE"
-  | "AREA_DIFFERENCE";
-
-export const INDICATOR_TEXT: Record<IndicatorKind, { title: string; measureNote: string }> = {
-  COLOUR_VARIATION: {
-    title: "Colour variation",
-    measureNote:
-      "90th-percentile colour difference between small patches and the area average (CIELAB ΔE, lightness half-weighted)",
-  },
-  REDNESS_LIKE: {
-    title: "Redness-leaning difference",
-    measureNote: "90th-percentile rise in the CIELAB a* (red–green) value above the area average",
-  },
-  SPOT_LIKE_CONTRAST: {
-    title: "Spot-like contrast",
-    measureNote: "Share of measured pixels noticeably darker than their immediate surroundings",
-  },
-  SHINE: {
-    title: "Shine",
-    measureNote: "Share of measured pixels much brighter and paler than the area average, as reflections are",
-  },
-  TEXTURE: {
-    title: "Fine texture",
-    measureNote: "Average fine-scale lightness change (CIELAB L*) between neighbouring pixels",
-  },
-  AREA_DIFFERENCE: {
-    title: "Difference between areas",
-    measureNote: "Largest colour difference between any two measured areas (CIELAB ΔE, lightness half-weighted)",
-  },
-};
+  | "SHINE"
+  | "REDNESS_LIKE"
+  | "DARK_CIRCLES"
+  | "FINE_LINES"
+  | "AREA_DIFFERENCE"
+  | "LIPS";
 
 export type Band = "Less" | "Some" | "More";
 
+/** How a band reads on screen. The stored words stay the same so older summaries still open. */
+export const BAND_LABEL: Record<Band, string> = { Less: "Low", Some: "Moderate", More: "High" };
+
+interface IndicatorText {
+  title: string;
+  measureNote: string;
+  /** Title used in summaries saved before 30 December 2026. */
+  was?: string;
+  /** Where low, moderate and high would read oddly. */
+  bands?: Record<Band, string>;
+}
+
+/** In the order they are shown. */
+export const INDICATOR_TEXT: Record<IndicatorKind, IndicatorText> = {
+  BLEMISHES: {
+    title: "Acne-like spots",
+    measureNote: "Small, round spots redder than the skin around them (rise in CIELAB a*), counted across the face",
+  },
+  SPOT_LIKE_CONTRAST: {
+    title: "Pigmentation",
+    was: "Spot-like contrast",
+    measureNote: "Share of measured pixels in marks darker than the wider area around them",
+  },
+  PORES: {
+    title: "Pore visibility",
+    measureNote: "Share of pixels in tiny dots darker than the skin on all four sides, on the nose and cheeks",
+  },
+  TEXTURE: {
+    title: "Texture",
+    was: "Fine texture",
+    measureNote: "Average fine-scale lightness change (CIELAB L*) between neighbouring pixels",
+  },
+  SHINE: {
+    title: "Oiliness (shine)",
+    was: "Shine",
+    measureNote: "Share of measured pixels much brighter and paler than the area average, as reflections are",
+  },
+  REDNESS_LIKE: {
+    title: "Redness",
+    was: "Redness-leaning difference",
+    measureNote: "90th-percentile rise in the CIELAB a* (red–green) value above the area average",
+  },
+  DARK_CIRCLES: {
+    title: "Dark circles",
+    measureNote: "How much darker the skin under the eyes is than the upper cheek below it (CIELAB L*)",
+  },
+  FINE_LINES: {
+    title: "Fine lines",
+    measureNote: "Share of pixels on thin dark lines on the forehead and at the outer eye corners",
+  },
+  AREA_DIFFERENCE: {
+    title: "Skin tone distribution",
+    was: "Difference between areas",
+    bands: { Less: "Even", Some: "Slightly uneven", More: "Uneven" },
+    measureNote: "Largest colour difference between any two measured areas (CIELAB ΔE, lightness half-weighted)",
+  },
+  LIPS: {
+    title: "Lip condition",
+    bands: { Less: "Smooth", Some: "Slightly rough", More: "Rough" },
+    measureNote: "Average fine-scale lightness change (CIELAB L*) on the lips",
+  },
+};
+
+export const bandLabel = (kind: IndicatorKind, band: Band) => (INDICATOR_TEXT[kind].bands ?? BAND_LABEL)[band];
+
+/** One area's own reading, for the photo and the details. */
+export interface AreaReading {
+  region: SkinRegion;
+  formatted: string;
+  /** Average colour of the area, as a CSS colour. */
+  swatch?: string;
+}
+
 export type Indicator =
-  | { kind: IndicatorKind; available: true; band: Band; value: number; formatted: string; description: string }
+  | {
+      kind: IndicatorKind;
+      available: true;
+      band: Band;
+      value: number;
+      /** Bar length, 0 to 1. Each band fills a third. */
+      level: number;
+      formatted: string;
+      description: string;
+      areas: AreaReading[];
+      /** Spots to ring on the photo. */
+      marks?: Box[];
+    }
   | { kind: IndicatorKind; available: false; reason: string };
 
 export interface Box {
@@ -258,6 +319,24 @@ export type Landmark =
 export interface DetectedFace {
   box: Box;
   landmarks: Partial<Record<Landmark, Point>>;
+  parts?: FaceParts;
+}
+
+/** Outlines used to stay on the skin, or to find the eyes and lips. Pairs run left to right in the photo. */
+export interface FaceParts {
+  outline: Point[];
+  lips: Point[];
+  /** The opening between the lips. */
+  mouth: Point[];
+  eyes: Point[][];
+  nostrils: Point[];
+  lowerLids: [Point, Point];
+  eyeCorners: [Point, Point];
+}
+
+export interface AreaValue {
+  region: SkinRegion;
+  value: number;
 }
 
 export interface SkinRegion {
@@ -268,12 +347,13 @@ export interface SkinRegion {
 
 export interface RegionMeasurement {
   region: SkinRegion;
+  /** Average colour, 0 to 255. */
+  rgb: [number, number, number];
   meanL: number;
   meanA: number;
   meanB: number;
   colourSpread: number;
   rednessSpread: number;
-  spotFraction: number;
   shineFraction: number;
   texture: number;
 }

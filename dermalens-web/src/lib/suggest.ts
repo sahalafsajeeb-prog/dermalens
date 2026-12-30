@@ -10,16 +10,23 @@ export interface Suggestion {
 }
 
 const NEEDS: Record<IndicatorKind, [StepRole, string][]> = {
+  BLEMISHES: [
+    ["CLEANSER", "Small reddish spots were measured. A gentle cleanser is a simple first step."],
+    ["MOISTURISER", "A light moisturiser keeps skin comfortable without a heavy feel."],
+  ],
   SPOT_LIKE_CONTRAST: [
-    ["SUNSCREEN", "Spot-like contrast was measured. Daily sunscreen helps stop darker marks looking stronger."],
-    ["TREATMENT_SERUM", "Niacinamide is commonly used for a more even-looking tone."],
+    ["SUNSCREEN", "Darker marks were measured. Daily sunscreen helps stop them looking stronger."],
+    ["TREATMENT_SERUM", "Used for a more even-looking tone."],
   ],
-  COLOUR_VARIATION: [
-    ["SUNSCREEN", "Colour variation was measured. Daily sunscreen helps keep tone looking even."],
-    ["TREATMENT_SERUM", "Niacinamide is commonly used for a more even-looking tone."],
+  PORES: [["CLEANSER", "Visible pores were measured. Gentle cleansing helps keep them clear."]],
+  DARK_CIRCLES: [["HYDRATING_SERUM", "Hydrated skin tends to look fresher. It won't remove dark circles."]],
+  FINE_LINES: [
+    ["SUNSCREEN", "Fine lines were measured. Daily sunscreen is the most useful everyday step."],
+    ["HYDRATING_SERUM", "Hydrated skin tends to look smoother."],
   ],
+  LIPS: [],
   REDNESS_LIKE: [
-    ["MOISTURISER", "A redness-leaning difference was measured. A plain, fragrance-free moisturiser is a gentle choice."],
+    ["MOISTURISER", "Some redness was measured. A plain, fragrance-free moisturiser is a gentle choice."],
     ["CLEANSER", "A mild, fragrance-free cleanser is less likely to irritate."],
   ],
   SHINE: [
@@ -30,7 +37,7 @@ const NEEDS: Record<IndicatorKind, [StepRole, string][]> = {
     ["HYDRATING_SERUM", "Fine texture was measured. Hydrated skin tends to look smoother."],
     ["MOISTURISER", "Regular moisturiser helps skin look and feel smoother."],
   ],
-  AREA_DIFFERENCE: [["SUNSCREEN", "Your areas differed in colour. Daily sunscreen helps keep tone looking even."]],
+  AREA_DIFFERENCE: [["SUNSCREEN", "Your skin tone looked uneven between areas. Daily sunscreen helps keep tone looking even."]],
 };
 
 const BASICS: [StepRole, string][] = [

@@ -5,23 +5,21 @@ import { Trash2 } from "lucide-react";
 import { useAccount } from "@/components/AccountProvider";
 import { useApp } from "@/components/AppProvider";
 import { Button, ButtonLink, ConfirmDialog, Page, PageTitle, Panel, SectionTitle } from "@/components/ui";
-import { INDICATOR_TEXT, type HistoryEntry, type IndicatorKind } from "@/lib/types";
+import { BAND_LABEL, INDICATOR_TEXT, bandLabel, type Band, type HistoryEntry, type IndicatorKind } from "@/lib/types";
 
 const fmtDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 const fmtTime = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
 const KINDS = Object.keys(INDICATOR_TEXT) as IndicatorKind[];
 
-/** Summaries are stored as text ("Colour variation: Some (4.2 ΔE)"); split one back into its parts. */
-function reading(entry: HistoryEntry, kind: IndicatorKind): { band: string; detail: string } {
-  const prefix = `${INDICATOR_TEXT[kind].title}: `;
-  const line = entry.indicators.find((l) => l.startsWith(prefix))?.slice(prefix.length);
-  if (!line) return { band: "Not reported", detail: "" };
-  const m = /^([^(]+?)\s*\((.*)\)$/.exec(line);
-  const band = m ? m[1] : line;
-  return { band: band.charAt(0).toUpperCase() + band.slice(1), detail: m ? m[2] : "" };
+/** Summaries are stored as text ("Texture: Some (1.4 L*)"); split one line back into its parts. */
+function reading(line: string): { title: string; band: string; detail: string } {
+  const [, title, band, detail] = /^(.+?): (Less|Some|More) \((.*)\)$/.exec(line) ?? [];
+  if (!title) return { title: line.split(": ")[0], band: "Not measured", detail: "" };
+  const kind = KINDS.find((k) => INDICATOR_TEXT[k].title === title);
+  return { title, band: kind ? bandLabel(kind, band as Band) : BAND_LABEL[band as Band], detail };
 }
 
-/** FR-08: table of opt-in text summaries, with delete one / delete all. */
+/** FR-08: list of opt-in text summaries, with delete one / delete all. */
 export default function HistoryPage() {
   const { history, deleteHistoryEntry, deleteAllHistory } = useApp();
   const place = useAccount().status === "signedIn" ? "your account and this device" : "this browser";
@@ -56,60 +54,41 @@ export default function HistoryPage() {
         </Panel>
       ) : (
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
-          <Panel className="py-2 md:px-3">
-            <table className="block w-full text-left md:table">
-              <thead className="sr-only md:not-sr-only md:table-header-group">
-                <tr className="text-[0.875rem] text-muted">
-                  <th scope="col" className="px-3 py-4 font-semibold">Date</th>
-                  {KINDS.map((k) => (
-                    <th key={k} scope="col" className="px-3 py-4 font-semibold">
-                      {INDICATOR_TEXT[k].title}
-                    </th>
-                  ))}
-                  <th scope="col">
-                    <span className="sr-only">Delete</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="block md:table-row-group">
-                {history.map((e) => (
-                  <tr key={e.id} className="relative block border-line py-4 not-first:border-t md:table-row md:border-t">
-                    <th scope="row" className="block pr-12 pb-2 font-normal md:table-cell md:px-3 md:py-4 md:align-top">
-                      <time dateTime={new Date(e.timestamp).toISOString()}>
-                        <span className="tabular block font-bold whitespace-nowrap">{fmtDate.format(e.timestamp)}</span>
-                        <span className="tabular block text-[0.875rem] text-muted">{fmtTime.format(e.timestamp)}</span>
-                      </time>
-                      <span className="block text-[0.8125rem] text-muted">{e.algorithmVersion}</span>
-                    </th>
-                    {KINDS.map((k) => {
-                      const r = reading(e, k);
-                      return (
-                        <td key={k} className="flex justify-between gap-6 py-1.5 md:table-cell md:px-3 md:py-4 md:align-top">
-                          <span aria-hidden className="text-[0.9375rem] text-muted md:hidden">
-                            {INDICATOR_TEXT[k].title}
-                          </span>
-                          <span className="max-w-[24ch] text-right md:text-left">
-                            <span className="block font-bold">{r.band}</span>
-                            <span className="tabular block text-[0.875rem] leading-snug text-muted">{r.detail}</span>
-                          </span>
-                        </td>
-                      );
-                    })}
-                    <td className="absolute top-2 -right-3 md:static md:table-cell md:w-14 md:py-2 md:align-top">
-                      <button
-                        type="button"
-                        onClick={() => setPending(e)}
-                        aria-label={`Delete summary from ${fmtDate.format(e.timestamp)}, ${fmtTime.format(e.timestamp)}`}
-                        className="grid size-12 place-items-center rounded-full text-muted hover:bg-sunk hover:text-danger"
-                      >
-                        <Trash2 size={19} strokeWidth={2} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Panel>
+          <ul className="space-y-5">
+            {history.map((e) => (
+              <li key={e.id} className="relative rounded-[1.5rem] bg-surface p-6">
+                <h2 className="pr-14">
+                  <time dateTime={new Date(e.timestamp).toISOString()} className="tabular">
+                    <span className="font-bold">{fmtDate.format(e.timestamp)}</span>{" "}
+                    <span className="text-[0.9375rem] text-muted">{fmtTime.format(e.timestamp)}</span>
+                  </time>
+                </h2>
+                <dl className="mt-3 grid gap-x-10 sm:grid-cols-2">
+                  {e.indicators.map((line) => {
+                    const r = reading(line);
+                    return (
+                      <div key={line} className="flex justify-between gap-6 border-t border-line py-2.5">
+                        <dt>{r.title}</dt>
+                        <dd className="text-right">
+                          <span className="block font-bold">{r.band}</span>
+                          <span className="tabular block text-[0.875rem] leading-snug text-muted">{r.detail}</span>
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+                <p className="mt-2 text-[0.8125rem] text-muted">{e.algorithmVersion}</p>
+                <button
+                  type="button"
+                  onClick={() => setPending(e)}
+                  aria-label={`Delete summary from ${fmtDate.format(e.timestamp)}, ${fmtTime.format(e.timestamp)}`}
+                  className="absolute top-3 right-3 grid size-12 place-items-center rounded-full text-muted hover:bg-sunk hover:text-danger"
+                >
+                  <Trash2 size={19} strokeWidth={2} />
+                </button>
+              </li>
+            ))}
+          </ul>
           <aside aria-labelledby="compare" className="rounded-[1.5rem] bg-tint p-6">
             <SectionTitle id="compare">Comparing dates</SectionTitle>
             <p className="mt-2 leading-relaxed">

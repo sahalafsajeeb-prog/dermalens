@@ -34,7 +34,8 @@ There are two apps:
 | 29 Dec 2026 | Side menu closed by default with full-width pages, and real photos in place of drawings (`caa5022`). Live on Vercel |
 | 30 Dec 2026 | Hairstyles now appear on the scanned person's own photo, in their own hair colour, made in the browser. Optional realistic Gemini pictures built but switched off (`2a39012`) |
 | 30 Dec 2026 | Scan files now download in the background from the home page and are kept for a day, so the first scan starts sooner (`43aba57`, `67220be`) |
-| 30 Dec 2026 | Added 22 products to the demo store and redesigned the phone dock with a raised scan button in the middle |
+| 30 Dec 2026 | Added 22 products to the demo store and redesigned the phone dock with a raised scan button in the middle (`9a6df45`) |
+| 30 Dec 2026 | Scan results now cover ten features with bars, and spots are ringed on the photo (`img-rules-0.3-web`) |
 
 ---
 
@@ -78,7 +79,7 @@ npm run build; npx next start -p 3001   # production
 - Guest storage is `localStorage` only (settings, answers, details, opt-in summaries). The photo stays in memory and is dropped when you leave the result.
 - **Design** (redesigned 28 December 2026 from the SkinSense mock-up): aloe green and sunscreen yellow, a dashboard with one colour per module, a side menu that starts closed, real photos (credits in `dermalens-web/public/photos/CREDITS.md`), SN Pro rounded font, Light/Dark/Blush themes, two text sizes. Documented in `dermalens-web/DESIGN.md`. The Android app still has the older ivory look.
 - **Automatic face scan:** the camera opens with the Scan page, tracks the face on the device, shows a short hint only if someone is stuck (`src/lib/analysis/guide.ts`), fills the circle green and takes the photo itself. The Scan and Hairstyle pages share this camera (`src/components/FaceCamera.tsx`). Manual capture and upload remain.
-- **Scan result:** the photo in a frame with tooltips, six observations by area, care guidance and product suggestions. It never names a condition.
+- **Scan result:** the photo in a frame with tooltips, ten features with Low/Moderate/High bars (acne-like spots, pigmentation, pores, texture, oiliness, redness, dark circles, fine lines, skin tone, lips), product recommendations and care guidance. Cut-offs were set on about 25 stock and archive portraits and are not validated. It never names a condition.
 - **Routine** in four steps: last scan (measurements only), suggested routine, own routine editor, email reminders at chosen times. Answers count for more than the scan (`src/lib/plan.ts`).
 - **Hairstyles:** face shape estimated on the device or picked by hand, 19 styles tried on the person's own photo in the browser (the skin scan photo is reused), filters, saved styles and optional Gemini tips, which send only the style, face shape and hair type. Realistic Gemini pictures are switched off.
 - **Demo store:** 38 real products with made-up prices. Nothing is sold and no payment is taken.

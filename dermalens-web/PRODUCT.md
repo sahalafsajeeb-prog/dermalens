@@ -34,7 +34,7 @@ Mirrors SRS FR-01..FR-10 and the Android implementation:
 - Consent before image access (18+ confirmation; "continue without photos" path).
 - Camera and file input; denial leaves the questionnaire usable.
 - Quality gate: no face, multiple faces, face too small / cut off / turned, too dark, overexposed, uneven lighting, blurry → reject with actionable retake instructions.
-- Experimental indicators (colour variation, redness-leaning difference, spot-like contrast, shine, fine texture, difference between areas) over the forehead, cheeks, nose and chin, with descriptive Less/Some/More bands, raw values labelled uncalibrated; redness suppressed when unreliable.
+- Ten experimental indicators (acne-like spots, pigmentation, pore visibility, texture, oiliness, redness, dark circles, fine lines, skin tone distribution, lip condition), each with a bar and a Low/Moderate/High band, raw values labelled uncalibrated. An indicator says "Not measured" and why when the photo can't support it.
 - Rules-based routine (rule set `rules-1.0`): AM gentle cleanser → moisturiser → SPF 30+; PM cleanser → moisturiser; fragrance excluded for sensitivity; actives excluded for very sensitive skin; patch-test and clinician-referral cautions always shown.
 - Ingredient catalogue with source notes; unknown ingredients say "not in catalogue" rather than inventing facts; sample entries labelled.
 - History: text summaries only, saved only on explicit confirmation; delete one / delete all.
@@ -44,7 +44,7 @@ Mirrors SRS FR-01..FR-10 and the Android implementation:
 - Hairstyle suggestions: face shape estimated on the device from the outline of the face (or picked by hand), rule-based styles, each cut tried on their own photo in the browser (photos of other people only when there is no scan), an optional realistic picture from Gemini that is off by default and asks before sending the photo, optional text tips from Gemini. No gender, age or ethnicity is guessed. The shape cut-offs are our own and not validated.
 - Routine page in four steps: scan (or the last scan saved in the account, measurements only), suggested routine, own routine editor, email reminders at chosen times.
 - Demo store (added at the owner's request, 29 December 2026): 38 real products with Open Beauty Facts photos (CC BY-SA), made-up prices, a bag and demo orders kept in the browser. It takes no payment, card or address, and has no reviews or medical claims. Answers, fragrance and ingredients to avoid always overrule the photo.
-- Terminology: "colour variation", "spot-like contrast", "redness-leaning difference"; never acne, pigmentation disorder, inflammation, or severity scores.
+- Terminology (changed at the owner's request, 30 December 2026): plain feature names such as "acne-like spots", "pigmentation" and "dark circles" describe how the photo looks. Never say someone has a condition, and give no overall skin score.
 
 ## Brand Commitments
 

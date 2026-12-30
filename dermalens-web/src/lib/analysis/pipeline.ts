@@ -1,9 +1,10 @@
 "use client";
 
-import type { FaceLandmarker as FaceLandmarkerType, FaceLandmarkerResult, ImageSegmenter as ImageSegmenterType } from "@mediapipe/tasks-vision";
+import type { FaceLandmarker as FaceLandmarkerType, ImageSegmenter as ImageSegmenterType } from "@mediapipe/tasks-vision";
 import type { AnalysisOutcome, AnalysisStage, DetectedFace, Point, QualityIssue } from "../types";
 import type { FaceFit } from "../hair";
 import { downloadScanFiles } from "./preload";
+import { describeFaces } from "./landmarks";
 import { OUTLINE_POINTS } from "./tryon-core";
 import { Q, WORKING_MAX_SIDE, faceGate, qualityGate, runEngine, type PixelImage } from "./engine";
 
@@ -62,57 +63,9 @@ export function preloadFaceModel(): void {
   void getLandmarker().catch(() => undefined);
 }
 
-// Face-mesh indices (subject-relative, so A/B rather than left/right).
-const IDX = {
-  EYE_A: [33, 133],
-  EYE_B: [362, 263],
-  NOSE_TIP: [1],
-  MOUTH_LEFT: [61],
-  MOUTH_RIGHT: [291],
-  CHEEK_A: [205],
-  CHEEK_B: [425],
-} as const;
-
 async function locateFaces(canvas: HTMLCanvasElement): Promise<DetectedFace[]> {
   const landmarker = await getLandmarker();
-  return describeFaces(landmarker.detect(canvas), canvas);
-}
-
-function describeFaces(result: FaceLandmarkerResult, canvas: HTMLCanvasElement): DetectedFace[] {
-  const w = canvas.width;
-  const h = canvas.height;
-  return result.faceLandmarks.map((points) => {
-    let left = Infinity;
-    let top = Infinity;
-    let right = -Infinity;
-    let bottom = -Infinity;
-    for (const p of points) {
-      left = Math.min(left, p.x * w);
-      right = Math.max(right, p.x * w);
-      top = Math.min(top, p.y * h);
-      bottom = Math.max(bottom, p.y * h);
-    }
-    const at = (ids: readonly number[]): Point | undefined => {
-      const ps = ids.map((i) => points[i]).filter(Boolean);
-      if (!ps.length) return undefined;
-      return {
-        x: (ps.reduce((s, p) => s + p.x, 0) / ps.length) * w,
-        y: (ps.reduce((s, p) => s + p.y, 0) / ps.length) * h,
-      };
-    };
-    return {
-      box: { left, top, right, bottom },
-      landmarks: {
-        EYE_A: at(IDX.EYE_A),
-        EYE_B: at(IDX.EYE_B),
-        NOSE_TIP: at(IDX.NOSE_TIP),
-        MOUTH_LEFT: at(IDX.MOUTH_LEFT),
-        MOUTH_RIGHT: at(IDX.MOUTH_RIGHT),
-        CHEEK_A: at(IDX.CHEEK_A),
-        CHEEK_B: at(IDX.CHEEK_B),
-      },
-    };
-  });
+  return describeFaces(landmarker.detect(canvas).faceLandmarks, canvas.width, canvas.height);
 }
 
 function scaledCanvas(source: CanvasImageSource, sw: number, sh: number, mirror = false): HTMLCanvasElement {
@@ -206,7 +159,7 @@ export async function measureFace(canvas: HTMLCanvasElement): Promise<{ issues: 
   if (Math.min(canvas.width, canvas.height) < Q.MIN_IMAGE_SIDE) return { issues: ["UNSUPPORTED_IMAGE"] };
   const landmarker = await getLandmarker();
   const result = landmarker.detect(canvas);
-  const issues = faceGate(describeFaces(result, canvas), canvas.width, canvas.height);
+  const issues = faceGate(describeFaces(result.faceLandmarks, canvas.width, canvas.height), canvas.width, canvas.height);
   if (issues.length) return { issues };
   const at = (i: number): Point => ({ x: result.faceLandmarks[0][i].x * canvas.width, y: result.faceLandmarks[0][i].y * canvas.height });
   const span = (a: number, b: number) => Math.hypot(at(a).x - at(b).x, at(a).y - at(b).y);

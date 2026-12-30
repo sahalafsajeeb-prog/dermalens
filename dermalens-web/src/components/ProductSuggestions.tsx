@@ -15,7 +15,7 @@ export function ProductSuggestions({ result }: { result: AnalysisResult }) {
   return (
     <section aria-labelledby="suggest-title" className="mt-10">
       <div className="flex items-center justify-between gap-4">
-        <SectionTitle id="suggest-title">Suggested products</SectionTitle>
+        <SectionTitle id="suggest-title">Personal recommendations</SectionTitle>
         <Link href="/store" className="inline-flex min-h-12 items-center font-semibold underline">
           See the store
         </Link>

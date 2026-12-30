@@ -31,7 +31,8 @@ Tokens live in `src/app/globals.css`. Three themes, chosen in Settings: Light (d
 - **Dashboard** (`/`): the yellow scan tile is the largest and comes first. Every other tile has its module's colour and shows real content (today's steps, hairstyles, products), never an icon with a caption. Sizes differ on purpose.
 - **Hairstyle photos**: after a scan, every style is shown on the visitor's own photo, using cut-outs of real hair in their own hair colour. Without a scan, real photos of each cut. Never described as a face shape.
 - **Face guide** (`FaceGuide.tsx`): white circle over the live camera, green when the photo is usable. The green fill is a real 0.5 s hold countdown to the automatic photo, never a decorative scan. No words unless the same problem lasts 1.5 s, then three or four at most.
-- **Result photo** (`ResultPhoto.tsx`): the photo as a 4:5 portrait in a picture frame (green moulding, white mount, yellow line), the one place a shadow is used. A dot on each measured area with a white tooltip giving its value for the selected observation. No boxes, heatmap or score.
+- **Result photo** (`ResultPhoto.tsx`): the photo as a 4:5 portrait in a picture frame (green moulding, white mount, yellow line), the one place a shadow is used. A dot on each measured area with a white tooltip giving its value for the selected feature. Acne-like spots get small white rings. No heatmap or overall score.
+- **Result bars:** each feature is a row with its name, a word (Low, Moderate, High) and a bar in `primary`. The bar never carries the meaning alone. Tapping a row opens its details.
 - **Store** (`Store.tsx`): product photos always sit on white, in every theme. Every store page carries the yellow "Demo store" tag. No ratings, discounts or urgency.
 - **History table**: becomes stacked rows on phones. There is no trend line, because the values are uncalibrated and not comparable between photos.
 

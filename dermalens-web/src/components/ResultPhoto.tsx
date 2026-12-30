@@ -1,29 +1,30 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { areaValue } from "@/lib/analysis/values";
-import type { AnalysisResult, Box, IndicatorKind } from "@/lib/types";
+import { INDICATOR_TEXT, type AnalysisResult, type Box, type IndicatorKind } from "@/lib/types";
 
-const SHORT_TITLE: Record<IndicatorKind, string> = {
-  COLOUR_VARIATION: "Colour variation",
-  REDNESS_LIKE: "Redness-leaning",
-  SPOT_LIKE_CONTRAST: "Spot-like contrast",
-  SHINE: "Shine",
-  TEXTURE: "Fine texture",
-  AREA_DIFFERENCE: "From average",
+/** Areas with room for a tooltip. The rest are listed beside the photo instead. */
+const TIP_NAME: Record<string, string> = {
+  forehead: "Forehead",
+  cheek_photo_left: "Cheek",
+  cheek_photo_right: "Cheek",
+  under_eye_left: "Under eye",
+  under_eye_right: "Under eye",
+  lips: "Lips",
 };
 
-/** Areas with room for a tooltip. The nose and chin are listed beside the photo instead. */
-const WITH_TIP = ["forehead", "cheek_photo_left", "cheek_photo_right"];
-
 /** Tooltip width, and how far it reaches past its dot on the side nearest the nose. */
-const TIP = "8.75rem";
+const TIP = "min(8.75rem, 48%)";
 const REACH = "1rem";
 
-/** The largest 4:5 portrait around the face, or around the middle until the face is known. */
+/** A close 4:5 portrait around the face, or the largest one around the middle until the face is known. */
 function portrait(w: number, h: number, face?: Box): Box {
   let cw = Math.min(w, h * 0.8);
   let ch = Math.min(h, w / 0.8);
+  if (face) {
+    const close = Math.max((face.right - face.left) * 1.55, (face.bottom - face.top) * 1.4 * 0.8);
+    if (close < cw) [cw, ch] = [close, close / 0.8];
+  }
   if (face && face.right - face.left > cw) cw = w;
   if (face && face.bottom - face.top > ch) ch = h;
   const cx = face ? (face.left + face.right) / 2 : w / 2;
@@ -61,6 +62,9 @@ export function ResultPhoto({
     c.getContext("2d")?.drawImage(image, left, top, w, h, 0, 0, c.width, c.height);
   }, [image, left, top, w, h]);
 
+  const shown = result?.indicators.find((i) => i.kind === kind);
+  const reading = showResults && shown?.available ? shown : null;
+
   return (
     // Green moulding, white mount, thin yellow line. Capped by width so percentages line up with the photo.
     <div
@@ -70,18 +74,29 @@ export function ResultPhoto({
       <div className="rounded-[1.125rem] bg-[#fffdf5] p-3.5 sm:p-6">
         <figure className="relative w-full rounded-lg outline-2 outline-offset-4 outline-[#ffd65c]" style={{ aspectRatio: `${w} / ${h}` }}>
           <canvas ref={ref} className="size-full rounded-lg bg-[#e8edda]" aria-label="Your photo" role="img" />
-      {result && showResults && kind ? (
+      {reading ? (
         <figcaption>
           <ul role="list">
-            {result.measured.filter((m) => WITH_TIP.includes(m.region.id)).map((m) => {
-              const { id, label, box } = m.region;
+            {reading.marks?.map((b) => {
+              const size = Math.max(b.right - b.left, b.bottom - b.top) * 1.9;
+              return (
+                <li
+                  key={`${b.left}-${b.top}`}
+                  aria-hidden
+                  className="absolute -translate-1/2 rounded-full border-2 border-white outline-1 outline-[#222b17]"
+                  style={{ left: `${(((b.left + b.right) / 2 - left) / w) * 100}%`, top: `${(((b.top + b.bottom) / 2 - top) / h) * 100}%`, width: `max(0.875rem, ${(size / w) * 100}%)`, aspectRatio: 1 }}
+                />
+              );
+            })}
+            {reading.areas.filter((a) => a.region.id in TIP_NAME).map((a) => {
+              const { id, label, box } = a.region;
               const x = `${(((box.left + box.right) / 2 - left) / w) * 100}%`;
               const y = `${(((box.top + box.bottom) / 2 - top) / h) * 100}%`;
               // The forehead tooltip sits above its dot. Cheek tooltips hang below and outwards, clear of the eyes.
               const forehead = id === "forehead";
-              const start = forehead
+              const start = forehead || id === "lips"
                 ? `${x} - ${TIP} / 2`
-                : id === "cheek_photo_left"
+                : id.endsWith("left")
                   ? `${x} - ${TIP} + ${REACH}`
                   : `${x} - ${REACH}`;
               return (
@@ -105,10 +120,10 @@ export function ResultPhoto({
                     }}
                   >
                     <span className="tabular block text-[0.875rem] leading-tight font-bold">
-                      <span aria-hidden>{forehead ? "Forehead" : "Cheek"}</span>
-                      <span className="sr-only">{label}:</span> {areaValue(kind, m, result.measured)}
+                      <span aria-hidden>{TIP_NAME[id]}</span>
+                      <span className="sr-only">{label}:</span> {a.formatted}
                     </span>
-                    <span className="block text-[0.8125rem] leading-tight">{SHORT_TITLE[kind]}</span>
+                    <span className="block text-[0.8125rem] leading-tight">{INDICATOR_TEXT[reading.kind].title}</span>
                   </span>
                 </li>
               );

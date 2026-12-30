@@ -4,9 +4,10 @@ import type { IndicatorKind } from "./types";
 // not reviewed by a clinician. It never says what a skin change is.
 
 export const CARE: Record<IndicatorKind, string[]> = {
-  COLOUR_VARIATION: [
-    "Use a broad-spectrum sunscreen, SPF 30 or higher, every morning.",
-    "Take photos in the same light if you want to compare. Light alone can cause this.",
+  BLEMISHES: [
+    "Wash gently twice a day, and don't squeeze or pick at spots.",
+    "Look for products labelled non-comedogenic, which are less likely to block pores.",
+    "If spots are painful, leave marks or don't settle, ask a pharmacist or doctor.",
   ],
   REDNESS_LIKE: [
     "Wash with lukewarm water and your fingertips. Don't scrub.",
@@ -25,6 +26,22 @@ export const CARE: Record<IndicatorKind, string[]> = {
   TEXTURE: [
     "Moisturise after washing, while skin is still slightly damp.",
     "Avoid harsh scrubs. Facial hair and camera noise also add texture.",
+  ],
+  PORES: [
+    "Pores are normal and don't open or close. Gentle cleansing keeps them clear.",
+    "Remove make-up and sunscreen at the end of the day.",
+  ],
+  DARK_CIRCLES: [
+    "Shadows, tiredness and natural colouring can all cause this. Try again facing a window.",
+    "Moisturise gently round the eyes, and don't rub.",
+  ],
+  FINE_LINES: [
+    "Lines are a normal part of skin. Daily sunscreen and moisturiser help skin look smoother.",
+    "Keep a relaxed face in the photo. Smiling and squinting add lines.",
+  ],
+  LIPS: [
+    "Use a plain, fragrance-free lip balm, and one with SPF outdoors.",
+    "Don't lick or pick at dry lips. See a pharmacist if they stay cracked or sore.",
   ],
   AREA_DIFFERENCE: [
     "Shadows are the most common cause. Try again facing a window.",

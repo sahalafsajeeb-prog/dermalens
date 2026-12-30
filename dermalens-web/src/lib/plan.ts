@@ -29,8 +29,8 @@ export function summariseScan(result: AnalysisResult, timestamp = Date.now()): S
 function scanFromEntry(e: HistoryEntry): ScanSummary {
   const bands: ScanSummary["bands"] = {};
   for (const line of e.indicators) {
-    const kind = KINDS.find((k) => line.startsWith(`${INDICATOR_TEXT[k].title}: `));
-    const band = kind && /^(Less|Some|More) \(/.exec(line.slice(INDICATOR_TEXT[kind].title.length + 2))?.[1];
+    const [, title, band] = /^(.+?): (Less|Some|More) \(/.exec(line) ?? [];
+    const kind = KINDS.find((k) => INDICATOR_TEXT[k].title === title || INDICATOR_TEXT[k].was === title);
     if (kind && band) bands[kind] = band as Band;
   }
   return { timestamp: e.timestamp, bands };
@@ -65,7 +65,8 @@ export function suggestRoutine(preferences: Preferences | null, details: FaceDet
 
 function applyScan(base: Routine, longer: Routine, scan: ScanSummary, answers: Preferences | null): Routine {
   const saw = (k: IndicatorKind) => scan.bands[k] === "Some" || scan.bands[k] === "More";
-  const tone = saw("SPOT_LIKE_CONTRAST") || saw("COLOUR_VARIATION");
+  const tone = saw("SPOT_LIKE_CONTRAST");
+  const texture = saw("TEXTURE") || saw("FINE_LINES");
   // Someone who chose the fewest steps keeps the fewest steps.
   const mayAdd = answers?.routineLength !== "MINIMAL";
   let { morning, evening } = base;
@@ -76,12 +77,12 @@ function applyScan(base: Routine, longer: Routine, scan: ScanSummary, answers: P
     const at = list.findIndex((s) => s.role === "MOISTURISER");
     return [...list.slice(0, at), step, ...list.slice(at)];
   };
-  if (mayAdd && saw("TEXTURE")) morning = insert(morning, longer.morning.find((s) => s.role === "HYDRATING_SERUM"));
+  if (mayAdd && texture) morning = insert(morning, longer.morning.find((s) => s.role === "HYDRATING_SERUM"));
   if (saw("REDNESS_LIKE")) {
     // Fewer things that can sting while a redness-leaning difference shows up.
     if (evening.some((s) => s.role === "TREATMENT_SERUM")) {
       evening = evening.filter((s) => s.role !== "TREATMENT_SERUM");
-      cautions.unshift("Your scan measured a redness-leaning difference, so the optional niacinamide serum is left out for now.");
+      cautions.unshift("Your scan measured some redness, so the optional niacinamide serum is left out for now.");
     }
   } else if (mayAdd && tone) {
     evening = insert(evening, longer.evening.find((s) => s.role === "TREATMENT_SERUM"));
@@ -91,24 +92,26 @@ function applyScan(base: Routine, longer: Routine, scan: ScanSummary, answers: P
     switch (s.role) {
       case "CLEANSER":
         return saw("REDNESS_LIKE")
-          ? "A redness-leaning difference was measured: use lukewarm water and no scrubbing."
+          ? "Some redness was measured: use lukewarm water and no scrubbing."
           : saw("SHINE")
             ? "Shine was measured: a gel or light foam can feel fresher."
-            : undefined;
+            : saw("BLEMISHES")
+              ? "Small reddish spots were measured: cleanse gently and don't pick at them."
+              : undefined;
       case "MOISTURISER":
         return saw("REDNESS_LIKE")
-          ? "A redness-leaning difference was measured: pick a plain, fragrance-free one."
+          ? "Some redness was measured: pick a plain, fragrance-free one."
           : saw("SHINE")
             ? "Shine was measured: choose a light gel or lotion."
-            : saw("TEXTURE")
-              ? "Fine texture was measured: apply it while skin is slightly damp."
+            : texture
+              ? "Texture or fine lines were measured: apply it while skin is slightly damp."
               : undefined;
       case "SUNSCREEN":
-        return tone ? "Colour differences were measured: daily sunscreen helps keep tone looking even." : undefined;
+        return tone ? "Darker marks were measured: daily sunscreen helps keep tone looking even." : undefined;
       case "HYDRATING_SERUM":
-        return saw("TEXTURE") ? "Fine texture was measured, and hydrated skin tends to look smoother." : undefined;
+        return texture ? "Texture or fine lines were measured, and hydrated skin tends to look smoother." : undefined;
       case "TREATMENT_SERUM":
-        return tone ? "Colour differences were measured, and niacinamide is commonly used for a more even look." : undefined;
+        return tone ? "Darker marks were measured, and niacinamide is commonly used for a more even look." : undefined;
       default:
         return undefined;
     }
