@@ -32,7 +32,8 @@ There are two apps:
 | 29 Dec 2026 | Rebuilt the routine page: last scan, suggested routine, own routine editor and email reminders (`5e378cd`). Tested against stand-in account and mail servers |
 | 29 Dec 2026 | Added hairstyle suggestions (`/hairstyle`) and turned the home page into a colourful dashboard that opens before the consent page (`f642504`) |
 | 29 Dec 2026 | Side menu closed by default with full-width pages, and real photos in place of drawings (`caa5022`). Live on Vercel |
-| 30 Dec 2026 | Hairstyles now appear on the scanned person's own photo, in their own hair colour, made in the browser. Optional realistic Gemini pictures built but switched off |
+| 30 Dec 2026 | Hairstyles now appear on the scanned person's own photo, in their own hair colour, made in the browser. Optional realistic Gemini pictures built but switched off (`2a39012`) |
+| 30 Dec 2026 | Scan files now download in the background from the home page and are kept for a day, so the first scan starts sooner |
 
 ---
 

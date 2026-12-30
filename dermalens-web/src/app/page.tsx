@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { ArrowRight, Camera, Moon, Sun } from "lucide-react";
 import { canScan, useApp } from "@/components/AppProvider";
 import { StepList, stepId, type Period } from "@/components/StepList";
@@ -12,15 +12,18 @@ import { noticedIn } from "@/lib/plan";
 import { PRODUCTS_BY_ID, productPhoto } from "@/lib/store";
 import { INDICATOR_TEXT } from "@/lib/types";
 import { UPLOADS } from "@/lib/realistic";
+import { downloadScanFilesWhenIdle } from "@/lib/analysis/preload";
 
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" });
 const SHOWCASE = ["cerave-hydrating-cleanser", "ordinary-hyaluronic-acid", "lrp-anthelios-xl"];
 
 /** The dashboard: the face scan first, then one coloured tile per module, each showing its own content. */
 export default function HomePage() {
-  const { settings, preferences, routine, scan, details, history, doneToday } = useApp();
+  const { ready, settings, preferences, routine, scan, details, history, doneToday } = useApp();
   // Before the first agreement the button still leads to the scan; the consent page comes in between.
   const scanOn = canScan(settings) || !settings.onboardingComplete;
+  // The first scan is slow without these, so fetch them while the person looks around.
+  useEffect(() => (ready && scanOn ? downloadScanFilesWhenIdle() : undefined), [ready, scanOn]);
   const hour = new Date().getHours();
   const period: Period = hour < 16 ? "am" : "pm";
   const steps = period === "am" ? routine.morning : routine.evening;

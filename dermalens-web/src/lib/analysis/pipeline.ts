@@ -3,6 +3,7 @@
 import type { FaceLandmarker as FaceLandmarkerType, FaceLandmarkerResult, ImageSegmenter as ImageSegmenterType } from "@mediapipe/tasks-vision";
 import type { AnalysisOutcome, AnalysisStage, DetectedFace, Point, QualityIssue } from "../types";
 import type { FaceFit } from "../hair";
+import { downloadScanFiles } from "./preload";
 import { OUTLINE_POINTS } from "./tryon-core";
 import { Q, WORKING_MAX_SIDE, faceGate, qualityGate, runEngine, type PixelImage } from "./engine";
 
@@ -57,6 +58,7 @@ export async function findHair(canvas: HTMLCanvasElement): Promise<Float32Array>
 
 /** Warm the model while the user is lining up the shot. */
 export function preloadFaceModel(): void {
+  void downloadScanFiles();
   void getLandmarker().catch(() => undefined);
 }
 
