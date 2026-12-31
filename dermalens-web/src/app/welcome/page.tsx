@@ -47,7 +47,7 @@ export default function WelcomePage() {
         </p>
         <h1
           id="welcome-title"
-          className="mt-8 max-w-[15ch] text-[clamp(2.25rem,4.6vw,4rem)] leading-[1.05] font-bold tracking-[-0.03em] lg:mt-12"
+          className="mt-8 max-w-[15ch] text-[clamp(2.25rem,4.6vw,4rem)] leading-[1.05] tracking-[-0.01em] lg:mt-12"
         >
           Gentle skincare guidance, worked out on your device.
         </h1>

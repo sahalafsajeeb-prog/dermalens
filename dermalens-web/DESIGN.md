@@ -2,6 +2,8 @@
 
 Direction: **a beauty house's site, used as a tool**. Dusty rose and plum on near-white, a high-contrast serif, still-life photography, crisp corners and hairline borders. The layout follows the owner's reference (the Velvetique Beauty mock-up, 31 December 2026): notice bar, header with links across the top, photo hero, overlapping facts strip, oval photos, rose split panel, product cards, plum footer. It replaces the green and yellow dashboard of 28 December.
 
+On 31 December 2026 the owner asked for an exact match, so sizes, colours, type and section order now follow the mock-up closely.
+
 Not copied from the reference, because they would be untrue here: star ratings, discounts, "clinically proven" style claims, payment logos, newsletter and social links. Also no gradients, skin scores or scan animations.
 
 ## Colour
@@ -10,32 +12,32 @@ Tokens live in `src/app/globals.css`. Three themes, chosen in Settings: Light (d
 
 | Token | Light | Use |
 |---|---|---|
-| `canvas` / `surface` / `sunk` | #FDFAFA / #FFFFFF / #F8EFF0 | Page, panels, chips and segmented controls |
-| `line` | #EADADD | 1 px borders on panels and cards |
-| `ink` / `muted` | #2A1A21 / #6E5862 | Text, secondary text |
-| `primary` | #9B4958 | Main button, links, prices, ticks, bars, current page |
-| `rose` | #9C5A67 | The solid panel on the home page, white text |
-| `banner` / `tint` | #F3DCDF / #F6E5E7 | Notices; tip panels, selected rows |
+| `canvas` / `surface` / `sunk` | #FBFBFB / #FFFFFF / #F7F0F2 | Page, panels, chips and segmented controls |
+| `line` | #EBE3E5 | 1 px borders on panels and cards |
+| `ink` / `muted` | #1F1318 / #6E5862 | Text, secondary text |
+| `primary` | #9D4E60 | Main button, links, prices, ticks, bars, current page |
+| `rose` | #A5646E | The solid panel on the home page, white text |
+| `banner` / `tint` | #F3DCDF / #F6ECEF | Notices; tip panels, selected rows |
 | `day` / `dusk` | #FBF1E9 / #F0E8EF | Morning and evening routine columns |
-| `side*` | #4E2539 | Footer, phone menu |
-| `notice` | #8C4251 | Disclaimer bar |
+| `side*` | #562B3F | Footer, phone menu |
+| `notice` | #A05263 | Disclaimer bar |
 | `danger` | #A3261C | Destructive actions only |
 
-The hero and the Ask panel are light photos in every theme, so the text and buttons on them use fixed colours.
+The hero photos are light in every theme, so the text and buttons on them use fixed colours.
 
 ## Type
 
-- **Bodoni Moda** (600) for `h1`, `h2` and the wordmark. Always `"opsz" 11`: the large-size cut loses its hairlines on screen.
-- **Figtree** for everything else, including `h3`, prices and buttons.
+- **Newsreader** (500) for `h1`, `h2` and the wordmark: the closest open match to the reference's serif.
+- **DM Sans** (400, 500, 600) for everything else. The Latin Extended file is there for the rupee sign.
 
-Both are self-hosted under the SIL Open Font License. Sizes are in rem, so Settings > Text size > Large scales the whole interface. Sentence case everywhere except the desktop header links and the wordmark.
+Both are self-hosted under the SIL Open Font License. Sizes are in rem, so Settings > Text size > Large scales the whole interface. As in the reference, buttons, header links, eyebrows and home section titles are in capitals (by CSS, so screen readers get normal words), and hero lines are in title case.
 
 ## Components
 
 - **Shell**: the disclaimer bar is always in view at the top (FR-10). From 1024 px the header sticks with it; below that only the bar does. Links run across the header from 1280 px, and sit behind the menu button below that. Phones also keep a five-item dock with a raised Scan button. Plum footer on every page.
 - **Panel**: white, 0.5 rem radius, 1 px `line` border. Never nested. The facts strip on the home page is the only panel with a shadow.
 - **Buttons**: 0.25 rem radius, at least 48 px tall. Primary is filled, secondary is a `primary` outline.
-- **Home** (`/`): hero with the scan button, facts strip (true statements only), five oval photos for the modules, today's routine, four demo products (matched to the answers when there are any), Ask.
+- **Home** (`/`): three-slide photo hero with arrows (`Hero.tsx`, never moves by itself), overlapping facts strip (true statements only), six oval photos for the modules, rose panel with today's routine beside a flat-lay photo, four demo products, pale strip, footer with the Ask box. Ticking steps happens on the routine page.
 - **Step photo** (`StepPhoto.tsx`): a square, unbranded photo per routine step, or the store product the person chose. Real photos only: no drawn products or people (owner's decision, 29 December 2026). Sources in `public/photos/CREDITS.md`.
 - **Face guide** (`FaceGuide.tsx`): white circle over the live camera, green when the photo is usable. The green fill is a real 0.5 s hold countdown to the automatic photo, never a decorative scan. No words unless the same problem lasts 1.5 s, then three or four at most.
 - **Result photo** (`ResultPhoto.tsx`): the photo as a 4:5 portrait in a picture frame (plum moulding, white mount, rose line). A dot on each measured area with a white tooltip giving its value for the selected feature. Acne-like spots get small white rings. No heatmap or overall score.
@@ -45,7 +47,7 @@ Both are self-hosted under the SIL Open Font License. Sizes are in rem, so Setti
 
 ## Motion
 
-200 to 220 ms ease-out fades and dialog rise; oval photos ease up by 5% on hover. Off with `prefers-reduced-motion` or the in-app setting.
+200 to 220 ms ease-out fades and dialog rise; oval photos ease up by 5% on hover. On scroll, sections and panels fade up once (`Reveal.tsx`), and the hero and flat-lay photos drift slightly in browsers with CSS scroll timelines. All off with `prefers-reduced-motion` or the in-app setting; content never depends on an animation to appear.
 
 ## Icons
 

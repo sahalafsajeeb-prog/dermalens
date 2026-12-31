@@ -6,17 +6,27 @@ import { Shell } from "@/components/Shell";
 import "./globals.css";
 
 // Self-hosted, so the app works offline once loaded (TC-09).
-const figtree = localFont({
-  variable: "--font-figtree",
+const dmSans = localFont({
+  variable: "--font-dm-sans",
   display: "swap",
-  src: "./fonts/figtree-latin.woff2",
-  weight: "300 800",
+  src: "./fonts/dm-sans-latin.woff2",
+  weight: "300 700",
 });
-const bodoni = localFont({
-  variable: "--font-bodoni",
+// Only for the rupee sign and accented names, so it isn't preloaded.
+const dmSansExt = localFont({
+  variable: "--font-dm-sans-ext",
   display: "swap",
-  src: "./fonts/bodoni-moda-latin.woff2",
+  src: "./fonts/dm-sans-latin-ext.woff2",
+  weight: "300 700",
+  preload: false,
+  adjustFontFallback: false,
+});
+const newsreader = localFont({
+  variable: "--font-newsreader",
+  display: "swap",
+  src: "./fonts/newsreader-latin.woff2",
   weight: "400 700",
+  adjustFontFallback: "Times New Roman",
 });
 
 // Applies the saved theme before first paint, so dark mode doesn't flash white.
@@ -28,12 +38,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#8c4251",
+  themeColor: "#a05263",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${figtree.variable} ${bodoni.variable} antialiased`} suppressHydrationWarning>
+    <html lang="en-GB" className={`${dmSans.variable} ${dmSansExt.variable} ${newsreader.variable} antialiased`} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <AppProvider>

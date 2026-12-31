@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   Bell,
   FlaskConical,
@@ -45,10 +45,18 @@ const TOP = NAV.filter((n) => n.href !== "/profile" && n.href !== "/settings");
 const DOCK = ["/", "/routine", "/scan", "/ingredients", "/store"].map((href) => NAV.find((n) => n.href === href)!);
 
 const FOOTER = [
-  { title: "Your skin", links: ["/scan", "/routine", "/history"] },
-  { title: "Learn and shop", links: ["/ingredients", "/ask", "/store"] },
-  { title: "Your account", links: ["/profile", "/settings"] },
-].map((c) => ({ ...c, links: c.links.map((href) => NAV.find((n) => n.href === href)!) }));
+  { title: "Quick links", links: TOP },
+  {
+    title: "Your account",
+    links: [
+      { href: "/profile", label: "Profile" },
+      { href: "/routine/answers", label: "Skin answers" },
+      { href: "/store/bag", label: "Your bag" },
+      { href: "/updates", label: "Updates" },
+      { href: "/settings", label: "Settings and privacy" },
+    ],
+  },
+];
 
 const keepsPhoto = (path: string) => path === "/scan/result" || path === "/store" || path.startsWith("/store/");
 
@@ -94,6 +102,16 @@ export function Shell({ children }: { children: ReactNode }) {
   const inBag = bagCount(bag);
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
+  const ask = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+    e.currentTarget.reset();
+    // The Ask page reads ?q= when it loads, so load it afresh if it is already open.
+    const to = q ? `/ask?q=${encodeURIComponent(q)}` : "/ask";
+    if (pathname === "/ask") window.location.assign(to);
+    else router.push(to);
+  };
+
   if (onWelcome) {
     return (
       <div data-reduce-motion={reduceMotion}>
@@ -116,7 +134,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <button type="button" tabIndex={-1} aria-hidden onClick={closeMenu} className="fixed inset-0 z-30 bg-black/50 xl:hidden" />
           <aside id="side-menu" className="fixed inset-y-0 left-0 z-40 flex h-dvh w-[17rem] flex-col overflow-y-auto bg-side px-4 py-4 text-side-ink xl:hidden">
             <div className="mb-5 flex items-center justify-between pl-3">
-              <Link href="/" onClick={() => setMenu(false)} className="text-[1.125rem] text-white">
+              <Link href="/" onClick={() => setMenu(false)} className="text-[1.25rem] text-white">
                 <Logo light />
               </Link>
               <button type="button" autoFocus aria-label="Close menu" onClick={closeMenu} className="grid size-12 place-items-center rounded-full hover:bg-side-hover hover:text-white">
@@ -156,14 +174,14 @@ export function Shell({ children }: { children: ReactNode }) {
       <header className="z-20 bg-surface lg:sticky lg:top-0">
         <Notice onOpen={() => setNotice(true)} className="hidden lg:block" />
         <div className="border-b border-line">
-          <div className="mx-auto flex min-h-16 max-w-[80rem] items-center gap-2 px-4 sm:px-8 lg:min-h-20">
+          <div className="mx-auto flex min-h-16 max-w-[90rem] items-center gap-2 px-4 sm:px-8 lg:min-h-28 lg:px-16">
             <button ref={menuButton} type="button" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)} className="-ml-3 grid size-12 shrink-0 place-items-center rounded-full hover:bg-tint xl:hidden">
               <Menu size={23} strokeWidth={2} />
             </button>
-            <Link href="/" className="inline-flex min-h-12 shrink-0 items-center text-[1.0625rem] sm:text-[1.25rem]">
+            <Link href="/" className="inline-flex min-h-12 shrink-0 items-center py-2 text-[1.125rem] lg:text-[1.75rem]">
               <Logo />
             </Link>
-            <nav aria-label="Main" className="mx-auto hidden self-stretch xl:flex xl:gap-6">
+            <nav aria-label="Main" className="mx-auto hidden self-stretch xl:flex xl:gap-9">
               {TOP.map(({ href, label }) => {
                 const on = isActive(href);
                 return (
@@ -171,38 +189,37 @@ export function Shell({ children }: { children: ReactNode }) {
                     key={href}
                     href={href}
                     aria-current={on ? "page" : undefined}
-                    className={`flex items-center text-[0.8125rem] font-semibold tracking-[0.03em] uppercase transition-colors duration-200 hover:text-primary ${on ? "text-primary" : ""}`}
+                    className={`flex items-center text-[0.9375rem] font-medium uppercase transition-colors duration-200 hover:text-primary ${on ? "text-primary" : ""}`}
                   >
-                    <span className={`border-b-2 py-1.5 ${on ? "border-primary" : "border-transparent"}`}>{label}</span>
+                    <span className={`border-b-2 py-2 ${on ? "border-primary" : "border-transparent"}`}>{label}</span>
                   </Link>
                 );
               })}
             </nav>
             <div className="ml-auto flex shrink-0 items-center xl:ml-0">
               <Link href="/ingredients" aria-label="Search ingredients" className={`${iconLink} max-sm:hidden`}>
-                <Search size={21} strokeWidth={2} />
+                <Search size={25} />
               </Link>
-              <Link href="/updates" aria-label={dueDay !== null ? "Updates, one check-in waiting" : "Updates"} className={iconLink}>
-                <Bell size={21} strokeWidth={2} />
-                {dueDay !== null ? <span className="absolute top-2.5 right-2.5 size-3 rounded-full border-2 border-surface bg-primary" /> : null}
-              </Link>
-              <Link href="/store/bag" aria-label={inBag ? `Your bag, ${inBag} ${inBag === 1 ? "item" : "items"}` : "Your bag"} className={iconLink}>
-                <ShoppingBag size={21} strokeWidth={2} />
-                {inBag ? (
-                  <span className="tabular absolute top-1 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[0.75rem] leading-none font-bold text-on-primary">{inBag}</span>
-                ) : null}
-              </Link>
+              {dueDay !== null ? (
+                <Link href="/updates" aria-label="Updates, one check-in waiting" className={iconLink}>
+                  <Bell size={25} aria-hidden />
+                  <span className="absolute top-2 right-2 size-3 rounded-full border-2 border-surface bg-primary" />
+                </Link>
+              ) : null}
               {status === "guest" || status === "off" ? (
                 <Link href={status === "guest" ? "/signin" : "/profile"} aria-label={status === "guest" ? "Sign in" : "Your profile"} className={iconLink}>
-                  <UserRound size={21} strokeWidth={2} />
+                  <UserRound size={25} />
                 </Link>
               ) : (
                 <Link href="/profile" aria-label="Your profile" className={iconLink}>
                   <Avatar url={avatarUrl} name={profile?.fullName ?? ""} className="size-8 text-[1rem]" />
                 </Link>
               )}
-              <Link href="/settings" aria-label="Settings and privacy" className={`${iconLink} -mr-3 max-sm:hidden`}>
-                <SettingsIcon size={21} strokeWidth={2} />
+              <Link href="/store/bag" aria-label={inBag ? `Your bag, ${inBag} ${inBag === 1 ? "item" : "items"}` : "Your bag"} className={`${iconLink} -mr-2`}>
+                <ShoppingBag size={25} />
+                {inBag ? (
+                  <span className="tabular absolute top-1 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[0.75rem] leading-none font-bold text-on-primary">{inBag}</span>
+                ) : null}
               </Link>
             </div>
           </div>
@@ -214,22 +231,22 @@ export function Shell({ children }: { children: ReactNode }) {
       </main>
 
       <footer className="bg-side text-side-ink">
-        <div className="mx-auto grid max-w-[80rem] grid-cols-2 gap-x-8 gap-y-9 px-4 pt-12 pb-8 sm:px-8 lg:grid-cols-[1.7fr_1fr_1fr_1fr]">
+        <div className="mx-auto grid max-w-[90rem] grid-cols-2 gap-x-8 gap-y-9 px-4 pt-9 pb-8 sm:px-8 lg:grid-cols-[1.3fr_1fr_1fr_1.5fr] lg:px-16">
           <div className="col-span-2 lg:col-span-1">
-            <p className="text-[1.375rem] text-white">
+            <p className="text-[1.75rem] text-white">
               <Logo light />
             </p>
-            <p className="mt-4 max-w-[38ch] text-[0.9375rem] leading-relaxed">
+            <p className="mt-5 max-w-[30ch] leading-relaxed">
               Cosmetic guidance only, not a diagnosis. See a clinician for persistent or changing skin concerns.
             </p>
           </div>
           {FOOTER.map((c) => (
             <nav key={c.title} aria-label={c.title}>
-              <h2 className="text-[1.125rem] text-white">{c.title}</h2>
+              <h2 className={footerTitle}>{c.title}</h2>
               <ul className="mt-2">
                 {c.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="inline-flex min-h-11 items-center text-[0.9375rem] hover:text-white hover:underline">
+                    <Link href={l.href} className="inline-flex min-h-11 items-center hover:text-white hover:underline lg:min-h-8">
                       {l.label}
                     </Link>
                   </li>
@@ -237,8 +254,26 @@ export function Shell({ children }: { children: ReactNode }) {
               </ul>
             </nav>
           ))}
+          <form onSubmit={ask} className="col-span-2 lg:col-span-1">
+            <h2 className={footerTitle}>Ask a question</h2>
+            <label htmlFor="footer-ask" className="mt-3 block max-w-[34ch] leading-relaxed">
+              General skincare questions, answered by Google Gemini. It won&rsquo;t diagnose.
+            </label>
+            <div className="mt-4 flex">
+              <input
+                id="footer-ask"
+                name="q"
+                maxLength={600}
+                placeholder="How do I patch test?"
+                className="min-h-13 min-w-0 flex-1 rounded-l-md bg-white px-4 text-[#1f1318] placeholder:text-[#6e5862]"
+              />
+              <button type="submit" className="min-h-13 rounded-r-md bg-[#c24865] px-7 font-medium text-white uppercase transition-colors duration-200 hover:bg-[#a93954]">
+                Ask
+              </button>
+            </div>
+          </form>
         </div>
-        <p className="mx-auto max-w-[80rem] px-4 pb-8 text-[0.875rem] sm:px-8">A student prototype, 2026. The store is a demo and nothing is sold.</p>
+        <p className="mx-auto max-w-[90rem] px-4 pb-8 text-[0.9375rem] sm:px-8 lg:px-16">A student prototype, 2026. The store is a demo and nothing is sold.</p>
       </footer>
 
       <nav aria-label="Quick links" className="sticky bottom-0 z-10 grid grid-cols-5 border-t border-line bg-surface px-1.5 pb-[env(safe-area-inset-bottom)] lg:hidden">
@@ -285,15 +320,21 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
+const footerTitle = "!font-sans text-[1rem] !font-medium text-white uppercase";
 const iconLink = "relative grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-200 hover:bg-tint hover:text-primary";
 
 /** FR-10: always in view, at the top of every screen. */
 function Notice({ onOpen, className }: { onOpen: () => void; className: string }) {
   return (
-    <button type="button" onClick={onOpen} className={`min-h-11 w-full bg-notice px-4 py-1.5 text-center text-[0.8125rem] leading-snug text-white ${className}`}>
-      Cosmetic guidance only, not a diagnosis.
-      <span className="hidden sm:inline"> See a clinician for persistent or changing skin concerns.</span>{" "}
-      <span className="font-semibold underline">Read more</span>
+    <button type="button" onClick={onOpen} className={`min-h-11 w-full bg-notice text-[0.875rem] leading-snug text-white lg:min-h-12 lg:text-[0.9375rem] ${className}`}>
+      <span className="mx-auto flex max-w-[90rem] items-center gap-2 px-4 py-1.5 text-left sm:px-8 lg:px-[7.5rem]">
+        <Info size={18} aria-hidden className="shrink-0 max-sm:hidden" />
+        <span className="flex-1">
+          Cosmetic guidance only, not a diagnosis.
+          <span className="hidden sm:inline"> See a clinician for persistent or changing skin concerns.</span>
+        </span>
+        <span className="font-medium underline">Read more</span>
+      </span>
     </button>
   );
 }

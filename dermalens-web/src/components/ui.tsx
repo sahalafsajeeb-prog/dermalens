@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { useReveal } from "./Reveal";
 
 // Shared atoms: crisp rectangular buttons, white panels with a hairline border.
 
 const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 text-[1rem] font-semibold transition-colors duration-200 disabled:cursor-not-allowed";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 text-[0.9375rem] font-medium uppercase transition-colors duration-200 disabled:cursor-not-allowed";
 
 const variants = {
   primary: "bg-primary text-on-primary hover:bg-primary-deep disabled:bg-line disabled:text-muted",
   secondary: "border border-primary bg-surface text-primary hover:bg-tint disabled:border-line disabled:text-muted",
-  quiet: "text-ink underline decoration-muted hover:decoration-ink px-2",
+  quiet: "text-ink normal-case underline decoration-muted hover:decoration-ink px-2",
   danger: "border border-line bg-surface text-danger hover:border-danger",
   inverse: "bg-white text-[#3a1a24] hover:bg-[#f3dcdf] disabled:opacity-70",
   onBanner: "border-2 border-banner-ink text-banner-ink hover:bg-banner-ink hover:text-banner",
@@ -41,7 +42,9 @@ export function Page({ children }: { children: ReactNode }) {
 }
 
 export function Panel({ className = "", ...props }: ComponentProps<"section">) {
-  return <section {...props} className={`rounded-lg border border-line bg-surface p-6 ${className}`} />;
+  const ref = useRef<HTMLElement>(null);
+  useReveal(ref);
+  return <section ref={ref} {...props} className={`rounded-lg border border-line bg-surface p-6 ${className}`} />;
 }
 
 export function PageTitle({ children, lead, action }: { children: ReactNode; lead?: ReactNode; action?: ReactNode }) {

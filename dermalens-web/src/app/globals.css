@@ -1,36 +1,38 @@
 @import "tailwindcss";
 
-/* DermaLens: dusty rose and plum on near-white, a high-contrast serif for headings, crisp corners. */
+/* DermaLens: dusty rose and plum on near-white, set in Newsreader and DM Sans after the owner's reference. */
 
 @theme {
-  --color-canvas: #fdfafa;
+  --color-canvas: #fbfbfb;
   --color-surface: #ffffff;
-  --color-sunk: #f8eff0;
-  --color-tint: #f6e5e7;
-  --color-line: #eadadd;
-  --color-ink: #2a1a21;
+  --color-sunk: #f7f0f2;
+  --color-tint: #f6ecef;
+  --color-line: #ebe3e5;
+  --color-ink: #1f1318;
   --color-muted: #6e5862;
-  --color-primary: #9b4958;
+  --color-primary: #9d4e60;
   --color-primary-deep: #7f3846;
   --color-on-primary: #ffffff;
   /* Notices and highlighted panels. */
   --color-banner: #f3dcdf;
   --color-banner-ink: #3a1a24;
   /* The solid rose panel, with white text. */
-  --color-rose: #9c5a67;
+  --color-rose: #a5646e;
   --color-day: #fbf1e9;
   --color-dusk: #f0e8ef;
   /* Plum: footer, menu and picture frames. */
-  --color-side: #4e2539;
+  --color-side: #562b3f;
   --color-side-ink: #eedfe6;
-  --color-side-hover: #653349;
+  --color-side-hover: #6b3a50;
   --color-side-active: #f3dcdf;
   --color-side-active-ink: #3a1a24;
-  --color-notice: #8c4251;
+  --color-notice: #a05263;
   --color-danger: #a3261c;
 
-  --font-sans: var(--font-figtree), "Segoe UI", system-ui, sans-serif;
-  --font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;
+  --font-sans: var(--font-dm-sans), var(--font-dm-sans-ext), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-newsreader), Georgia, serif;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 600;
 
   /* Crisp corners everywhere. Only round controls and avatars are circles. */
   --radius-md: 0.25rem;
@@ -142,7 +144,7 @@ a {
 
 @media (min-width: 64rem) {
   html {
-    scroll-padding-top: 8.5rem;
+    scroll-padding-top: 10rem;
   }
 }
 
@@ -160,13 +162,7 @@ a {
   h1,
   h2 {
     font-family: var(--font-display);
-    font-weight: 600;
-  }
-  /* The face thins its hairlines at large sizes; the small-size cut keeps every stroke readable. */
-  .font-display,
-  h1,
-  h2 {
-    font-variation-settings: "opsz" 11;
+    font-weight: 500;
   }
   input,
   button,
@@ -206,6 +202,69 @@ dialog[open] {
   from {
     opacity: 0;
     transform: translateY(6px);
+  }
+}
+
+/* Scroll reveal: see Reveal.tsx. */
+[data-reveal] {
+  transition:
+    opacity 700ms var(--ease-out-expo) var(--reveal-delay, 0ms),
+    transform 700ms var(--ease-out-expo) var(--reveal-delay, 0ms);
+}
+[data-reveal="wait"] {
+  opacity: 0;
+  transform: translateY(32px);
+}
+@media print {
+  [data-reveal="wait"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The hero's words arrive one after another when a slide opens. */
+.hero-text > * {
+  animation: rise 700ms var(--ease-out-expo) backwards;
+}
+.hero-text > :nth-child(2) {
+  animation-delay: 80ms;
+}
+.hero-text > :nth-child(3) {
+  animation-delay: 160ms;
+}
+.hero-text > :nth-child(4) {
+  animation-delay: 240ms;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+/* Photos drift gently against the scroll where the browser can do it without scripts. */
+@supports (animation-timeline: view()) {
+  .hero-photo {
+    animation: hero-drift linear both;
+    animation-timeline: scroll();
+    animation-range: 0 45rem;
+  }
+  .drift {
+    animation: drift linear both;
+    animation-timeline: view();
+  }
+}
+@keyframes hero-drift {
+  to {
+    transform: translateY(40px);
+  }
+}
+@keyframes drift {
+  from {
+    transform: scale(1.12) translateY(-4%);
+  }
+  to {
+    transform: scale(1.12) translateY(4%);
   }
 }
 

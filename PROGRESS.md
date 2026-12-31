@@ -38,6 +38,7 @@ There are two apps:
 | 30 Dec 2026 | Scan results now cover ten features with bars, and spots are ringed on the photo (`img-rules-0.3-web`) |
 | 31 Dec 2026 | Redesigned the web app from the owner's beauty-site reference: rose and plum, serif headings, photo hero, links across the top, footer (`cb45cc4`) |
 | 31 Dec 2026 | Removed the hairstyle module: page, try-on, AI tips, photos and hair model |
+| 31 Dec 2026 | Matched the reference closely: Newsreader and DM Sans, Unsplash photos, slide hero, stacked logo, footer Ask box, scroll animations |
 
 ---
 
