@@ -36,7 +36,8 @@ There are two apps:
 | 30 Dec 2026 | Scan files now download in the background from the home page and are kept for a day, so the first scan starts sooner (`43aba57`, `67220be`) |
 | 30 Dec 2026 | Added 22 products to the demo store and redesigned the phone dock with a raised scan button in the middle (`9a6df45`) |
 | 30 Dec 2026 | Scan results now cover ten features with bars, and spots are ringed on the photo (`img-rules-0.3-web`) |
-| 31 Dec 2026 | Redesigned the web app from the owner's beauty-site reference: rose and plum, serif headings, photo hero, links across the top, footer |
+| 31 Dec 2026 | Redesigned the web app from the owner's beauty-site reference: rose and plum, serif headings, photo hero, links across the top, footer (`cb45cc4`) |
+| 31 Dec 2026 | Removed the hairstyle module: page, try-on, AI tips, photos and hair model |
 
 ---
 
@@ -73,20 +74,19 @@ npm run dev            # http://localhost:3000  (phone on same Wi-Fi: http://192
 npm run build; npx next start -p 3001   # production
 ```
 
-**Screens:** `/welcome` (consent), `/` (home), `/scan`, `/scan/result`, `/routine`, `/routine/answers`, `/ingredients`, `/history`, `/settings`, `/ask`, `/signin`, `/profile`, `/updates`, `/store`, `/store/[id]`, `/store/bag`, `/routine/custom`, `/hairstyle`.
+**Screens:** `/welcome` (consent), `/` (home), `/scan`, `/scan/result`, `/routine`, `/routine/answers`, `/ingredients`, `/history`, `/settings`, `/ask`, `/signin`, `/profile`, `/updates`, `/store`, `/store/[id]`, `/store/bag`, `/routine/custom`.
 
 **Done:**
 - The analysis and routine rules come from the Android app and use the same catalogue. The web app can also leave out ingredients the person avoids.
 - Guest storage is `localStorage` only (settings, answers, details, opt-in summaries). The photo stays in memory and is dropped when you leave the result.
 - **Design** (redesigned 31 December 2026 from the Velvetique Beauty reference): dusty rose and plum, Bodoni Moda headings with Figtree text, a photo hero, links across the top, a footer, real photos (credits in `dermalens-web/public/photos/CREDITS.md`), Light/Dark/Aloe themes, two text sizes. Documented in `dermalens-web/DESIGN.md`. The Android app still has the older ivory look.
-- **Automatic face scan:** the camera opens with the Scan page, tracks the face on the device, shows a short hint only if someone is stuck (`src/lib/analysis/guide.ts`), fills the circle green and takes the photo itself. The Scan and Hairstyle pages share this camera (`src/components/FaceCamera.tsx`). Manual capture and upload remain.
+- **Automatic face scan:** the camera opens with the Scan page, tracks the face on the device, shows a short hint only if someone is stuck (`src/lib/analysis/guide.ts`), fills the circle green and takes the photo itself. The camera is `src/components/FaceCamera.tsx`. Manual capture and upload remain.
 - **Scan result:** the photo in a frame with tooltips, ten features with Low/Moderate/High bars (acne-like spots, pigmentation, pores, texture, oiliness, redness, dark circles, fine lines, skin tone, lips), product recommendations and care guidance. Cut-offs were set on about 25 stock and archive portraits and are not validated. It never names a condition.
 - **Routine** in four steps: last scan (measurements only), suggested routine, own routine editor, email reminders at chosen times. Answers count for more than the scan (`src/lib/plan.ts`).
-- **Hairstyles:** face shape estimated on the device or picked by hand, 19 styles tried on the person's own photo in the browser (the skin scan photo is reused), filters, saved styles and optional Gemini tips, which send only the style, face shape and hair type. Realistic Gemini pictures are switched off.
 - **Demo store:** 38 real products with made-up prices. Nothing is sold and no payment is taken.
 - Daily routine checklist on the dashboard, top-bar ingredient search, and backup/restore of answers and summaries as a JSON file (no photos).
 - **Ask page (Google Gemini):**
-  - The server code in `src/lib/server/gemini.ts`, used by the Ask and Hairstyle routes, keeps the key server-side in `.env.local` (`GEMINI_API_KEY`, git-ignored).
+  - The server code in `src/lib/server/gemini.ts`, used by the Ask route, keeps the key server-side in `.env.local` (`GEMINI_API_KEY`, git-ignored).
   - Model `gemini-3.5-flash`, falling back to `gemini-3.5-flash-lite`.
   - Prompt rules forbid diagnosis; tested, it refused to name a condition.
   - Requests from other websites are blocked; tested.
@@ -99,9 +99,6 @@ npm run build; npx next start -p 3001   # production
 
 **Not yet verified:**
 - [ ] A real face photo end to end: MediaPipe detection, then measurements, then the results overlay and per-area values. Nothing has been tested with an actual face yet.
-- [ ] The face-shape estimate on real people. Its limits are our own estimates.
-- [ ] The hairstyle try-on with real selfies. It was tested with stock portraits only.
-- [ ] A real realistic picture from Gemini: the free plan allows none, so only a simulated reply was tested.
 - [ ] The live camera on a phone.
 - [ ] Real sign-in codes, photo upload, follow-up emails and routine reminders.
 
@@ -112,7 +109,6 @@ npm run build; npx next start -p 3001   # production
 - [ ] Run `dermalens-web/supabase/reminders.sql` in Supabase, with the real `CRON_SECRET` pasted in, so reminders are sent.
 - [ ] Create fresh Gemini, Supabase and mail credentials before sharing the site, then update them everywhere they are used.
 - [x] Permanent link: https://dermalens-flax.vercel.app
-- [ ] For realistic hairstyle pictures: turn on billing for the Gemini key, set `NEXT_PUBLIC_REALISTIC_HAIR=on` on Vercel and redeploy. The limit of 10 pictures a day per visitor is kept in memory, so set a budget alert with Google too.
 - [ ] If the PC's LAN IP changes, update `allowedDevOrigins` in `next.config.ts`.
 - [ ] Optional: disable Next.js telemetry with `npx next telemetry disable`.
 - [ ] Optional: fix the Impeccable setup issues it reported (`/impeccable doctor`).
@@ -129,7 +125,6 @@ npm run build; npx next start -p 3001   # production
 | Web product and design notes | `dermalens-web/PRODUCT.md`, `dermalens-web/DESIGN.md`, `dermalens-web/.impeccable/surfaces/` |
 | Analysis engine (web) | `dermalens-web/src/lib/analysis/engine.ts`, `pipeline.ts` |
 | Routine rules (web) | `dermalens-web/src/lib/routine.ts`, `plan.ts` |
-| Hairstyle rules (web) | `dermalens-web/src/lib/hair.ts` |
 | Accounts setup and database | `dermalens-web/ACCOUNTS-SETUP.md`, `dermalens-web/supabase/schema.sql`, `reminders.sql` |
 | Gemini code | `dermalens-web/src/lib/server/gemini.ts` |
 | Screenshots | `dermalens-web/.impeccable/review/` |

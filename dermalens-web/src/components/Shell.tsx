@@ -13,7 +13,6 @@ import {
   Menu,
   MessageCircle,
   ScanFace,
-  Scissors,
   Search,
   Settings as SettingsIcon,
   ShoppingBag,
@@ -31,7 +30,6 @@ const NAV = [
   { href: "/", label: "Home", icon: House },
   { href: "/scan", label: "Scan", icon: ScanFace },
   { href: "/routine", label: "Routine", icon: ListChecks },
-  { href: "/hairstyle", label: "Hairstyle", icon: Scissors },
   { href: "/ingredients", label: "Ingredients", icon: FlaskConical },
   { href: "/store", label: "Store", icon: ShoppingBag },
   { href: "/history", label: "History", icon: HistoryIcon },
@@ -44,15 +42,15 @@ const NAV = [
 const TOP = NAV.filter((n) => n.href !== "/profile" && n.href !== "/settings");
 
 /** The phone dock, left to right. The scan is the raised button in the middle. */
-const DOCK = ["/", "/routine", "/scan", "/hairstyle", "/store"].map((href) => NAV.find((n) => n.href === href)!);
+const DOCK = ["/", "/routine", "/scan", "/ingredients", "/store"].map((href) => NAV.find((n) => n.href === href)!);
 
 const FOOTER = [
-  { title: "Your skin", links: ["/scan", "/routine", "/hairstyle", "/history"] },
+  { title: "Your skin", links: ["/scan", "/routine", "/history"] },
   { title: "Learn and shop", links: ["/ingredients", "/ask", "/store"] },
   { title: "Your account", links: ["/profile", "/settings"] },
 ].map((c) => ({ ...c, links: c.links.map((href) => NAV.find((n) => n.href === href)!) }));
 
-const keepsPhoto = (path: string) => path === "/scan/result" || path === "/hairstyle" || path === "/store" || path.startsWith("/store/");
+const keepsPhoto = (path: string) => path === "/scan/result" || path === "/store" || path.startsWith("/store/");
 
 /** Header, footer, phone dock, consent gate and the persistent non-diagnostic notice (FR-10). */
 export function Shell({ children }: { children: ReactNode }) {
@@ -76,7 +74,7 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [ready, settings.onboardingComplete, open, pathname, router]);
 
   // Privacy: the photo is dropped from memory once the visitor leaves the result.
-  // The hairstyle page uses the same photo, and the store keeps it so they can come back.
+  // The store keeps it so they can come back.
   const previousPath = useRef(pathname);
   useEffect(() => {
     if (keepsPhoto(previousPath.current) && !keepsPhoto(pathname)) clearAnalysis();
@@ -271,7 +269,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="space-y-4 leading-relaxed">
           <p>
             DermaLens is a student prototype. It describes simple colour and contrast measurements in a photo and
-            suggests a general skincare routine from your answers and, if you choose, your last scan. Hairstyle ideas come from an estimate of your face shape. The store is a demo: nothing is sold.
+            suggests a general skincare routine from your answers and, if you choose, your last scan. The store is a demo: nothing is sold.
           </p>
           <p>
             It is not a medical device. It does not diagnose, identify skin conditions or recommend treatment, and its

@@ -5,7 +5,6 @@
 // preload don't load the analysis code.
 
 const FACE = ["/mediapipe/wasm/vision_wasm_internal.js", "/mediapipe/wasm/vision_wasm_internal.wasm", "/models/face_landmarker.task"];
-const HAIR = ["/models/hair_segmenter.tflite"];
 
 let started: Promise<void> | null = null;
 
@@ -18,7 +17,6 @@ async function get(url: string, priority: RequestPriority) {
 /** Side by side, as the face model would otherwise wait for its runtime. Safe to call more than once. */
 export function downloadScanFiles(priority: RequestPriority = "auto"): Promise<void> {
   started ??= Promise.all(FACE.map((u) => get(u, priority)))
-    .then(() => Promise.all(HAIR.map((u) => get(u, "low"))))
     .then(() => undefined)
     .catch(() => {
       started = null; // the scan fetches them itself, and a later page may try again

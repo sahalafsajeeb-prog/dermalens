@@ -7,10 +7,12 @@ const nextConfig: NextConfig = {
   // Large files the scan needs. Kept for a day, so repeat visits don't ask for them again.
   // Rename them if a new version must reach everyone at once.
   headers: async () =>
-    ["/mediapipe/:path*", "/models/:path*", "/hair-cuts/:path*"].map((source) => ({
+    ["/mediapipe/:path*", "/models/:path*"].map((source) => ({
       source,
       headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
     })),
+  // The hairstyle page was removed; old links go home.
+  redirects: async () => [{ source: "/hairstyle", destination: "/", permanent: false }],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

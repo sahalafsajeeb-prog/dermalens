@@ -6,12 +6,11 @@ import { useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui";
-import { UPLOADS } from "@/lib/realistic";
 
 const POINTS = [
   {
     title: "What it does",
-    body: "Builds a simple morning and evening routine from your answers, explains common ingredients, describes basic colour and contrast in a well-lit selfie, and suggests hairstyles for your face shape.",
+    body: "Builds a simple morning and evening routine from your answers, explains common ingredients, and describes basic colour and contrast in a well-lit selfie.",
   },
   {
     title: "What it doesn't do",
@@ -19,7 +18,7 @@ const POINTS = [
   },
   {
     title: "Your privacy",
-    body: `Photos are processed in this browser and ${UPLOADS}. Photos aren't saved; short text summaries are saved only if you choose, on this device or in your account if you sign in.`,
+    body: "Photos are processed in this browser and never uploaded. Photos aren't saved; short text summaries are saved only if you choose, on this device or in your account if you sign in.",
   },
 ];
 

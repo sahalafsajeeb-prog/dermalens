@@ -11,7 +11,6 @@ import { ALGORITHM_VERSION } from "@/lib/analysis/engine";
 import { parseBackup, serialiseBackup } from "@/lib/backup";
 import { RULE_VERSION } from "@/lib/routine";
 import type { TextSize, Theme } from "@/lib/types";
-import { UPLOADS } from "@/lib/realistic";
 
 // Swatches show each theme's own colours, so they can't use the live tokens.
 const THEMES: { id: Theme; label: string; canvas: string; side: string; banner: string }[] = [
@@ -189,12 +188,12 @@ export default function SettingsPage() {
           <SectionTitle id="privacy-facts">How your data is handled</SectionTitle>
           <ul className="mt-4 max-w-[62ch] space-y-3 leading-relaxed">
             {[
-              `Scan and hairstyle photos are processed in this browser. They are ${UPLOADS}.`,
-              "The photo stays in memory and is discarded when you leave the result. It is kept only while you try hairstyles or look at suggested products in the store.",
+              "Scan photos are processed in this browser. They are never uploaded.",
+              "The photo stays in memory and is discarded when you leave the result. It is kept only while you look at suggested products in the store.",
               "The store is a demo. Your bag and demo orders stay in this browser, and no payment details are asked for.",
               "Text summaries are saved only when you choose. As a guest, your data stays in this browser.",
-              "If you sign in, your name, profile photo, face details, face shape and saved hairstyles, answers, saved summaries and check-ins are stored online with Supabase, where only your account can open them.",
-              "The face and hair models and their runtime are served from this site. Photo analysis calls no outside service.",
+              "If you sign in, your name, profile photo, face details, answers, saved summaries and check-ins are stored online with Supabase, where only your account can open them.",
+              "The face model and its runtime are served from this site. Photo analysis calls no outside service.",
               "On the optional Ask page, your typed question is sent to Google Gemini when you press Ask.",
               "No face recognition, identity, face templates, advertising or analytics.",
             ].map((t) => (

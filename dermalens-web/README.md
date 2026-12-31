@@ -39,7 +39,6 @@ The camera needs `localhost` or HTTPS. Scanning runs on the device:
 | `/routine/answers` | Five-question questionnaire (FR-05) |
 | `/routine` | Morning and evening steps with reasons, ingredient sheet and cautions (FR-06) |
 | `/routine/custom` | Routine creator: add, remove, rename and reorder steps, choose store products |
-| `/hairstyle` | Face shape from the camera or by hand, all 19 hairstyles tried on the person's own photo in the browser (`src/lib/analysis/tryon*.ts`), or photos of other people when there is no scan. Credits in `public/photos/CREDITS.md`. Optional AI tips. Realistic pictures from Gemini are off until `NEXT_PUBLIC_REALISTIC_HAIR=on`, need billing on the Gemini key, and ask before sending the photo |
 | `/ingredients` | Search, product types and a "suits my answers" filter; unknown ingredients say so (FR-07) |
 | `/history` | Saved summaries, delete one or all (FR-08) |
 | `/signin` | Sign in or sign up with a one-time email code |

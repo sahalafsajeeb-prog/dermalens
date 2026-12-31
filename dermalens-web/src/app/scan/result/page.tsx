@@ -231,9 +231,6 @@ function Completed({
           >
             Use this for my routine
           </Button>
-          <ButtonLink href="/hairstyle" variant="secondary" className="min-h-14">
-            Try hairstyles on this photo
-          </ButtonLink>
           <Button variant="secondary" className="min-h-14" disabled={saved} onClick={() => setConfirmSave(true)}>
             {saved ? (
               <>

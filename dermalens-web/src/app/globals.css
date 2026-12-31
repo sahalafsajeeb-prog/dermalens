@@ -20,10 +20,6 @@
   --color-rose: #9c5a67;
   --color-day: #fbf1e9;
   --color-dusk: #f0e8ef;
-  /* Tiles that hold a hairstyle photo. */
-  --color-hair: #f6e5e7;
-  --color-hair-deep: #ebcacf;
-  --color-hair-ink: #3a1a24;
   /* Plum: footer, menu and picture frames. */
   --color-side: #4e2539;
   --color-side-ink: #eedfe6;
@@ -66,9 +62,6 @@
   --color-rose: #743c49;
   --color-day: #35281f;
   --color-dusk: #2d2432;
-  --color-hair: #38262f;
-  --color-hair-deep: #5a3643;
-  --color-hair-ink: #fbe6ea;
   --color-side: #130b10;
   --color-side-hover: #33232c;
   --color-notice: #5c2c38;
@@ -90,9 +83,6 @@
   --color-rose: #56703a;
   --color-day: #fbf5df;
   --color-dusk: #e6edef;
-  --color-hair: #e6edd3;
-  --color-hair-deep: #cbdba6;
-  --color-hair-ink: #263311;
   --color-side: #2a3620;
   --color-side-ink: #dce5ca;
   --color-side-hover: #394829;

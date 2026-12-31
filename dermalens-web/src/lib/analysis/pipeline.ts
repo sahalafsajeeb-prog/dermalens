@@ -1,11 +1,9 @@
 "use client";
 
-import type { FaceLandmarker as FaceLandmarkerType, ImageSegmenter as ImageSegmenterType } from "@mediapipe/tasks-vision";
-import type { AnalysisOutcome, AnalysisStage, DetectedFace, Point, QualityIssue } from "../types";
-import type { FaceFit } from "../hair";
+import type { FaceLandmarker as FaceLandmarkerType } from "@mediapipe/tasks-vision";
+import type { AnalysisOutcome, AnalysisStage, DetectedFace, QualityIssue } from "../types";
 import { downloadScanFiles } from "./preload";
 import { describeFaces } from "./landmarks";
-import { OUTLINE_POINTS } from "./tryon-core";
 import { Q, WORKING_MAX_SIDE, faceGate, qualityGate, runEngine, type PixelImage } from "./engine";
 
 // Browser-side pipeline. MediaPipe Face Landmarker (Apache-2.0) runs from files bundled
@@ -31,30 +29,6 @@ function getLandmarker(): Promise<FaceLandmarkerType> {
     });
   }
   return landmarkerPromise;
-}
-
-let segmenterPromise: Promise<ImageSegmenterType> | null = null;
-
-/** How surely each pixel is hair, 0 to 1. MediaPipe Hair Segmenter (Apache-2.0), also bundled in /public. */
-export async function findHair(canvas: HTMLCanvasElement): Promise<Float32Array> {
-  segmenterPromise ??= (async () => {
-    const { FilesetResolver, ImageSegmenter } = await import("@mediapipe/tasks-vision");
-    const fileset = await FilesetResolver.forVisionTasks("/mediapipe/wasm");
-    return ImageSegmenter.createFromOptions(fileset, {
-      baseOptions: { modelAssetPath: "/models/hair_segmenter.tflite", delegate: "CPU" },
-      runningMode: "IMAGE",
-      outputConfidenceMasks: true,
-      outputCategoryMask: false,
-    });
-  })();
-  segmenterPromise.catch(() => {
-    segmenterPromise = null;
-  });
-  const result = (await segmenterPromise).segment(canvas);
-  const mask = result.confidenceMasks?.at(-1)?.getAsFloat32Array().slice();
-  result.close();
-  if (mask?.length !== canvas.width * canvas.height) throw new Error("No hair mask");
-  return mask;
 }
 
 /** Warm the model while the user is lining up the shot. */
@@ -153,24 +127,4 @@ export async function checkCapture(canvas: HTMLCanvasElement): Promise<QualityIs
   const faces = await locateFaces(canvas);
   const issues = faceGate(faces, canvas.width, canvas.height);
   return issues.length ? issues : qualityGate(pixels(canvas), faces[0].box).issues;
-}
-/** Position and proportions for the hairstyle page. Only distances are measured; nothing is stored. */
-export async function measureFace(canvas: HTMLCanvasElement): Promise<{ issues: QualityIssue[] } | { fit: FaceFit }> {
-  if (Math.min(canvas.width, canvas.height) < Q.MIN_IMAGE_SIDE) return { issues: ["UNSUPPORTED_IMAGE"] };
-  const landmarker = await getLandmarker();
-  const result = landmarker.detect(canvas);
-  const issues = faceGate(describeFaces(result.faceLandmarks, canvas.width, canvas.height), canvas.width, canvas.height);
-  if (issues.length) return { issues };
-  const at = (i: number): Point => ({ x: result.faceLandmarks[0][i].x * canvas.width, y: result.faceLandmarks[0][i].y * canvas.height });
-  const span = (a: number, b: number) => Math.hypot(at(a).x - at(b).x, at(a).y - at(b).y);
-  const cheeks = span(234, 454);
-  return {
-    fit: {
-      top: at(10),
-      left: at(234),
-      right: at(454),
-      outline: OUTLINE_POINTS.map(at),
-      ratios: { length: span(10, 152) / cheeks, jaw: span(172, 397) / cheeks, forehead: span(54, 284) / cheeks },
-    },
-  };
 }

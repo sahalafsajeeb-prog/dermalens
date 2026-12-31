@@ -15,7 +15,7 @@ Tokens live in `src/app/globals.css`. Three themes, chosen in Settings: Light (d
 | `ink` / `muted` | #2A1A21 / #6E5862 | Text, secondary text |
 | `primary` | #9B4958 | Main button, links, prices, ticks, bars, current page |
 | `rose` | #9C5A67 | The solid panel on the home page, white text |
-| `banner` / `tint` | #F3DCDF / #F6E5E7 | Notices; tip panels, selected rows, hairstyle band |
+| `banner` / `tint` | #F3DCDF / #F6E5E7 | Notices; tip panels, selected rows |
 | `day` / `dusk` | #FBF1E9 / #F0E8EF | Morning and evening routine columns |
 | `side*` | #4E2539 | Footer, phone menu |
 | `notice` | #8C4251 | Disclaimer bar |
@@ -35,9 +35,8 @@ Both are self-hosted under the SIL Open Font License. Sizes are in rem, so Setti
 - **Shell**: the disclaimer bar is always in view at the top (FR-10). From 1024 px the header sticks with it; below that only the bar does. Links run across the header from 1280 px, and sit behind the menu button below that. Phones also keep a five-item dock with a raised Scan button. Plum footer on every page.
 - **Panel**: white, 0.5 rem radius, 1 px `line` border. Never nested. The facts strip on the home page is the only panel with a shadow.
 - **Buttons**: 0.25 rem radius, at least 48 px tall. Primary is filled, secondary is a `primary` outline.
-- **Home** (`/`): hero with the scan button, facts strip (true statements only), six oval photos for the modules, today's routine, four demo products (matched to the answers when there are any), hairstyles, Ask.
+- **Home** (`/`): hero with the scan button, facts strip (true statements only), five oval photos for the modules, today's routine, four demo products (matched to the answers when there are any), Ask.
 - **Step photo** (`StepPhoto.tsx`): a square, unbranded photo per routine step, or the store product the person chose. Real photos only: no drawn products or people (owner's decision, 29 December 2026). Sources in `public/photos/CREDITS.md`.
-- **Hairstyle photos**: after a scan, every style is shown on the visitor's own photo, using cut-outs of real hair in their own hair colour. Without a scan, real photos of each cut. Never described as a face shape.
 - **Face guide** (`FaceGuide.tsx`): white circle over the live camera, green when the photo is usable. The green fill is a real 0.5 s hold countdown to the automatic photo, never a decorative scan. No words unless the same problem lasts 1.5 s, then three or four at most.
 - **Result photo** (`ResultPhoto.tsx`): the photo as a 4:5 portrait in a picture frame (plum moulding, white mount, rose line). A dot on each measured area with a white tooltip giving its value for the selected feature. Acne-like spots get small white rings. No heatmap or overall score.
 - **Result bars:** each feature is a row with its name, a word (Low, Moderate, High) and a bar in `primary`. The bar never carries the meaning alone. Tapping a row opens its details.

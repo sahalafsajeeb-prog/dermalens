@@ -41,7 +41,6 @@ Mirrors SRS FR-01..FR-10 and the Android implementation:
 - Profile: name, photo, age (self-reported, 18+), goals and ingredients to avoid. Only the questionnaire answers and avoided ingredients change the routine.
 - Settings: photo consent, rules-only mode, reduce motion, delete all data.
 - Care guidance beside the result: everyday tips for what was measured, and when to get medical help, with NHS and AAD sources. It never names a condition.
-- Hairstyle suggestions: face shape estimated on the device from the outline of the face (or picked by hand), rule-based styles, each cut tried on their own photo in the browser (photos of other people only when there is no scan), an optional realistic picture from Gemini that is off by default and asks before sending the photo, optional text tips from Gemini. No gender, age or ethnicity is guessed. The shape cut-offs are our own and not validated.
 - Routine page in four steps: scan (or the last scan saved in the account, measurements only), suggested routine, own routine editor, email reminders at chosen times.
 - Demo store (added at the owner's request, 29 December 2026): 38 real products with Open Beauty Facts photos (CC BY-SA), made-up prices, a bag and demo orders kept in the browser. It takes no payment, card or address, and has no reviews or medical claims. Answers, fragrance and ingredients to avoid always overrule the photo.
 - Terminology (changed at the owner's request, 30 December 2026): plain feature names such as "acne-like spots", "pigmentation" and "dark circles" describe how the photo looks. Never say someone has a condition, and give no overall skin score.
@@ -63,7 +62,7 @@ Mirrors SRS FR-01..FR-10 and the Android implementation:
 1. Abstain rather than guess: a rejected photo with clear guidance beats a weak result.
 2. Describe, never diagnose.
 3. Self-reported answers come first. A scan may only add tips, an optional serum or store suggestions, within those answers (owner's decision, 29 December 2026).
-4. Scan photos never leave the device, unless the owner has switched on realistic hairstyle pictures and the person agrees to send one. Other data goes online only when someone signs in or uses Ask; nothing is kept without explicit consent.
+4. Scan photos never leave the device. Other data goes online only when someone signs in or uses Ask; nothing is kept without explicit consent.
 5. Show the measurement honestly, limitations included.
 
 ## Accessibility & Inclusion

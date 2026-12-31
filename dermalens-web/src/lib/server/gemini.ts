@@ -1,19 +1,17 @@
 import "server-only";
 
-// The only place that talks to Google Gemini. The API key never reaches the browser. Only text is
-// sent, except by editPhoto, which the hairstyle page calls after asking for permission.
+// The only place that talks to Google Gemini. The API key never reaches the browser, and
+// only text is sent.
 
 // Simple in-memory limit per visitor, so a shared link can't drain the Gemini key.
 const PER_MINUTE = 6;
 const PER_DAY = 60;
-// Each picture costs money, so far fewer are allowed.
-const PICTURES_PER_DAY = 10;
 const hits = new Map<string, number[]>();
 
-function rateLimited(visitor: string, perDay = PER_DAY): boolean {
+function rateLimited(visitor: string): boolean {
   const now = Date.now();
   const recent = (hits.get(visitor) ?? []).filter((t) => now - t < 86_400_000);
-  if (recent.length >= perDay || recent.filter((t) => now - t < 60_000).length >= PER_MINUTE) {
+  if (recent.length >= PER_DAY || recent.filter((t) => now - t < 60_000).length >= PER_MINUTE) {
     hits.set(visitor, recent);
     return true;
   }
@@ -24,7 +22,7 @@ function rateLimited(visitor: string, perDay = PER_DAY): boolean {
 }
 
 /** Refuses requests from other sites, from visitors over the limit, or when no key is set. Null means go ahead. */
-export function refuse(request: Request, picture = false): Response | null {
+export function refuse(request: Request): Response | null {
   const key = process.env.GEMINI_API_KEY;
   if (!key) {
     return Response.json({ error: "AI answers aren't set up: GEMINI_API_KEY is missing on the server." }, { status: 503 });
@@ -43,7 +41,7 @@ export function refuse(request: Request, picture = false): Response | null {
 
   const visitor =
     request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
-  if (picture ? rateLimited(`picture ${visitor}`, PICTURES_PER_DAY) : rateLimited(visitor)) {
+  if (rateLimited(visitor)) {
     return Response.json({ error: "That's a lot of requests in a short time. Please wait a little and try again." }, { status: 429 });
   }
   return null;
@@ -112,44 +110,4 @@ export async function askGemini(system: string, prompt: string): Promise<Respons
     );
   }
   return Response.json({ answer, model });
-}
-/** Asks Gemini to edit one JPEG (base64). Nothing is kept or logged here. */
-export async function editPhoto(prompt: string, photo: string): Promise<Response> {
-  const model = process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image";
-  let res: Response;
-  try {
-    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY ?? "" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType: "image/jpeg", data: photo } }] }],
-        generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: "4:5" } },
-      }),
-      signal: AbortSignal.timeout(55_000),
-    });
-  } catch {
-    return Response.json({ error: "Couldn't reach Gemini. Try again." }, { status: 502 });
-  }
-  if (!res.ok) {
-    const text = await res.text();
-    const unpaid = res.status === 429 && /limit: 0\b/.test(text);
-    return Response.json(
-      {
-        error: unpaid
-          ? "Realistic pictures need billing turned on for the Gemini key."
-          : res.status === 429
-            ? "Gemini's usage limit was reached. Wait a minute and try again."
-            : "Gemini couldn't make this picture. Try again later.",
-      },
-      { status: res.status === 429 ? 429 : 502 },
-    );
-  }
-  const data = (await res.json()) as {
-    candidates?: { content?: { parts?: { thought?: boolean; inlineData?: { mimeType?: string; data?: string } }[] } }[];
-  };
-  const image = data.candidates?.[0]?.content?.parts?.find((p) => !p.thought && p.inlineData?.data)?.inlineData;
-  if (!image?.data || !/^image\/(png|jpeg|webp)$/.test(image.mimeType ?? "")) {
-    return Response.json({ error: "Gemini didn't return a picture for this photo. Try another style." }, { status: 502 });
-  }
-  return Response.json({ image: `data:${image.mimeType};base64,${image.data}` });
 }

@@ -9,11 +9,9 @@ import { canScan, useApp } from "@/components/AppProvider";
 import { StepList, stepId, type Period } from "@/components/StepList";
 import { AddToBag, ProductPhoto } from "@/components/Store";
 import { ButtonLink } from "@/components/ui";
-import { hairPhoto, SHAPE_TEXT, STYLES_BY_ID, suggestStyles } from "@/lib/hair";
 import { noticedIn } from "@/lib/plan";
 import { PRODUCTS, PRODUCTS_BY_ID, rupees, suitsAnswers } from "@/lib/store";
 import { INDICATOR_TEXT, type StepRole } from "@/lib/types";
-import { UPLOADS } from "@/lib/realistic";
 import { downloadScanFilesWhenIdle } from "@/lib/analysis/preload";
 
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" });
@@ -21,7 +19,7 @@ const SHOWCASE = ["cerave-hydrating-cleanser", "ordinary-hyaluronic-acid", "cera
 const SHOWCASE_ROLES: StepRole[] = ["CLEANSER", "HYDRATING_SERUM", "MOISTURISER", "SUNSCREEN"];
 
 const FACTS = [
-  { icon: LockKeyhole, title: "Private by design", body: `Photos are ${UPLOADS}` },
+  { icon: LockKeyhole, title: "Private by design", body: "Photos are never uploaded" },
   { icon: ScanFace, title: "Ten skin features", body: "Measured in one photo" },
   { icon: UserRound, title: "No account needed", body: "Sign in only to sync" },
   { icon: Stethoscope, title: "Honest limits", body: "Guidance, not a diagnosis" },
@@ -30,7 +28,6 @@ const FACTS = [
 const EXPLORE = [
   { href: "/scan", photo: "scan", label: "Skin scan" },
   { href: "/routine", photo: "routine", label: "Routine" },
-  { href: "/hairstyle", photo: "hairstyle", label: "Hairstyles" },
   { href: "/ingredients", photo: "ingredients", label: "Ingredients" },
   { href: "/store", photo: "store", label: "Store" },
   { href: "/ask", photo: "ask", label: "Ask AI" },
@@ -39,7 +36,7 @@ const EXPLORE = [
 const wrap = "mx-auto max-w-[80rem] px-4 sm:px-8";
 const heading = "text-[clamp(1.75rem,3vw,2.25rem)] leading-tight";
 
-/** Home: the face scan first, then every module, today's routine, hairstyles, the demo store and Ask. */
+/** Home: the face scan first, then every module, today's routine, the demo store and Ask. */
 export default function HomePage() {
   const { ready, settings, preferences, routine, scan, details, doneToday } = useApp();
   const router = useRouter();
@@ -51,11 +48,6 @@ export default function HomePage() {
   const steps = period === "am" ? routine.morning : routine.evening;
   const done = steps.filter((s) => doneToday.includes(stepId(period, s))).length;
   const noticed = scan ? noticedIn(scan) : [];
-
-  const hair = details.hair;
-  const heads = hair
-    ? [...new Set([...hair.saved, ...suggestStyles(hair.shape, hair.type, hair.length).map((m) => m.style.id)])].slice(0, 4)
-    : ["curly-top", "full-curls", "long-braids", "side-part"];
 
   // One product per routine step, matched to the answers when there are any.
   const products = preferences
@@ -117,9 +109,9 @@ export default function HomePage() {
         <h2 id="explore-title" className={`${heading} text-center`}>
           Explore DermaLens
         </h2>
-        <ul className="mt-8 grid grid-cols-3 gap-x-4 gap-y-7 sm:gap-x-6 lg:grid-cols-6">
+        <ul className="mt-8 flex flex-wrap justify-center gap-x-4 gap-y-7 sm:gap-x-6 lg:gap-x-10">
           {EXPLORE.map((e) => (
-            <li key={e.href}>
+            <li key={e.href} className="w-[calc((100%-2rem)/3)] sm:w-[calc((100%-6rem)/5)] lg:w-[calc((100%-10rem)/5)] lg:max-w-52">
               <Link href={e.href} className="group block text-center font-semibold">
                 <span className="block overflow-hidden rounded-full">
                   <Image
@@ -173,25 +165,6 @@ export default function HomePage() {
           ))}
         </ul>
         <p className="mt-4 text-[0.9375rem] text-muted">A demo shop with made-up prices. Nothing is sold.</p>
-      </section>
-
-      <section aria-labelledby="hair-title" className="mt-16 bg-tint py-14">
-        <div className={wrap}>
-          <SectionHead
-            id="hair-title"
-            title={hair ? (hair.saved.length ? "Your saved hairstyles" : `Hairstyles for your ${SHAPE_TEXT[hair.shape].name.toLowerCase()} face`) : "Try a new hairstyle"}
-            href="/hairstyle"
-            link="Find my style"
-          />
-          <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-            {heads.map((id) => (
-              <li key={id}>
-                <Image src={hairPhoto(id)} alt="" width={560} height={700} unoptimized className="aspect-[4/5] w-full rounded-lg object-cover object-top" />
-                <p className="mt-2.5 text-center font-semibold">{STYLES_BY_ID[id].name}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
       </section>
 
       <section aria-labelledby="ask-title" className={`${wrap} pt-16`}>
