@@ -1,3 +1,4 @@
+import type { Address } from "./address";
 import { avoidsFragrance, type Preferences, type StepRole } from "./types";
 
 // Demo store. Names and photos are of real products, from Open Beauty Facts (photos CC BY-SA).
@@ -84,6 +85,8 @@ export type Bag = Record<string, number>;
 export const MAX_QUANTITY = 9;
 
 export interface DemoOrder {
+  /** Missing on orders placed before the address form was added. */
+  address?: Address;
   /** Cash on delivery is the only method. Missing on orders placed before it was added. */
   payment?: "COD";
   id: string;

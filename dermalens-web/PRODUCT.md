@@ -42,7 +42,7 @@ Mirrors SRS FR-01..FR-10 and the Android implementation:
 - Settings: photo consent, rules-only mode, reduce motion, delete all data.
 - Care guidance beside the result: everyday tips for what was measured, and when to get medical help, with NHS and AAD sources. It never names a condition.
 - Routine page in four steps: scan (or the last scan saved in the account, measurements only), suggested routine, own routine editor, email reminders at chosen times.
-- Demo store (added at the owner's request, 29 December 2026): 38 real products with Open Beauty Facts photos (CC BY-SA), made-up prices, a bag and demo orders kept in the browser. Orders are marked cash on delivery; it takes no real payment, card or address, and has no reviews or medical claims. Answers, fragrance and ingredients to avoid always overrule the photo.
+- Demo store (added at the owner's request, 29 December 2026): 38 real products with Open Beauty Facts photos (CC BY-SA), made-up prices, a bag and demo orders kept in the browser. Orders are marked cash on delivery; a delivery address is asked for but stays in the browser; it takes no real payment or card, and has no reviews or medical claims. Answers, fragrance and ingredients to avoid always overrule the photo.
 - Terminology (changed at the owner's request, 30 December 2026): plain feature names such as "acne-like spots", "pigmentation" and "dark circles" describe how the photo looks. Never say someone has a condition, and give no overall skin score.
 
 ## Brand Commitments

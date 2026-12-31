@@ -17,6 +17,7 @@ import {
   type Routine,
   type Settings,
 } from "@/lib/types";
+import { parseAddress, type Address } from "@/lib/address";
 import { MAX_QUANTITY, bagTotal, parseBag, type Bag, type DemoOrder } from "@/lib/store";
 
 // Everything here lives in this browser. Settings, answers and opt-in text summaries go to
@@ -31,6 +32,7 @@ const KEYS = {
   details: "dermalens.details.v1",
   bag: "dermalens.bag.v1",
   orders: "dermalens.orders.v1",
+  address: "dermalens.address.v1",
 } as const;
 
 export type AnalysisState =
@@ -77,7 +79,9 @@ interface AppContextValue {
   bag: Bag;
   setQuantity: (id: string, quantity: number) => void;
   orders: DemoOrder[];
-  placeDemoOrder: () => void;
+  /** The last delivery address used, to fill the form next time. */
+  address: Address | null;
+  placeDemoOrder: (address: Address) => void;
   analysis: AnalysisState;
   startAnalysis: (load: () => Promise<HTMLCanvasElement | null>) => void;
   cancelAnalysis: () => void;
@@ -115,6 +119,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [today, setToday] = useState<TodayLog>({ date: "", steps: [] });
   const [bag, setBag] = useState<Bag>({});
   const [orders, setOrders] = useState<DemoOrder[]>([]);
+  const [address, setAddress] = useState<Address | null>(null);
   const [analysis, setAnalysis] = useState<AnalysisState>({ status: "idle" });
   const [systemReduce, setSystemReduce] = useState(false);
   const controller = useRef<AbortController | null>(null);
@@ -130,6 +135,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setDetails(parseDetails(read(KEYS.details)) ?? EMPTY_DETAILS);
     setBag(parseBag(read(KEYS.bag)));
     setOrders(read<DemoOrder[]>(KEYS.orders) ?? []);
+    setAddress(parseAddress(read(KEYS.address)));
     const log = read<TodayLog>(KEYS.today);
     if (log?.date === todayKey() && Array.isArray(log.steps)) setToday(log);
     setReady(true);
@@ -165,13 +171,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  /** Cash on delivery, so no card. No address or request either: the order is only a note in this browser. */
-  const placeDemoOrder = useCallback(() => {
+  /** Cash on delivery, so no card. Nothing is sent either: the order and its address stay in this browser. */
+  const placeDemoOrder = useCallback((to: Address) => {
     const lines = Object.entries(bag).map(([id, quantity]) => ({ id, quantity }));
     if (!lines.length) return;
-    const next = [{ id: `DEMO-${Date.now().toString(36).toUpperCase()}`, timestamp: Date.now(), lines, total: bagTotal(bag), payment: "COD" as const }, ...orders];
+    const next = [{ id: `DEMO-${Date.now().toString(36).toUpperCase()}`, timestamp: Date.now(), lines, total: bagTotal(bag), payment: "COD" as const, address: to }, ...orders];
     setOrders(next);
     write(KEYS.orders, next);
+    setAddress(to);
+    write(KEYS.address, to);
     setBag({});
     write(KEYS.bag, null);
   }, [bag, orders]);
@@ -304,6 +312,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setHistory([]);
     setBag({});
     setOrders([]);
+    setAddress(null);
     setPreferences(null);
     setDetails(EMPTY_DETAILS);
     setToday({ date: "", steps: [] });
@@ -332,6 +341,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     bag,
     setQuantity,
     orders,
+    address,
     placeDemoOrder,
     analysis,
     startAnalysis,

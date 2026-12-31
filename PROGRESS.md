@@ -41,6 +41,7 @@ There are two apps:
 | 31 Dec 2026 | Matched the reference closely: Newsreader and DM Sans, Unsplash photos, slide hero, stacked logo, footer Ask box, scroll animations |
 | 31 Dec 2026 | Rounded fonts (Quicksand, Nunito) and full-colour icons (Fluent, MIT) at the owner's request |
 | 31 Dec 2026 | Demo store orders are placed as cash on delivery, shown in the bag, confirmation and order history |
+| 31 Dec 2026 | Delivery address form in the bag (Indian mobile, PIN and state), saved with the order in this browser only |
 
 ---
 
