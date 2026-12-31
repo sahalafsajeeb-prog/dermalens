@@ -1,4 +1,4 @@
-/** Stacked wordmark: a leaf crown over spaced serif capitals. `light` is for plum grounds. */
+/** Stacked wordmark: a leaf crown over spaced rounded capitals. `light` is for plum grounds. */
 export function Logo({ light = false }: { light?: boolean }) {
   return (
     <span className="inline-flex flex-col items-center font-display leading-none uppercase">
@@ -9,8 +9,8 @@ export function Logo({ light = false }: { light?: boolean }) {
         <path d="M2 17c8-.5 14 3 19 12C12 30.500 5 26.500 2 17z" fill="currentColor" opacity=".5" />
         <path d="M46 17c-8-.5-14 3-19 12 9 1.500 16-2.500 19-12z" fill="currentColor" opacity=".5" />
       </svg>
-      <span className="mt-[0.2em] mr-[-0.08em] font-medium tracking-[0.08em]">DermaLens</span>
-      <span className="mt-[0.35em] mr-[-0.24em] text-[0.5em] font-medium tracking-[0.24em]">Skin guide</span>
+      <span className="mt-[0.2em] mr-[-0.08em] font-bold tracking-[0.08em]">DermaLens</span>
+      <span className="mt-[0.35em] mr-[-0.24em] text-[0.5em] font-bold tracking-[0.24em]">Skin guide</span>
     </span>
   );
 }

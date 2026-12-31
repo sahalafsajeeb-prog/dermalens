@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Search, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
+import { ColorIcon } from "@/components/ColorIcon";
 import { useApp } from "@/components/AppProvider";
 import { IngredientSheet } from "@/components/IngredientSheet";
 import { StepPhoto } from "@/components/StepPhoto";
@@ -45,7 +46,7 @@ export default function IngredientsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <label className="relative block w-full sm:max-w-[26rem]">
           <span className="sr-only">Search ingredients or product types</span>
-          <Search size={18} strokeWidth={2} aria-hidden className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
+          <ColorIcon name="search" size={20} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2" />
           <input
             type="search"
             value={query}

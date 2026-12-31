@@ -1,9 +1,10 @@
 "use client";
 
-import { Check, ScanFace } from "lucide-react";
+import { Check } from "lucide-react";
 import type { RoutineStep } from "@/lib/types";
 import { INGREDIENTS_BY_ID } from "@/lib/catalogue";
 import { PRODUCTS_BY_ID } from "@/lib/store";
+import { ColorIcon } from "@/components/ColorIcon";
 import { useApp } from "./AppProvider";
 import { StepPhoto } from "./StepPhoto";
 import { SampleMark } from "./ui";
@@ -73,7 +74,10 @@ export function StepList({
                   {s.reason ? <p className="mt-2 max-w-[60ch] leading-relaxed">{s.reason}</p> : null}
                   {s.fromScan ? (
                     <p className="mt-2 flex max-w-[60ch] gap-2 leading-relaxed font-semibold">
-                      <ScanFace size={19} strokeWidth={2} aria-label="From your scan:" role="img" className="mt-1 shrink-0" />
+                      <span className="mt-0.5 shrink-0">
+                        <ColorIcon name="scan" size={20} />
+                        <span className="sr-only">From your scan:</span>
+                      </span>
                       {s.fromScan}
                     </p>
                   ) : null}

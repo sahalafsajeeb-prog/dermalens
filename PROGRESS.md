@@ -39,6 +39,7 @@ There are two apps:
 | 31 Dec 2026 | Redesigned the web app from the owner's beauty-site reference: rose and plum, serif headings, photo hero, links across the top, footer (`cb45cc4`) |
 | 31 Dec 2026 | Removed the hairstyle module: page, try-on, AI tips, photos and hair model |
 | 31 Dec 2026 | Matched the reference closely: Newsreader and DM Sans, Unsplash photos, slide hero, stacked logo, footer Ask box, scroll animations |
+| 31 Dec 2026 | Rounded fonts (Quicksand, Nunito) and full-colour icons (Fluent, MIT) at the owner's request |
 
 ---
 

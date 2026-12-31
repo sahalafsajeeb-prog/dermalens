@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
-import { CalendarCheck, LockKeyhole, ScanFace, ShoppingBag, Stethoscope, Trash2, UserRound, WalletCards, type LucideIcon } from "lucide-react";
 import { canScan, useApp } from "@/components/AppProvider";
+import { ColorIcon, type IconName } from "@/components/ColorIcon";
 import { Hero, type Slide } from "@/components/Hero";
 import { Reveal } from "@/components/Reveal";
 import { stepId, type Period } from "@/components/StepList";
@@ -19,20 +19,20 @@ const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" });
 const SHOWCASE = ["cerave-hydrating-cleanser", "ordinary-hyaluronic-acid", "cerave-moisturising-cream", "lrp-toleriane-spf30"].map((id) => PRODUCTS_BY_ID[id]);
 const SHOWCASE_ROLES: StepRole[] = ["CLEANSER", "HYDRATING_SERUM", "MOISTURISER", "SUNSCREEN"];
 
-type Fact = { icon: LucideIcon; title: string; body: string };
+type Fact = { icon: IconName; title: string; body: string };
 
 const FACTS: Fact[] = [
-  { icon: LockKeyhole, title: "Private Photos", body: "Never uploaded" },
-  { icon: ScanFace, title: "Ten Skin Features", body: "Measured in one photo" },
-  { icon: UserRound, title: "No Account Needed", body: "Sign in only to sync" },
-  { icon: Stethoscope, title: "Honest Limits", body: "Guidance, not a diagnosis" },
+  { icon: "private", title: "Private Photos", body: "Never uploaded" },
+  { icon: "scan", title: "Ten Skin Features", body: "Measured in one photo" },
+  { icon: "guest", title: "No Account Needed", body: "Sign in only to sync" },
+  { icon: "about", title: "Honest Limits", body: "Guidance, not a diagnosis" },
 ];
 
 const PROMISES: Fact[] = [
-  { icon: ShoppingBag, title: "Demo store", body: "Nothing is really sold" },
-  { icon: WalletCards, title: "No payment", body: "We never ask for a card" },
-  { icon: CalendarCheck, title: "Daily steps", body: "Morning and evening" },
-  { icon: Trash2, title: "Your data", body: "Delete it at any time" },
+  { icon: "store", title: "Demo store", body: "Nothing is really sold" },
+  { icon: "safe", title: "No payment", body: "We never ask for a card" },
+  { icon: "daily", title: "Daily steps", body: "Morning and evening" },
+  { icon: "data", title: "Your data", body: "Delete it at any time" },
 ];
 
 const EXPLORE = [
@@ -144,7 +144,7 @@ export default function HomePage() {
         <div className="grid gap-3.5 md:grid-cols-[2fr_3fr]">
           <Reveal className="flex flex-col items-start justify-center bg-rose p-8 text-white sm:p-12 lg:min-h-[27.5rem] lg:p-16">
             <p className="text-[1.0625rem] uppercase lg:text-[1.1875rem]">Today</p>
-            <h2 id="today-title" className="mt-3 text-[clamp(2.125rem,3.7vw,3.25rem)] leading-[1.1] !font-normal">
+            <h2 id="today-title" className="mt-3 text-[clamp(2.125rem,3.7vw,3.25rem)] leading-[1.1]">
               {period === "am" ? "Your Morning Routine" : "Your Evening Routine"}
             </h2>
             <p className="tabular mt-4 text-[1.125rem] leading-normal lg:text-[1.375rem]">
@@ -152,7 +152,7 @@ export default function HomePage() {
               <br />
               {next ? `Next: ${next.title}` : "All done for now."}
             </p>
-            <ButtonLink href="/routine" className="mt-7 !bg-white !text-[#94485a] hover:!bg-[#f7e6e9]">
+            <ButtonLink href="/routine" className="mt-7 whitespace-nowrap md:max-lg:!px-4 !bg-white !text-[#94485a] hover:!bg-[#f7e6e9]">
               Open my routine
             </ButtonLink>
           </Reveal>
@@ -164,7 +164,7 @@ export default function HomePage() {
 
       <section aria-labelledby="store-title" className="mx-auto max-w-[80rem] px-4 pt-10 pb-12 sm:px-8 lg:pt-8">
         <Reveal className="flex flex-wrap items-center justify-between gap-x-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
-          <h2 id="store-title" className="!font-sans text-[1.25rem] !font-medium uppercase lg:col-start-2 lg:text-[1.5rem]">
+          <h2 id="store-title" className="text-[1.25rem] uppercase lg:col-start-2 lg:text-[1.5rem]">
             {preferences ? "Matched to your answers" : "From the demo store"}
           </h2>
           <Link href="/store" className="inline-flex min-h-12 items-center font-medium text-primary uppercase hover:underline lg:justify-self-end">
@@ -199,10 +199,10 @@ export default function HomePage() {
   );
 }
 
-function FactItem({ icon: Icon, title, body, caps }: Fact & { caps?: boolean }) {
+function FactItem({ icon, title, body, caps }: Fact & { caps?: boolean }) {
   return (
     <li className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
-      <Icon size={42} aria-hidden className="shrink-0 text-primary [stroke-width:1.1]!" />
+      <ColorIcon name={icon} size={44} />
       <span className="text-[0.9375rem] leading-normal lg:text-[1.0625rem]">
         <span className={`block font-bold ${caps ? "uppercase" : ""}`}>{title}</span>
         <span className="block">{body}</span>

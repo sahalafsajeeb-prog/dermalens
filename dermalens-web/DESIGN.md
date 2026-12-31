@@ -1,6 +1,6 @@
 # DermaLens web: design system
 
-Direction: **a beauty house's site, used as a tool**. Dusty rose and plum on near-white, a high-contrast serif, still-life photography, crisp corners and hairline borders. The layout follows the owner's reference (the Velvetique Beauty mock-up, 31 December 2026): notice bar, header with links across the top, photo hero, overlapping facts strip, oval photos, rose split panel, product cards, plum footer. It replaces the green and yellow dashboard of 28 December.
+Direction: **a beauty house's site, used as a tool**. Dusty rose and plum on near-white, rounded type, still-life photography, crisp corners and hairline borders. The layout follows the owner's reference (the Velvetique Beauty mock-up, 31 December 2026): notice bar, header with links across the top, photo hero, overlapping facts strip, oval photos, rose split panel, product cards, plum footer. It replaces the green and yellow dashboard of 28 December.
 
 On 31 December 2026 the owner asked for an exact match, so sizes, colours, type and section order now follow the mock-up closely.
 
@@ -27,8 +27,10 @@ The hero photos are light in every theme, so the text and buttons on them use fi
 
 ## Type
 
-- **Newsreader** (500) for `h1`, `h2` and the wordmark: the closest open match to the reference's serif.
-- **DM Sans** (400, 500, 600) for everything else. The Latin Extended file is there for the rupee sign.
+- **Quicksand** (700) for `h1`, `h2` and the wordmark.
+- **Nunito** (400, 600, 700) for everything else. The Latin Extended file is there for the rupee sign.
+
+Rounded faces were the owner's choice on 31 December 2026, replacing the reference's serif.
 
 Both are self-hosted under the SIL Open Font License. Sizes are in rem, so Settings > Text size > Large scales the whole interface. As in the reference, buttons, header links, eyebrows and home section titles are in capitals (by CSS, so screen readers get normal words), and hero lines are in title case.
 
@@ -51,4 +53,6 @@ Both are self-hosted under the SIL Open Font License. Sizes are in rem, so Setti
 
 ## Icons
 
-lucide-react, drawn at stroke 1.6 (set in `globals.css`); ticks, plus and minus keep a heavier stroke. No emoji.
+- **Full colour** (`ColorIcon.tsx`, files in `public/icons`) wherever an icon stands for a thing: header, menu, dock, home facts, morning and evening, search. Microsoft Fluent UI System Icons, MIT licence; `bag`, `moon` and `search` were drawn to match. On plum they sit on a white tile.
+- **lucide-react**, one colour, inside buttons and for small actions (arrows, close, ticks, delete), at stroke 1.6 (set in `globals.css`); ticks, plus and minus keep a heavier stroke.
+- No emoji.

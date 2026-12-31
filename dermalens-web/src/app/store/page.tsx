@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { ColorIcon } from "@/components/ColorIcon";
 import { useApp } from "@/components/AppProvider";
 import { AddToBag, DEMO_NOTE, ProductPhoto, StoreBar } from "@/components/Store";
 import { Note, Page, PageTitle } from "@/components/ui";
@@ -55,7 +55,7 @@ export default function StorePage() {
         </div>
         <label className="relative block w-full sm:max-w-[22rem]">
           <span className="sr-only">Search products</span>
-          <Search size={18} strokeWidth={2} aria-hidden className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
+          <ColorIcon name="search" size={20} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2" />
           <input
             type="search"
             value={query}

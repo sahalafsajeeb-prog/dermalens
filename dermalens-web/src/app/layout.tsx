@@ -6,27 +6,26 @@ import { Shell } from "@/components/Shell";
 import "./globals.css";
 
 // Self-hosted, so the app works offline once loaded (TC-09).
-const dmSans = localFont({
-  variable: "--font-dm-sans",
+const nunito = localFont({
+  variable: "--font-nunito",
   display: "swap",
-  src: "./fonts/dm-sans-latin.woff2",
-  weight: "300 700",
+  src: "./fonts/nunito-latin.woff2",
+  weight: "300 800",
 });
 // Only for the rupee sign and accented names, so it isn't preloaded.
-const dmSansExt = localFont({
-  variable: "--font-dm-sans-ext",
+const nunitoExt = localFont({
+  variable: "--font-nunito-ext",
   display: "swap",
-  src: "./fonts/dm-sans-latin-ext.woff2",
-  weight: "300 700",
+  src: "./fonts/nunito-latin-ext.woff2",
+  weight: "300 800",
   preload: false,
   adjustFontFallback: false,
 });
-const newsreader = localFont({
-  variable: "--font-newsreader",
+const quicksand = localFont({
+  variable: "--font-quicksand",
   display: "swap",
-  src: "./fonts/newsreader-latin.woff2",
+  src: "./fonts/quicksand-latin.woff2",
   weight: "400 700",
-  adjustFontFallback: "Times New Roman",
 });
 
 // Applies the saved theme before first paint, so dark mode doesn't flash white.
@@ -43,7 +42,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${dmSans.variable} ${dmSansExt.variable} ${newsreader.variable} antialiased`} suppressHydrationWarning>
+    <html lang="en-GB" className={`${nunito.variable} ${nunitoExt.variable} ${quicksand.variable} antialiased`} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <AppProvider>

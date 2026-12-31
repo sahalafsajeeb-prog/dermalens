@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ChevronDown, Moon, PencilLine, ScanFace, Sun } from "lucide-react";
+import { ChevronDown, PencilLine, ScanFace } from "lucide-react";
+import { ColorIcon } from "@/components/ColorIcon";
 import { useAccount } from "@/components/AccountProvider";
 import { canScan, useApp } from "@/components/AppProvider";
 import { IngredientSheet } from "@/components/IngredientSheet";
@@ -70,7 +71,7 @@ export default function RoutinePage() {
         <div className="grid items-start gap-5 md:grid-cols-2">
           <section aria-labelledby="am-title" className="rounded-lg bg-day p-6">
             <div className="mb-6 flex items-center gap-2.5">
-              <Sun size={24} strokeWidth={2} aria-hidden />
+              <ColorIcon name="sun" size={28} />
               <h3 id="am-title" className="text-[1.1875rem] font-bold">
                 Morning
               </h3>
@@ -79,7 +80,7 @@ export default function RoutinePage() {
           </section>
           <section aria-labelledby="pm-title" className="rounded-lg bg-dusk p-6">
             <div className="mb-6 flex items-center gap-2.5">
-              <Moon size={24} strokeWidth={2} aria-hidden />
+              <ColorIcon name="moon" size={28} />
               <h3 id="pm-title" className="text-[1.1875rem] font-bold">
                 Evening
               </h3>

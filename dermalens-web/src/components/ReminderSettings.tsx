@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Moon, Sun } from "lucide-react";
 import { useAccount } from "@/components/AccountProvider";
 import { useApp } from "@/components/AppProvider";
+import { ColorIcon } from "@/components/ColorIcon";
 import { Button, ButtonLink, Note, Panel, Switch } from "@/components/ui";
 import type { Reminders } from "@/lib/details";
 import { EVENING_TIMES, MORNING_TIMES, type Slot } from "@/lib/reminders";
@@ -62,15 +62,15 @@ export function ReminderSettings() {
       <div className="grid gap-x-10 md:grid-cols-2">
         {(
           [
-            ["am", "Morning reminder", MORNING_TIMES, Sun],
-            ["pm", "Evening reminder", EVENING_TIMES, Moon],
+            ["am", "Morning reminder", MORNING_TIMES, "sun"],
+            ["pm", "Evening reminder", EVENING_TIMES, "moon"],
           ] as const
-        ).map(([slot, label, times, Icon]) => (
+        ).map(([slot, label, times, icon]) => (
           <div key={slot}>
             <Switch label={label} checked={Boolean(r?.[slot])} onChange={(on) => set(slot, on ? DEFAULT_TIME[slot] : null)} />
             {r?.[slot] ? (
               <label className="mb-3 flex items-center gap-3">
-                <Icon size={20} strokeWidth={2} aria-hidden />
+                <ColorIcon name={icon} size={24} />
                 <span className="sr-only">{label} time</span>
                 <select
                   value={r[slot]}

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* DermaLens: dusty rose and plum on near-white, set in Newsreader and DM Sans after the owner's reference. */
+/* DermaLens: dusty rose and plum on near-white, after the owner's reference, set in the rounded Quicksand and Nunito. */
 
 @theme {
   --color-canvas: #fbfbfb;
@@ -29,10 +29,11 @@
   --color-notice: #a05263;
   --color-danger: #a3261c;
 
-  --font-sans: var(--font-dm-sans), var(--font-dm-sans-ext), "Segoe UI", system-ui, sans-serif;
-  --font-display: var(--font-newsreader), Georgia, serif;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 600;
+  --font-sans: var(--font-nunito), var(--font-nunito-ext), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-quicksand), var(--font-nunito), system-ui, sans-serif;
+  --font-weight-medium: 600;
+  --font-weight-semibold: 700;
+  --font-weight-bold: 700;
 
   /* Crisp corners everywhere. Only round controls and avatars are circles. */
   --radius-md: 0.25rem;
@@ -162,7 +163,7 @@ a {
   h1,
   h2 {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 700;
   }
   input,
   button,

@@ -3,39 +3,25 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import {
-  Bell,
-  FlaskConical,
-  History as HistoryIcon,
-  House,
-  Info,
-  ListChecks,
-  Menu,
-  MessageCircle,
-  ScanFace,
-  Search,
-  Settings as SettingsIcon,
-  ShoppingBag,
-  UserRound,
-  X,
-} from "lucide-react";
+import { Info, Menu, ScanFace, X } from "lucide-react";
 import { useAccount } from "./AccountProvider";
 import { useApp } from "./AppProvider";
 import { bagCount } from "@/lib/store";
 import { Avatar } from "./Avatar";
+import { ColorIcon, type IconName } from "./ColorIcon";
 import { Logo } from "./Logo";
 import { Dialog } from "./ui";
 
-const NAV = [
-  { href: "/", label: "Home", icon: House },
-  { href: "/scan", label: "Scan", icon: ScanFace },
-  { href: "/routine", label: "Routine", icon: ListChecks },
-  { href: "/ingredients", label: "Ingredients", icon: FlaskConical },
-  { href: "/store", label: "Store", icon: ShoppingBag },
-  { href: "/history", label: "History", icon: HistoryIcon },
-  { href: "/ask", label: "Ask", icon: MessageCircle },
-  { href: "/profile", label: "Profile", icon: UserRound },
-  { href: "/settings", label: "Settings", icon: SettingsIcon },
+const NAV: { href: string; label: string; icon: IconName }[] = [
+  { href: "/", label: "Home", icon: "home" },
+  { href: "/scan", label: "Scan", icon: "scan" },
+  { href: "/routine", label: "Routine", icon: "routine" },
+  { href: "/ingredients", label: "Ingredients", icon: "ingredients" },
+  { href: "/store", label: "Store", icon: "store" },
+  { href: "/history", label: "History", icon: "history" },
+  { href: "/ask", label: "Ask", icon: "ask" },
+  { href: "/profile", label: "Profile", icon: "profile" },
+  { href: "/settings", label: "Settings", icon: "settings" },
 ];
 
 /** Links across the desktop header. Profile, settings and the bag are icons beside them. */
@@ -142,7 +128,7 @@ export function Shell({ children }: { children: ReactNode }) {
               </button>
             </div>
             <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
-              {NAV.map(({ href, label, icon: Icon }) => (
+              {NAV.map(({ href, label, icon }) => (
                 <Link
                   key={href}
                   href={href}
@@ -152,7 +138,7 @@ export function Shell({ children }: { children: ReactNode }) {
                     isActive(href) ? "bg-side-active text-side-active-ink" : "hover:bg-side-hover hover:text-white"
                   }`}
                 >
-                  <Icon size={21} strokeWidth={2} aria-hidden />
+                  <MenuIcon name={icon} />
                   {label}
                 </Link>
               ))}
@@ -161,7 +147,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 onClick={() => setNotice(true)}
                 className="mt-auto flex min-h-12 items-center gap-3.5 rounded-md px-4 text-left font-semibold hover:bg-side-hover hover:text-white"
               >
-                <Info size={21} strokeWidth={2} aria-hidden />
+                <MenuIcon name="about" />
                 About
               </button>
             </nav>
@@ -198,17 +184,17 @@ export function Shell({ children }: { children: ReactNode }) {
             </nav>
             <div className="ml-auto flex shrink-0 items-center xl:ml-0">
               <Link href="/ingredients" aria-label="Search ingredients" className={`${iconLink} max-sm:hidden`}>
-                <Search size={25} />
+                <ColorIcon name="search" size={28} />
               </Link>
               {dueDay !== null ? (
                 <Link href="/updates" aria-label="Updates, one check-in waiting" className={iconLink}>
-                  <Bell size={25} aria-hidden />
+                  <ColorIcon name="updates" size={28} />
                   <span className="absolute top-2 right-2 size-3 rounded-full border-2 border-surface bg-primary" />
                 </Link>
               ) : null}
               {status === "guest" || status === "off" ? (
                 <Link href={status === "guest" ? "/signin" : "/profile"} aria-label={status === "guest" ? "Sign in" : "Your profile"} className={iconLink}>
-                  <UserRound size={25} />
+                  <ColorIcon name="profile" size={28} />
                 </Link>
               ) : (
                 <Link href="/profile" aria-label="Your profile" className={iconLink}>
@@ -216,7 +202,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 </Link>
               )}
               <Link href="/store/bag" aria-label={inBag ? `Your bag, ${inBag} ${inBag === 1 ? "item" : "items"}` : "Your bag"} className={`${iconLink} -mr-2`}>
-                <ShoppingBag size={25} />
+                <ColorIcon name="bag" size={28} />
                 {inBag ? (
                   <span className="tabular absolute top-1 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[0.75rem] leading-none font-bold text-on-primary">{inBag}</span>
                 ) : null}
@@ -277,7 +263,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </footer>
 
       <nav aria-label="Quick links" className="sticky bottom-0 z-10 grid grid-cols-5 border-t border-line bg-surface px-1.5 pb-[env(safe-area-inset-bottom)] lg:hidden">
-        {DOCK.map(({ href, label, icon: Icon }) => {
+        {DOCK.map(({ href, label, icon }) => {
           const on = isActive(href);
           const scan = href === "/scan";
           return (
@@ -289,10 +275,10 @@ export function Shell({ children }: { children: ReactNode }) {
             >
               {scan ? (
                 <span className="absolute bottom-7.5 grid size-15 place-items-center rounded-full border-4 border-surface bg-primary text-on-primary">
-                  <Icon size={28} strokeWidth={2} aria-hidden />
+                  <ScanFace size={28} strokeWidth={2} aria-hidden />
                 </span>
               ) : (
-                <Icon size={22} strokeWidth={2} aria-hidden />
+                <ColorIcon name={icon} size={26} />
               )}
               <span className={on ? "underline decoration-2 underline-offset-4" : ""}>{label}</span>
             </Link>
@@ -320,7 +306,16 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-const footerTitle = "!font-sans text-[1rem] !font-medium text-white uppercase";
+/** On plum, the colours need a white tile behind them. */
+function MenuIcon({ name }: { name: IconName }) {
+  return (
+    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white">
+      <ColorIcon name={name} size={24} />
+    </span>
+  );
+}
+
+const footerTitle = "text-[1rem] text-white uppercase";
 const iconLink = "relative grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-200 hover:bg-tint hover:text-primary";
 
 /** FR-10: always in view, at the top of every screen. */

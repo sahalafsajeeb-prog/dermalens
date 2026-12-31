@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, Moon, Plus, Sun, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { ColorIcon } from "@/components/ColorIcon";
 import { useApp } from "@/components/AppProvider";
 import { StepPhoto } from "@/components/StepPhoto";
 import { Button, Note, Page, PageTitle, inputClass } from "@/components/ui";
@@ -136,7 +137,7 @@ function Column({ slot, steps, onChange }: { slot: Slot; steps: CustomStep[]; on
   return (
     <section aria-labelledby={`${slot}-edit`} className={`rounded-lg p-4 sm:p-6 ${morning ? "bg-day" : "bg-dusk"}`}>
       <h2 id={`${slot}-edit`} className="mb-4 flex items-center gap-2.5 px-2 text-[1.3125rem]">
-        {morning ? <Sun size={24} strokeWidth={2} aria-hidden /> : <Moon size={24} strokeWidth={2} aria-hidden />}
+        <ColorIcon name={morning ? "sun" : "moon"} size={28} />
         {title}
       </h2>
       <ol className="space-y-3">
