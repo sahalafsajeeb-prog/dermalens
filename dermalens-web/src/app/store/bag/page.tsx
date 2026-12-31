@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import { ColorIcon } from "@/components/ColorIcon";
 import { DEMO_NOTE, ProductPhoto, Quantity, StoreBar } from "@/components/Store";
 import { Button, ButtonLink, Note, Page, PageTitle, Panel, SectionTitle } from "@/components/ui";
 import { PRODUCTS_BY_ID, bagLines, bagTotal, rupees } from "@/lib/store";
@@ -25,7 +26,17 @@ export default function BagPage() {
             <Check size={26} strokeWidth={3} aria-hidden />
           </span>
           <h1 className="mt-4 text-[1.75rem] leading-tight">Demo order placed</h1>
-          <p className="mt-2 leading-relaxed">No money was taken and nothing will be delivered. It is saved in this browser only.</p>
+          {orders[0] ? (
+            <dl className="mt-4 grid max-w-md grid-cols-[auto_1fr] gap-x-6 gap-y-1.5">
+              <dt className="text-muted">Order</dt>
+              <dd className="tabular font-semibold">{orders[0].id}</dd>
+              <dt className="text-muted">Payment</dt>
+              <dd className="font-semibold">Cash on delivery</dd>
+              <dt className="text-muted">Cash due</dt>
+              <dd className="tabular font-semibold">{rupees(orders[0].total)}</dd>
+            </dl>
+          ) : null}
+          <p className="mt-4 leading-relaxed">This is a demo, so nothing will be delivered and no cash will be collected. The order is saved in this browser only.</p>
           <ButtonLink href="/store" className="mt-5">
             Keep browsing
           </ButtonLink>
@@ -55,6 +66,16 @@ export default function BagPage() {
             <p className="flex items-baseline justify-between gap-4 text-[1.25rem] font-bold">
               Total <span className="tabular">{rupees(bagTotal(bag))}</span>
             </p>
+            <div className="mt-5 flex items-center gap-4 rounded-md border border-primary bg-tint p-4">
+              <ColorIcon name="cash" size={36} />
+              <p className="leading-snug">
+                <span className="block text-[0.875rem] text-muted">Payment method</span>
+                <span className="block font-bold">Cash on delivery</span>
+                <span className="block text-[0.9375rem]">
+                  <span className="tabular">{rupees(bagTotal(bag))}</span> due at the door, no card
+                </span>
+              </p>
+            </div>
             <Button
               className="mt-5 min-h-14 w-full"
               onClick={() => {
@@ -65,7 +86,7 @@ export default function BagPage() {
             >
               Place demo order
             </Button>
-            <Note className="mt-4">{DEMO_NOTE} You won&rsquo;t be asked for an address or card.</Note>
+            <Note className="mt-4">{DEMO_NOTE} No cash is collected, and you won&rsquo;t be asked for an address or card.</Note>
           </Panel>
         </div>
       ) : placed ? null : (
@@ -91,7 +112,10 @@ export default function BagPage() {
                     {o.lines.map((l) => `${l.quantity} × ${PRODUCTS_BY_ID[l.id]?.name ?? "Removed product"}`).join(", ")}
                   </span>
                 </span>
-                <span className="tabular font-bold">{rupees(o.total)}</span>
+                <span className="text-right">
+                  <span className="tabular block font-bold">{rupees(o.total)}</span>
+                  {o.payment === "COD" ? <span className="block text-[0.875rem] text-muted">Cash on delivery</span> : null}
+                </span>
               </li>
             ))}
           </ul>

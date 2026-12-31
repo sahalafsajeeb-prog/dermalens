@@ -30,7 +30,7 @@ const FACTS: Fact[] = [
 
 const PROMISES: Fact[] = [
   { icon: "store", title: "Demo store", body: "Nothing is really sold" },
-  { icon: "safe", title: "No payment", body: "We never ask for a card" },
+  { icon: "cash", title: "Cash on delivery", body: "No card needed" },
   { icon: "daily", title: "Daily steps", body: "Morning and evening" },
   { icon: "data", title: "Your data", body: "Delete it at any time" },
 ];
@@ -91,8 +91,8 @@ export default function HomePage() {
       photo: "hero-store",
       ground: "#e4c8c6",
       eyebrow: "Demo store",
-      title: ["Real Products.", "Nothing to Pay."],
-      body: `See ${PRODUCTS.length} everyday products matched to each step.`,
+      title: ["Real Products.", "Cash on Delivery."],
+      body: `Try ${PRODUCTS.length} everyday products in a practice store. Nothing is really sent.`,
       href: "/store",
       action: "Browse the store",
     },

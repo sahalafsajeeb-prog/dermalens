@@ -165,11 +165,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  /** No payment, address or request: the order is only a note in this browser. */
+  /** Cash on delivery, so no card. No address or request either: the order is only a note in this browser. */
   const placeDemoOrder = useCallback(() => {
     const lines = Object.entries(bag).map(([id, quantity]) => ({ id, quantity }));
     if (!lines.length) return;
-    const next = [{ id: `DEMO-${Date.now().toString(36).toUpperCase()}`, timestamp: Date.now(), lines, total: bagTotal(bag) }, ...orders];
+    const next = [{ id: `DEMO-${Date.now().toString(36).toUpperCase()}`, timestamp: Date.now(), lines, total: bagTotal(bag), payment: "COD" as const }, ...orders];
     setOrders(next);
     write(KEYS.orders, next);
     setBag({});

@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- small local SVGs, nothing to optimise */
 
 export type IconName =
-  | "about" | "ask" | "bag" | "daily" | "data" | "guest" | "history" | "home" | "ingredients" | "moon"
+  | "about" | "ask" | "bag" | "cash" | "daily" | "data" | "guest" | "history" | "home" | "ingredients" | "moon"
   | "private" | "profile" | "routine" | "safe" | "scan" | "search" | "settings" | "store" | "sun" | "updates";
 
 /** Full-colour icon from public/icons. Decorative: the label beside it, or on its link, carries the meaning. */

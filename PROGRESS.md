@@ -40,6 +40,7 @@ There are two apps:
 | 31 Dec 2026 | Removed the hairstyle module: page, try-on, AI tips, photos and hair model |
 | 31 Dec 2026 | Matched the reference closely: Newsreader and DM Sans, Unsplash photos, slide hero, stacked logo, footer Ask box, scroll animations |
 | 31 Dec 2026 | Rounded fonts (Quicksand, Nunito) and full-colour icons (Fluent, MIT) at the owner's request |
+| 31 Dec 2026 | Demo store orders are placed as cash on delivery, shown in the bag, confirmation and order history |
 
 ---
 
@@ -85,7 +86,7 @@ npm run build; npx next start -p 3001   # production
 - **Automatic face scan:** the camera opens with the Scan page, tracks the face on the device, shows a short hint only if someone is stuck (`src/lib/analysis/guide.ts`), fills the circle green and takes the photo itself. The camera is `src/components/FaceCamera.tsx`. Manual capture and upload remain.
 - **Scan result:** the photo in a frame with tooltips, ten features with Low/Moderate/High bars (acne-like spots, pigmentation, pores, texture, oiliness, redness, dark circles, fine lines, skin tone, lips), product recommendations and care guidance. Cut-offs were set on about 25 stock and archive portraits and are not validated. It never names a condition.
 - **Routine** in four steps: last scan (measurements only), suggested routine, own routine editor, email reminders at chosen times. Answers count for more than the scan (`src/lib/plan.ts`).
-- **Demo store:** 38 real products with made-up prices. Nothing is sold and no payment is taken.
+- **Demo store:** 38 real products with made-up prices. Checkout uses cash on delivery, simulated: nothing is sold, delivered or collected.
 - Daily routine checklist on the dashboard, top-bar ingredient search, and backup/restore of answers and summaries as a JSON file (no photos).
 - **Ask page (Google Gemini):**
   - The server code in `src/lib/server/gemini.ts`, used by the Ask route, keeps the key server-side in `.env.local` (`GEMINI_API_KEY`, git-ignored).

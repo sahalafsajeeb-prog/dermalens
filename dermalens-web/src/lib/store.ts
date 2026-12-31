@@ -84,6 +84,8 @@ export type Bag = Record<string, number>;
 export const MAX_QUANTITY = 9;
 
 export interface DemoOrder {
+  /** Cash on delivery is the only method. Missing on orders placed before it was added. */
+  payment?: "COD";
   id: string;
   timestamp: number;
   lines: { id: string; quantity: number }[];

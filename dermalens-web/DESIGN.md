@@ -53,6 +53,6 @@ Both are self-hosted under the SIL Open Font License. Sizes are in rem, so Setti
 
 ## Icons
 
-- **Full colour** (`ColorIcon.tsx`, files in `public/icons`) wherever an icon stands for a thing: header, menu, dock, home facts, morning and evening, search. Microsoft Fluent UI System Icons, MIT licence; `bag`, `moon` and `search` were drawn to match. On plum they sit on a white tile.
+- **Full colour** (`ColorIcon.tsx`, files in `public/icons`) wherever an icon stands for a thing: header, menu, dock, home facts, morning and evening, search. Microsoft Fluent UI System Icons, MIT licence; `bag`, `cash`, `moon` and `search` were drawn to match. On plum they sit on a white tile.
 - **lucide-react**, one colour, inside buttons and for small actions (arrows, close, ticks, delete), at stroke 1.6 (set in `globals.css`); ticks, plus and minus keep a heavier stroke.
 - No emoji.
