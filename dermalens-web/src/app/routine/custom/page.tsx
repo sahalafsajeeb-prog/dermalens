@@ -89,7 +89,7 @@ function Editor() {
       </div>
 
       {hints.length ? (
-        <ul role="status" className="mt-5 space-y-1.5 rounded-[1.5rem] bg-banner px-6 py-4 text-banner-ink">
+        <ul role="status" className="mt-5 space-y-1.5 rounded-lg bg-banner px-6 py-4 text-banner-ink">
           {hints.map((h) => (
             <li key={h}>{h}</li>
           ))}
@@ -134,8 +134,8 @@ function Column({ slot, steps, onChange }: { slot: Slot; steps: CustomStep[]; on
   const icon = "grid size-12 place-items-center rounded-full hover:bg-sunk disabled:opacity-30";
 
   return (
-    <section aria-labelledby={`${slot}-edit`} className={`rounded-[1.5rem] p-4 sm:p-6 ${morning ? "bg-day" : "bg-dusk"}`}>
-      <h2 id={`${slot}-edit`} className="mb-4 flex items-center gap-2.5 px-2 text-[1.3125rem] font-bold">
+    <section aria-labelledby={`${slot}-edit`} className={`rounded-lg p-4 sm:p-6 ${morning ? "bg-day" : "bg-dusk"}`}>
+      <h2 id={`${slot}-edit`} className="mb-4 flex items-center gap-2.5 px-2 text-[1.3125rem]">
         {morning ? <Sun size={24} strokeWidth={2} aria-hidden /> : <Moon size={24} strokeWidth={2} aria-hidden />}
         {title}
       </h2>
@@ -194,7 +194,7 @@ function Column({ slot, steps, onChange }: { slot: Slot; steps: CustomStep[]; on
                 key={role}
                 type="button"
                 onClick={() => onChange([...steps, { id: newId(), role, name: role === "OTHER" ? "" : ROLE_TITLE[role as StepRole], productId: null }])}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface pr-4 pl-3 text-[0.9375rem] font-semibold hover:bg-tint"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-surface pr-4 pl-3 text-[0.9375rem] font-semibold hover:bg-tint"
               >
                 <Plus size={16} strokeWidth={2.5} aria-hidden />
                 {label}

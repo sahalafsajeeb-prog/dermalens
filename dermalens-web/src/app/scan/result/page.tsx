@@ -34,7 +34,7 @@ export default function ResultPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[120rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
+    <div className="mx-auto max-w-[80rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
       {analysis.status === "processing" ? (
         <Processing
           stage={analysis.stage}
@@ -53,8 +53,8 @@ export default function ResultPage() {
           </PageTitle>
           <ul className="space-y-3">
             {analysis.issues.map((i) => (
-              <li key={i} className="rounded-[1.5rem] bg-surface p-6">
-                <h2 className="text-[1.0625rem] font-semibold">{ISSUE_TEXT[i].title}</h2>
+              <li key={i} className="rounded-lg border border-line bg-surface p-6">
+                <h2 className="text-[1.0625rem]">{ISSUE_TEXT[i].title}</h2>
                 <p className="mt-1 text-[1rem] leading-relaxed text-muted">{ISSUE_TEXT[i].instruction}</p>
               </li>
             ))}
@@ -154,7 +154,7 @@ function Completed({
 
   return (
     <div className={GRID}>
-      <div className="md:sticky md:top-8 md:self-start">
+      <div className="md:sticky md:top-16 md:self-start lg:top-36">
         <ResultPhoto image={image} result={result} showResults={showResults} kind={active} />
         <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3 text-[0.9375rem]">
           <input
@@ -166,10 +166,10 @@ function Completed({
           Show results on photo
         </label>
         <nav aria-label="On this page" className="my-2 flex flex-wrap gap-3">
-          <a href="#suggest-title" className="inline-flex min-h-12 items-center rounded-full bg-sunk px-5 font-semibold hover:bg-line">
+          <a href="#suggest-title" className="inline-flex min-h-12 items-center rounded-md bg-sunk px-5 font-semibold hover:bg-line">
             Recommendations
           </a>
-          <a href="#care-title" className="inline-flex min-h-12 items-center rounded-full bg-sunk px-5 font-semibold hover:bg-line">
+          <a href="#care-title" className="inline-flex min-h-12 items-center rounded-md bg-sunk px-5 font-semibold hover:bg-line">
             Care guidance
           </a>
         </nav>
@@ -185,7 +185,7 @@ function Completed({
           <Tag tone="plain">{ALGORITHM_LABEL}</Tag>
         </div>
 
-        <ul className="rounded-[1.5rem] bg-surface p-2 sm:p-3" role="list">
+        <ul className="rounded-lg border border-line bg-surface p-2 sm:p-3" role="list">
           {result.indicators.map((ind) => (
             <IndicatorRow
               key={ind.kind}
@@ -196,7 +196,7 @@ function Completed({
           ))}
         </ul>
 
-        <details className="group mt-4 rounded-[1.5rem] bg-surface px-7 py-2">
+        <details className="group mt-4 rounded-lg border border-line bg-surface px-7 py-2">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-2 font-semibold [&::-webkit-details-marker]:hidden">
             How this was measured
             <ChevronDown size={18} strokeWidth={2} aria-hidden className="transition-transform duration-200 group-open:rotate-180" />
@@ -276,7 +276,7 @@ function IndicatorRow({
     return (
       <li className="p-4">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-[1.0625rem] font-semibold">{text.title}</h2>
+          <h2 className="text-[1.0625rem]">{text.title}</h2>
           <span className="text-right text-[0.9375rem] text-muted">Not measured</span>
         </div>
         <span aria-hidden className="mt-2.5 block h-2.5 rounded-full border border-dashed border-muted/60" />

@@ -49,7 +49,7 @@ Mirrors SRS FR-01..FR-10 and the Android implementation:
 ## Brand Commitments
 
 - Name: DermaLens. Tagline used in the SRS: "AI-Based Skin Analysis and Skincare Recommendation System".
-- Web design direction (chosen by the project owner, 28 December 2026): dashboard layout with a sidebar, aloe green and sunscreen yellow, rounded type, no purple. It replaces the SRS ivory/forest/sage look on the web only. Still binding from the SRS: avoid generic AI gradients, excessive cards, beauty-filter effects, fake scanning lasers, alarming red heatmaps and fake clinical scores. Real stage-based progress; subtle 180–250 ms functional transitions; respect reduced motion.
+- Web design direction (chosen by the project owner, 31 December 2026, from the Velvetique Beauty reference): dusty rose and plum, a high-contrast serif, still-life photos, links across the top. It replaces the green dashboard of 28 December and its no-purple rule, and the SRS ivory/forest/sage look, on the web only. No shop claims that aren't true here (ratings, discounts, clinical proof). Still binding from the SRS: avoid generic AI gradients, excessive cards, beauty-filter effects, fake scanning lasers, alarming red heatmaps and fake clinical scores. Real stage-based progress; subtle 180–250 ms functional transitions; respect reduced motion.
 - The Android app still uses the original SRS look, so the two differ until it is updated. Voice and rules stay the same.
 
 ## Evidence on Hand

@@ -105,7 +105,7 @@ export default function SignInPage() {
         <Panel className="sm:p-9">
           {step === "email" ? (
             <>
-              <div className="mb-7 grid grid-cols-2 gap-1 rounded-full bg-sunk p-1" role="group" aria-label="Sign in or sign up">
+              <div className="mb-7 grid grid-cols-2 gap-1 rounded-md bg-sunk p-1" role="group" aria-label="Sign in or sign up">
                 {(["in", "up"] as const).map((m) => (
                   <button
                     key={m}
@@ -115,13 +115,13 @@ export default function SignInPage() {
                       setMode(m);
                       setError("");
                     }}
-                    className={`min-h-12 rounded-full font-bold ${mode === m ? "bg-primary text-on-primary" : ""}`}
+                    className={`min-h-12 rounded-md font-bold ${mode === m ? "bg-primary text-on-primary" : ""}`}
                   >
                     {m === "in" ? "Sign in" : "Sign up"}
                   </button>
                 ))}
               </div>
-              <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em]">
+              <h1 className="text-[1.75rem] leading-tight">
                 {mode === "in" ? "Welcome back" : "Create your account"}
               </h1>
               <p className="mt-1.5 mb-6 text-muted">We&rsquo;ll email you a code. No password needed.</p>
@@ -161,7 +161,7 @@ export default function SignInPage() {
             </>
           ) : (
             <>
-              <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em]">Check your email</h1>
+              <h1 className="text-[1.75rem] leading-tight">Check your email</h1>
               <p className="mt-1.5 mb-6 text-muted">
                 Sent to <span className="font-semibold break-words text-ink">{email.trim()}</span>. Enter the code, or open the link if the
                 email has one. Check your spam folder if it isn&rsquo;t there.

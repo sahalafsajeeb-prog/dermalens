@@ -1,15 +1,11 @@
-const DEEP = "#435a22";
-
-/** Wordmark: a leaf in a lens. `onBanner` swaps the two colours for yellow grounds. */
-export function Logo({ onBanner = false }: { onBanner?: boolean }) {
-  const lens = onBanner ? DEEP : "#ffd65c";
-  const leaf = onBanner ? "#ffd65c" : DEEP;
+/** Wordmark: a leaf in a lens, then the name in spaced serif capitals. `light` is for plum grounds. */
+export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2.5 font-extrabold tracking-[-0.02em]">
-      <svg viewBox="0 0 32 32" className="size-[1.5em] shrink-0" aria-hidden>
-        <circle cx="16" cy="16" r="16" fill={lens} />
-        <path d="M8 24C7 13 13 7.500 25 8c.500 11-5 17-17 16z" fill={leaf} />
-        <path d="M8 24 18.500 14" stroke={lens} strokeWidth="2" strokeLinecap="round" />
+    <span className="inline-flex items-center gap-2.5 font-display font-semibold tracking-[0.06em] uppercase">
+      <svg viewBox="0 0 32 32" className={`size-[1.5em] shrink-0 ${light ? "text-side-active" : "text-primary"}`} aria-hidden>
+        <circle cx="16" cy="16" r="14.75" fill="none" stroke="currentColor" strokeWidth="2" />
+        <path d="M9 23.5C8 13.5 13.5 8.5 24 9c.5 10-4.5 15.5-15 14.5z" fill="currentColor" />
+        <path d="M9 23.5 18.5 14" stroke={light ? "var(--color-side)" : "var(--color-surface)"} strokeWidth="1.75" strokeLinecap="round" />
       </svg>
       DermaLens
     </span>

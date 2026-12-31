@@ -4,17 +4,17 @@ import Link from "next/link";
 import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { X } from "lucide-react";
 
-// Shared atoms: pill buttons, white panels on a tinted canvas.
+// Shared atoms: crisp rectangular buttons, white panels with a hairline border.
 
 const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[1rem] font-bold transition-colors duration-200 disabled:cursor-not-allowed";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 text-[1rem] font-semibold transition-colors duration-200 disabled:cursor-not-allowed";
 
 const variants = {
   primary: "bg-primary text-on-primary hover:bg-primary-deep disabled:bg-line disabled:text-muted",
-  secondary: "bg-sunk text-ink hover:bg-line disabled:text-muted",
+  secondary: "border border-primary bg-surface text-primary hover:bg-tint disabled:border-line disabled:text-muted",
   quiet: "text-ink underline decoration-muted hover:decoration-ink px-2",
-  danger: "bg-sunk text-danger hover:bg-line",
-  inverse: "bg-[#ffd65c] text-[#2b2a10] hover:bg-[#ffe28a] disabled:opacity-70",
+  danger: "border border-line bg-surface text-danger hover:border-danger",
+  inverse: "bg-white text-[#3a1a24] hover:bg-[#f3dcdf] disabled:opacity-70",
   onBanner: "border-2 border-banner-ink text-banner-ink hover:bg-banner-ink hover:text-banner",
 } as const;
 
@@ -37,18 +37,18 @@ export function ButtonLink({
 }
 
 export function Page({ children }: { children: ReactNode }) {
-  return <div className="mx-auto max-w-[120rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">{children}</div>;
+  return <div className="mx-auto max-w-[80rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">{children}</div>;
 }
 
 export function Panel({ className = "", ...props }: ComponentProps<"section">) {
-  return <section {...props} className={`rounded-[1.5rem] bg-surface p-6 ${className}`} />;
+  return <section {...props} className={`rounded-lg border border-line bg-surface p-6 ${className}`} />;
 }
 
 export function PageTitle({ children, lead, action }: { children: ReactNode; lead?: ReactNode; action?: ReactNode }) {
   return (
     <header className="mb-7 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
       <div className="max-w-[44rem]">
-        <h1 className="text-[clamp(1.875rem,3.2vw,2.5rem)] leading-[1.1] font-extrabold tracking-[-0.025em]">{children}</h1>
+        <h1 className="text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.1]">{children}</h1>
         {lead ? <p className="mt-2 text-[1.0625rem] leading-relaxed text-muted">{lead}</p> : null}
       </div>
       {action}
@@ -58,14 +58,14 @@ export function PageTitle({ children, lead, action }: { children: ReactNode; lea
 
 export function SectionTitle({ children, id }: { children: ReactNode; id?: string }) {
   return (
-    <h2 id={id} className="text-[1.3125rem] leading-tight font-bold tracking-[-0.01em]">
+    <h2 id={id} className="text-[1.4375rem] leading-tight">
       {children}
     </h2>
   );
 }
 
 export const inputClass =
-  "min-h-13 w-full rounded-2xl border-2 border-line bg-surface px-4 text-[1rem] text-ink aria-invalid:border-danger";
+  "min-h-13 w-full rounded-2xl border border-muted/60 bg-surface px-4 text-[1rem] text-ink aria-invalid:border-danger";
 
 /** Label, control, then a hint or an error (read out through aria-describedby="<id>-note"). */
 export function Field({
@@ -106,7 +106,7 @@ export function Note({ children, className = "" }: { children: ReactNode; classN
 
 export function SampleMark() {
   return (
-    <span className="ml-2 inline-block rounded-full bg-sunk px-2.5 py-0.5 align-middle text-[0.8125rem] font-semibold text-ink">
+    <span className="ml-2 inline-block rounded-md bg-sunk px-2.5 py-0.5 align-middle text-[0.8125rem] font-semibold text-ink">
       Sample entry
     </span>
   );
@@ -115,7 +115,7 @@ export function SampleMark() {
 export function Tag({ children, tone = "sage" }: { children: ReactNode; tone?: "sage" | "plain" }) {
   return (
     <span
-      className={`inline-block rounded-full px-3 py-1 text-[0.8125rem] font-semibold ${
+      className={`inline-block rounded-md px-3 py-1 text-[0.8125rem] font-semibold ${
         tone === "sage" ? "bg-tint text-ink" : "bg-sunk text-ink"
       }`}
     >
@@ -220,8 +220,8 @@ export function Dialog({
   const titleId = labelledBy ?? "dialog-title";
   const placement =
     variant === "sheet"
-      ? "mx-auto mt-auto mb-0 w-full max-w-[40rem] rounded-t-[1.75rem] sm:mb-auto sm:rounded-[1.75rem]"
-      : "m-auto w-[calc(100%-2rem)] max-w-[30rem] rounded-[1.75rem]";
+      ? "mx-auto mt-auto mb-0 w-full max-w-[40rem] rounded-t-[1.75rem] sm:mb-auto sm:rounded-lg"
+      : "m-auto w-[calc(100%-2rem)] max-w-[30rem] rounded-lg";
   return (
     <dialog
       ref={ref}
@@ -230,11 +230,11 @@ export function Dialog({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className={`${placement} max-h-[88vh] overflow-y-auto bg-surface p-0 shadow-[0_18px_48px_-12px_rgb(20_26_12/0.4)]`}
+      className={`${placement} max-h-[88vh] overflow-y-auto bg-surface p-0 shadow-[0_18px_48px_-12px_rgb(42_20_30/0.45)]`}
     >
       <div className="px-7 pt-6 pb-8">
         <div className="mb-4 flex items-start gap-4">
-          <h2 id={titleId} className="flex-1 pt-1.5 text-[1.5rem] leading-tight font-extrabold tracking-[-0.02em]">
+          <h2 id={titleId} className="flex-1 pt-1.5 text-[1.5rem] leading-tight">
             {title}
           </h2>
           <button
@@ -278,7 +278,7 @@ export function ConfirmDialog({
         </Button>
         <Button
           variant="primary"
-          className={destructive ? "bg-[#a3341c] text-white hover:bg-[#842813]" : ""}
+          className={destructive ? "bg-[#a3261c] text-white hover:bg-[#821c14]" : ""}
           onClick={() => {
             onConfirm();
             onClose();

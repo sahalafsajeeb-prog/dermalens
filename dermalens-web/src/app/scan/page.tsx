@@ -28,7 +28,7 @@ export default function ScanPage() {
 
   if (!canScan(settings)) {
     return (
-      <div className="mx-auto max-w-[120rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
+      <div className="mx-auto max-w-[80rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
         <PageTitle lead="Photo analysis is switched off, so the camera isn't used. Your routine and the ingredient guide still work.">
           Photos are off
         </PageTitle>
@@ -45,7 +45,7 @@ export default function ScanPage() {
 
   return (
     <div className="mx-auto max-w-[44rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
-      <h1 className="mb-5 text-center text-[clamp(1.875rem,3.2vw,2.5rem)] leading-[1.1] font-extrabold tracking-[-0.025em]">
+      <h1 className="mb-5 text-center text-[clamp(1.875rem,3.2vw,2.5rem)] leading-[1.1]">
         Scan your face
       </h1>
       <FaceCamera onCapture={onCapture} onFile={onFile} />

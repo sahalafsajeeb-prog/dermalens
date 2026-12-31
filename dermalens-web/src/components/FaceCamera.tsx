@@ -191,7 +191,7 @@ export function FaceCamera({ onCapture, onFile }: { onCapture: (photo: HTMLCanva
 
   return (
     <div>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-[#2a3620] sm:aspect-[4/3]">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-[#4e2539] sm:aspect-[4/3]">
         <video
           ref={videoRef}
           playsInline

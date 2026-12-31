@@ -6,11 +6,17 @@ import { Shell } from "@/components/Shell";
 import "./globals.css";
 
 // Self-hosted, so the app works offline once loaded (TC-09).
-const snPro = localFont({
-  variable: "--font-sn-pro",
+const figtree = localFont({
+  variable: "--font-figtree",
   display: "swap",
-  src: "./fonts/sn-pro-latin.woff2",
-  weight: "200 900",
+  src: "./fonts/figtree-latin.woff2",
+  weight: "300 800",
+});
+const bodoni = localFont({
+  variable: "--font-bodoni",
+  display: "swap",
+  src: "./fonts/bodoni-moda-latin.woff2",
+  weight: "400 700",
 });
 
 // Applies the saved theme before first paint, so dark mode doesn't flash white.
@@ -22,12 +28,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f1f4ea",
+  themeColor: "#8c4251",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${snPro.variable} antialiased`} suppressHydrationWarning>
+    <html lang="en-GB" className={`${figtree.variable} ${bodoni.variable} antialiased`} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <AppProvider>

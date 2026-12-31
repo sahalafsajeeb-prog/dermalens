@@ -1,6 +1,6 @@
 # DermaLens: work progress
 
-Last updated: 30 December 2026
+Last updated: 31 December 2026
 
 DermaLens is an AI-assisted skin observation and skincare routine prototype, built from `DermaLens_Final_One_Week_SRS_and_Claude_Prompt.pdf`. It is local-first and **non-diagnostic**: it never names skin conditions and always points to a clinician for concerns.
 
@@ -36,6 +36,7 @@ There are two apps:
 | 30 Dec 2026 | Scan files now download in the background from the home page and are kept for a day, so the first scan starts sooner (`43aba57`, `67220be`) |
 | 30 Dec 2026 | Added 22 products to the demo store and redesigned the phone dock with a raised scan button in the middle (`9a6df45`) |
 | 30 Dec 2026 | Scan results now cover ten features with bars, and spots are ringed on the photo (`img-rules-0.3-web`) |
+| 31 Dec 2026 | Redesigned the web app from the owner's beauty-site reference: rose and plum, serif headings, photo hero, links across the top, footer |
 
 ---
 
@@ -77,7 +78,7 @@ npm run build; npx next start -p 3001   # production
 **Done:**
 - The analysis and routine rules come from the Android app and use the same catalogue. The web app can also leave out ingredients the person avoids.
 - Guest storage is `localStorage` only (settings, answers, details, opt-in summaries). The photo stays in memory and is dropped when you leave the result.
-- **Design** (redesigned 28 December 2026 from the SkinSense mock-up): aloe green and sunscreen yellow, a dashboard with one colour per module, a side menu that starts closed, real photos (credits in `dermalens-web/public/photos/CREDITS.md`), SN Pro rounded font, Light/Dark/Blush themes, two text sizes. Documented in `dermalens-web/DESIGN.md`. The Android app still has the older ivory look.
+- **Design** (redesigned 31 December 2026 from the Velvetique Beauty reference): dusty rose and plum, Bodoni Moda headings with Figtree text, a photo hero, links across the top, a footer, real photos (credits in `dermalens-web/public/photos/CREDITS.md`), Light/Dark/Aloe themes, two text sizes. Documented in `dermalens-web/DESIGN.md`. The Android app still has the older ivory look.
 - **Automatic face scan:** the camera opens with the Scan page, tracks the face on the device, shows a short hint only if someone is stuck (`src/lib/analysis/guide.ts`), fills the circle green and takes the photo itself. The Scan and Hairstyle pages share this camera (`src/components/FaceCamera.tsx`). Manual capture and upload remain.
 - **Scan result:** the photo in a frame with tooltips, ten features with Low/Moderate/High bars (acne-like spots, pigmentation, pores, texture, oiliness, redness, dark circles, fine lines, skin tone, lips), product recommendations and care guidance. Cut-offs were set on about 25 stock and archive portraits and are not validated. It never names a condition.
 - **Routine** in four steps: last scan (measurements only), suggested routine, own routine editor, email reminders at chosen times. Answers count for more than the scan (`src/lib/plan.ts`).

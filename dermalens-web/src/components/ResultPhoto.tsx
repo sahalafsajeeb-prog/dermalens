@@ -66,14 +66,14 @@ export function ResultPhoto({
   const reading = showResults && shown?.available ? shown : null;
 
   return (
-    // Green moulding, white mount, thin yellow line. Capped by width so percentages line up with the photo.
+    // Plum moulding, white mount, thin rose line. Capped by width so percentages line up with the photo.
     <div
-      className="mx-auto w-full rounded-[1.75rem] bg-[#2a3620] p-2.5 shadow-[0_18px_40px_-18px_rgb(34_43_23/0.55)] sm:p-3"
+      className="mx-auto w-full rounded-lg bg-[#4e2539] p-2.5 shadow-[0_18px_40px_-18px_rgb(78_37_57/0.5)] sm:p-3"
       style={{ maxWidth: `calc(64vh * ${w / h} + 5rem)` }}
     >
-      <div className="rounded-[1.125rem] bg-[#fffdf5] p-3.5 sm:p-6">
-        <figure className="relative w-full rounded-lg outline-2 outline-offset-4 outline-[#ffd65c]" style={{ aspectRatio: `${w} / ${h}` }}>
-          <canvas ref={ref} className="size-full rounded-lg bg-[#e8edda]" aria-label="Your photo" role="img" />
+      <div className="rounded-lg bg-[#fffdfd] p-3.5 sm:p-6">
+        <figure className="relative w-full rounded-lg outline-2 outline-offset-4 outline-[#c98f99]" style={{ aspectRatio: `${w} / ${h}` }}>
+          <canvas ref={ref} className="size-full rounded-lg bg-[#f8eff0]" aria-label="Your photo" role="img" />
       {reading ? (
         <figcaption>
           <ul role="list">
@@ -83,7 +83,7 @@ export function ResultPhoto({
                 <li
                   key={`${b.left}-${b.top}`}
                   aria-hidden
-                  className="absolute -translate-1/2 rounded-full border-2 border-white outline-1 outline-[#222b17]"
+                  className="absolute -translate-1/2 rounded-full border-2 border-white outline-1 outline-[#2a1a21]"
                   style={{ left: `${(((b.left + b.right) / 2 - left) / w) * 100}%`, top: `${(((b.top + b.bottom) / 2 - top) / h) * 100}%`, width: `max(0.875rem, ${(size / w) * 100}%)`, aspectRatio: 1 }}
                 />
               );
@@ -103,7 +103,7 @@ export function ResultPhoto({
                 <li key={id}>
                   <span
                     aria-hidden
-                    className="absolute size-2.5 -translate-1/2 rounded-full border-2 border-white bg-[#222b17]"
+                    className="absolute size-2.5 -translate-1/2 rounded-full border-2 border-white bg-[#2a1a21]"
                     style={{ left: x, top: y }}
                   />
                   <span
@@ -112,7 +112,7 @@ export function ResultPhoto({
                     style={{ left: x, top: `calc(${y} ${forehead ? "-" : "+"} 0.875rem)` }}
                   />
                   <span
-                    className={`absolute rounded-xl bg-white px-2.5 py-1.5 text-center text-[#222b17] ${forehead ? "-translate-y-full" : ""}`}
+                    className={`absolute rounded-xl bg-white px-2.5 py-1.5 text-center text-[#2a1a21] ${forehead ? "-translate-y-full" : ""}`}
                     style={{
                       width: TIP,
                       left: `clamp(0px, ${start}, 100% - ${TIP})`,

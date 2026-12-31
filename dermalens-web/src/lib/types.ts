@@ -391,7 +391,7 @@ export interface HistoryEntry {
   algorithmVersion: string;
 }
 
-export type Theme = "light" | "dark" | "blush";
+export type Theme = "light" | "dark" | "aloe";
 export type TextSize = "normal" | "large";
 
 export interface Settings {

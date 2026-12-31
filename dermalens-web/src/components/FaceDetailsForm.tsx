@@ -124,7 +124,7 @@ function Chip({ label, checked, onChange }: { label: string; checked: boolean; o
   return (
     <label className="cursor-pointer">
       <input type="checkbox" checked={checked} onChange={onChange} className="peer sr-only" />
-      <span className="inline-flex min-h-11 items-center rounded-full bg-sunk px-4 text-[0.9375rem] font-semibold peer-checked:bg-primary peer-checked:text-on-primary peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
+      <span className="inline-flex min-h-11 items-center rounded-md bg-sunk px-4 text-[0.9375rem] font-semibold peer-checked:bg-primary peer-checked:text-on-primary peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
         {label}
       </span>
     </label>

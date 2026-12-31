@@ -1,51 +1,46 @@
 @import "tailwindcss";
 
-/* DermaLens: aloe green and sunscreen yellow on cool white. Rounded, plain, daylight. */
+/* DermaLens: dusty rose and plum on near-white, a high-contrast serif for headings, crisp corners. */
 
 @theme {
-  --color-canvas: #f1f4ea;
+  --color-canvas: #fdfafa;
   --color-surface: #ffffff;
-  --color-sunk: #e8edda;
-  --color-tint: #e3ecce;
-  --color-line: #d5dcc4;
-  --color-ink: #222b17;
-  --color-muted: #566046;
-  --color-primary: #435a22;
-  --color-primary-deep: #34471a;
+  --color-sunk: #f8eff0;
+  --color-tint: #f6e5e7;
+  --color-line: #eadadd;
+  --color-ink: #2a1a21;
+  --color-muted: #6e5862;
+  --color-primary: #9b4958;
+  --color-primary-deep: #7f3846;
   --color-on-primary: #ffffff;
-  --color-banner: #ffd65c;
-  --color-banner-ink: #2b2a10;
-  --color-disc: #ffe9a6;
-  --color-day: #fff0bd;
-  --color-dusk: #dce7ec;
-  --color-hair: #ffc2a6;
-  --color-hair-deep: #ffad89;
-  --color-hair-ink: #43200f;
-  --color-shop: #b5dcea;
-  --color-shop-deep: #9dcfe1;
-  --color-shop-ink: #12303b;
-  --color-leaf: #c5de8c;
-  --color-leaf-deep: #b5d275;
-  --color-leaf-ink: #26330f;
-  --color-chat: #f9c3cd;
-  --color-chat-deep: #f5adba;
-  --color-chat-ink: #471824;
-  --color-side: #2a3620;
-  --color-side-ink: #dce5ca;
-  --color-side-hover: #394829;
-  --color-side-active: #ffd65c;
-  --color-danger: #a3341c;
-  /* Phone dock: one colour per item, and a coral used only for the scan button. */
-  --color-dock: #ffffff;
-  --color-dock-home: #435a22;
-  --color-dock-routine: #8a5200;
-  --color-dock-scan: #d9482b;
-  --color-dock-scan-deep: #ad3318;
-  --color-dock-scan-ink: #b0361b;
-  --color-dock-hair: #96345a;
-  --color-dock-shop: #1a6079;
+  /* Notices and highlighted panels. */
+  --color-banner: #f3dcdf;
+  --color-banner-ink: #3a1a24;
+  /* The solid rose panel, with white text. */
+  --color-rose: #9c5a67;
+  --color-day: #fbf1e9;
+  --color-dusk: #f0e8ef;
+  /* Tiles that hold a hairstyle photo. */
+  --color-hair: #f6e5e7;
+  --color-hair-deep: #ebcacf;
+  --color-hair-ink: #3a1a24;
+  /* Plum: footer, menu and picture frames. */
+  --color-side: #4e2539;
+  --color-side-ink: #eedfe6;
+  --color-side-hover: #653349;
+  --color-side-active: #f3dcdf;
+  --color-side-active-ink: #3a1a24;
+  --color-notice: #8c4251;
+  --color-danger: #a3261c;
 
-  --font-sans: var(--font-sn-pro), "Nunito", ui-rounded, "Segoe UI", sans-serif;
+  --font-sans: var(--font-figtree), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;
+
+  /* Crisp corners everywhere. Only round controls and avatars are circles. */
+  --radius-md: 0.25rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.375rem;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -56,63 +51,54 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #161b10;
-  --color-surface: #212819;
-  --color-sunk: #2d3622;
-  --color-tint: #323f22;
-  --color-line: #414c33;
-  --color-ink: #f0f4e6;
-  --color-muted: #b4be9f;
-  --color-primary: #c3da8e;
-  --color-primary-deep: #d6e8ac;
-  --color-on-primary: #1a210e;
-  --color-banner: #4b431a;
-  --color-banner-ink: #fff3c9;
-  --color-disc: #746629;
-  --color-day: #38341c;
-  --color-dusk: #26323a;
-  --color-hair: #cf8f72;
-  --color-hair-deep: #dda488;
-  --color-hair-ink: #2a1409;
-  --color-shop: #1f4552;
-  --color-shop-deep: #295868;
-  --color-shop-ink: #daf0f8;
-  --color-leaf: #3f5220;
-  --color-leaf-deep: #4e652a;
-  --color-leaf-ink: #eaf6cd;
-  --color-chat: #5b2b38;
-  --color-chat-deep: #703847;
-  --color-chat-ink: #ffe0e6;
-  --color-side: #0f130a;
-  --color-side-hover: #232b18;
-  --color-danger: #ffa28c;
-  --color-dock: #212819;
-  --color-dock-home: #c3da8e;
-  --color-dock-routine: #f3c565;
-  --color-dock-scan-ink: #ffa28c;
-  --color-dock-hair: #f5adc6;
-  --color-dock-shop: #9dcfe1;
+  --color-canvas: #1a1116;
+  --color-surface: #251920;
+  --color-sunk: #33232c;
+  --color-tint: #452c37;
+  --color-line: #4c3742;
+  --color-ink: #f8edf0;
+  --color-muted: #c9b2bb;
+  --color-primary: #ebabb6;
+  --color-primary-deep: #f5c8cf;
+  --color-on-primary: #32131d;
+  --color-banner: #4a2c37;
+  --color-banner-ink: #fbe6ea;
+  --color-rose: #743c49;
+  --color-day: #35281f;
+  --color-dusk: #2d2432;
+  --color-hair: #38262f;
+  --color-hair-deep: #5a3643;
+  --color-hair-ink: #fbe6ea;
+  --color-side: #130b10;
+  --color-side-hover: #33232c;
+  --color-notice: #5c2c38;
+  --color-danger: #ffa195;
 }
 
-:root[data-theme="blush"] {
-  --color-canvas: #fbf1ee;
-  --color-sunk: #f7e3dc;
-  --color-tint: #f9ddd3;
-  --color-line: #ebd0c7;
-  --color-ink: #38201b;
-  --color-muted: #75524a;
-  --color-primary: #94402f;
-  --color-primary-deep: #773224;
-  --color-banner: #f9bda9;
-  --color-banner-ink: #38201b;
-  --color-disc: #ffdccf;
-  --color-day: #ffe9c7;
-  --color-dusk: #e6e4ea;
-  --color-side: #54271f;
-  --color-side-ink: #f6ddd5;
-  --color-side-hover: #6b362c;
-  --color-side-active: #f9bda9;
-  --color-dock-home: #94402f;
+/* The earlier green look, for people who prefer it. */
+:root[data-theme="aloe"] {
+  --color-canvas: #f9faf5;
+  --color-sunk: #eef2e4;
+  --color-tint: #e3ecce;
+  --color-line: #d9e0ca;
+  --color-ink: #222b17;
+  --color-muted: #566046;
+  --color-primary: #4a6326;
+  --color-primary-deep: #37491b;
+  --color-banner: #e6edd3;
+  --color-banner-ink: #263311;
+  --color-rose: #56703a;
+  --color-day: #fbf5df;
+  --color-dusk: #e6edef;
+  --color-hair: #e6edd3;
+  --color-hair-deep: #cbdba6;
+  --color-hair-ink: #263311;
+  --color-side: #2a3620;
+  --color-side-ink: #dce5ca;
+  --color-side-hover: #394829;
+  --color-side-active: #e6edd3;
+  --color-side-active-ink: #263311;
+  --color-notice: #435a22;
 }
 
 /* Every size is in rem, so this scales the whole interface. */
@@ -123,6 +109,8 @@ html {
   background: var(--color-canvas);
   color: var(--color-ink);
   -webkit-text-size-adjust: 100%;
+  /* Clears the sticky header when a link jumps to a section. */
+  scroll-padding-top: 4rem;
 }
 
 body {
@@ -143,6 +131,11 @@ h3 {
   text-wrap: balance;
 }
 
+/* Matches the thin outline icons of the headings; small ticks keep their weight. */
+.lucide:not(.lucide-check, .lucide-plus, .lucide-minus) {
+  stroke-width: 1.6;
+}
+
 p {
   text-wrap: pretty;
 }
@@ -157,8 +150,34 @@ a {
   outline-offset: 3px;
 }
 
+@media (min-width: 64rem) {
+  html {
+    scroll-padding-top: 8.5rem;
+  }
+}
+
+.bg-side :focus-visible,
+.bg-rose :focus-visible,
+.bg-notice:focus-visible {
+  outline-color: #ffffff;
+}
+.bg-notice:focus-visible {
+  outline-offset: -5px;
+}
+
 /* In the base layer, so utilities like font-bold still win. */
 @layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+  /* The face thins its hairlines at large sizes; the small-size cut keeps every stroke readable. */
+  .font-display,
+  h1,
+  h2 {
+    font-variation-settings: "opsz" 11;
+  }
   input,
   button,
   select,
@@ -177,7 +196,7 @@ dialog {
   color: var(--color-ink);
 }
 dialog::backdrop {
-  background: rgb(20 26 12 / 0.45);
+  background: rgb(42 20 30 / 0.5);
 }
 
 dialog[open] {

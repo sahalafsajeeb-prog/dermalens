@@ -84,7 +84,7 @@ export function StepList({
                           key={i}
                           type="button"
                           onClick={() => onIngredient(i)}
-                          className="min-h-10 rounded-full bg-surface px-3.5 text-[0.875rem] font-semibold hover:bg-primary hover:text-on-primary"
+                          className="min-h-10 rounded-md bg-surface px-3.5 text-[0.875rem] font-semibold hover:bg-primary hover:text-on-primary"
                         >
                           {INGREDIENTS_BY_ID[i]?.name ?? i}
                         </button>

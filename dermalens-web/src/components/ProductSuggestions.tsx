@@ -21,7 +21,7 @@ export function ProductSuggestions({ result }: { result: AnalysisResult }) {
         </Link>
       </div>
       {items.length ? (
-        <ul className="mt-2 divide-y divide-line rounded-[1.5rem] bg-surface px-5">
+        <ul className="mt-2 divide-y divide-line rounded-lg border border-line bg-surface px-5">
           {items.map(({ product, reason }) => (
             <li key={product.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
               <Link href={`/store/${product.id}`} className="flex min-w-[15rem] flex-1 items-center gap-4 hover:underline">

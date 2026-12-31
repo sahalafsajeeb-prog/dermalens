@@ -44,11 +44,11 @@ export default function WelcomePage() {
         className="flex flex-col overflow-hidden bg-banner px-6 pt-8 text-banner-ink sm:px-12 lg:sticky lg:top-0 lg:h-dvh lg:pt-12"
       >
         <p className="text-[1.375rem]">
-          <Logo onBanner />
+          <Logo />
         </p>
         <h1
           id="welcome-title"
-          className="mt-8 max-w-[15ch] text-[clamp(2.25rem,4.6vw,4rem)] leading-[1.05] font-extrabold tracking-[-0.03em] lg:mt-12"
+          className="mt-8 max-w-[15ch] text-[clamp(2.25rem,4.6vw,4rem)] leading-[1.05] font-bold tracking-[-0.03em] lg:mt-12"
         >
           Gentle skincare guidance, worked out on your device.
         </h1>
@@ -67,7 +67,7 @@ export default function WelcomePage() {
           ))}
         </dl>
 
-        <fieldset className="mt-8 max-w-[36rem] rounded-[1.5rem] bg-surface px-5 py-3">
+        <fieldset className="mt-8 max-w-[36rem] rounded-lg border border-line bg-surface px-5 py-3">
           <legend className="sr-only">Confirm before using photos</legend>
           <Tick checked={adult} onChange={setAdult} label="I am 18 or older" />
           <Tick

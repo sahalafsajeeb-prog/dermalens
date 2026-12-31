@@ -15,15 +15,15 @@ Constraints: SRS §05 screen treatments; no gradients, no scan animation, no red
 
 ## Direction contract
 
-THESIS: The bathroom shelf in daylight: today's routine stands on a shelf and gets ticked off. It refuses the category default of a purple "AI skin score" dashboard.
+THESIS: A beauty house's site used as a tool: the hero sells one action, scanning. It refuses the shop claims such sites lean on.
 
-OWN-WORLD: Aloe green (#435A22, sidebar #2A3620) and sunscreen yellow (#FFD65C) on cool white (#F1F4EA), white borderless panels, pill buttons, SN Pro rounded type, real photos of unbranded products.
+OWN-WORLD: Dusty rose (#9B4958) and plum (#4E2539) on near-white, Bodoni Moda over Figtree, hairline borders, crisp corners, still-life photos.
 
-STORY: The visitor sees which steps are left today, scans or answers five questions, and reads plain observations with limits stated.
+STORY: The visitor scans or answers five questions, sees today's steps, and reads plain observations with limits stated.
 
-FIRST VIEWPORT: Side menu closed; the yellow scan tile with a real portrait is largest, today's routine with step photos beside it; then one coloured tile per module, each showing real content. Real photos only, no drawings (owner, 29 December 2026).
+FIRST VIEWPORT: Full-width oil-drop photo with the headline and Scan face on the left; a white strip of four true facts overlaps its lower edge.
 
-FORM: Layout pinned by the owner's mock-up. seed: none (pinned): "Redesign the entire ui in this screenshot but don't not use purple colour, instead use a non ai looking colour also font should be professional and round".
+FORM: Layout pinned by the owner's reference image. seed: none (pinned): "use this image as reference for the interface and make it more professional".
 
 FINISH: "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"
 Open decisions: none.

@@ -67,7 +67,7 @@ export function FaceGuide({ ready, progress, message, done }: { ready: boolean; 
         role="status"
         className={
           message
-            ? "absolute inset-x-0 bottom-4 mx-auto w-fit rounded-full bg-white px-5 py-2 text-[1rem] leading-snug font-semibold text-[#222b17]"
+            ? "absolute inset-x-0 bottom-4 mx-auto w-fit rounded-full bg-white px-5 py-2 text-[1rem] leading-snug font-semibold text-[#2a1a21]"
             : "sr-only"
         }
       >

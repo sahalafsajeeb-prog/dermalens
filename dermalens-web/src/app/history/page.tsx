@@ -56,7 +56,7 @@ export default function HistoryPage() {
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
           <ul className="space-y-5">
             {history.map((e) => (
-              <li key={e.id} className="relative rounded-[1.5rem] bg-surface p-6">
+              <li key={e.id} className="relative rounded-lg border border-line bg-surface p-6">
                 <h2 className="pr-14">
                   <time dateTime={new Date(e.timestamp).toISOString()} className="tabular">
                     <span className="font-bold">{fmtDate.format(e.timestamp)}</span>{" "}
@@ -89,7 +89,7 @@ export default function HistoryPage() {
               </li>
             ))}
           </ul>
-          <aside aria-labelledby="compare" className="rounded-[1.5rem] bg-tint p-6">
+          <aside aria-labelledby="compare" className="rounded-lg bg-tint p-6">
             <SectionTitle id="compare">Comparing dates</SectionTitle>
             <p className="mt-2 leading-relaxed">
               These values are uncalibrated. Light, camera and make-up all change them, so a different result on another

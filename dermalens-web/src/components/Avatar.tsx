@@ -3,7 +3,7 @@ import { UserRound } from "lucide-react";
 /** Profile photo, or the first letter of the name, or a plain icon. */
 export function Avatar({ url, name, className = "" }: { url: string | null; name: string; className?: string }) {
   return (
-    <span className={`grid shrink-0 place-items-center overflow-hidden rounded-full bg-[#ffd65c] font-extrabold text-[#2b2a10] ${className}`}>
+    <span className={`grid shrink-0 place-items-center overflow-hidden rounded-full bg-banner font-bold text-banner-ink ${className}`}>
       {url ? (
         // A private blob URL: next/image can't optimise it.
         // eslint-disable-next-line @next/next/no-img-element

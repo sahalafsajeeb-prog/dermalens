@@ -64,7 +64,7 @@ export default function AskPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[120rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
+    <div className="mx-auto max-w-[80rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
       <div className="grid gap-12 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-16">
         <div>
           <PageTitle lead="General questions about ingredients, product types and routines, answered by Google Gemini. It won't diagnose or name skin conditions.">
@@ -74,7 +74,7 @@ export default function AskPage() {
           {log.length > 0 ? (
             <ol aria-live="polite" className="mb-6 space-y-3">
               {log.map((e) => (
-                <li key={e.id} className="fade-in rounded-[1.5rem] bg-surface p-6">
+                <li key={e.id} className="fade-in rounded-lg border border-line bg-surface p-6">
                   <p className="font-bold text-[1.3rem] leading-snug">{e.question}</p>
                   {e.pending ? (
                     <p className="mt-3 text-[1rem] text-muted">Asking Gemini…</p>
@@ -127,7 +127,7 @@ export default function AskPage() {
                 maxLength={600}
                 rows={3}
                 placeholder="e.g. Can I use vitamin C and niacinamide together?"
-                className="w-full resize-y rounded-[1.5rem] bg-surface px-5 py-4 pr-16 text-[1rem] leading-relaxed placeholder:text-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="w-full resize-y rounded-lg border border-line bg-surface px-5 py-4 pr-16 text-[1rem] leading-relaxed placeholder:text-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
               />
               <button
                 type="submit"
@@ -159,7 +159,7 @@ export default function AskPage() {
           {log.length === 0 ? (
             <div className="mt-8">
               <p className="mb-2 px-1 text-[0.9375rem] text-muted">Try one of these</p>
-              <ul className="rounded-[1.5rem] bg-surface p-2">
+              <ul className="rounded-lg border border-line bg-surface p-2">
                 {SUGGESTIONS.map((s) => (
                   <li key={s}>
                     <button
@@ -182,7 +182,7 @@ export default function AskPage() {
         </div>
 
         <aside aria-labelledby="ask-privacy" className="md:pt-3">
-          <div className="rounded-[1.5rem] bg-tint px-6 py-5">
+          <div className="rounded-lg bg-tint px-6 py-5">
             <h2 id="ask-privacy" className="font-semibold">
               This feature goes online
             </h2>

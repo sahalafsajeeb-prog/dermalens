@@ -45,7 +45,7 @@ export default function AnswersPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-[120rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
+    <div className="mx-auto max-w-[80rem] px-4 pt-7 pb-12 sm:px-8 lg:pt-9">
       <Link href="/routine" className="-ml-2 mb-6 inline-flex min-h-12 items-center gap-2 px-2 text-[0.9375rem] text-muted hover:text-ink">
         <ArrowLeft size={18} strokeWidth={2} aria-hidden />
         Routine
@@ -63,7 +63,7 @@ export default function AnswersPage() {
         className="max-w-[44rem]"
       >
         {questions.map((q, qi) => (
-          <fieldset key={q.key} className="mb-5 rounded-[1.5rem] bg-surface p-5 sm:p-7">
+          <fieldset key={q.key} className="mb-5 rounded-lg border border-line bg-surface p-5 sm:p-7">
             <legend className="float-left mb-3 flex w-full gap-3 px-3.5 text-[1.25rem] leading-snug font-bold">
               <span aria-hidden className="tabular text-primary">
                 {qi + 1}

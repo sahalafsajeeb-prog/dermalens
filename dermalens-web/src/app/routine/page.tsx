@@ -43,7 +43,7 @@ export default function RoutinePage() {
         title="Your daily routine"
         action={
           plan ? (
-            <div role="radiogroup" aria-label="Routine in use" className="inline-flex rounded-full bg-sunk p-1">
+            <div role="radiogroup" aria-label="Routine in use" className="inline-flex rounded-md bg-sunk p-1">
               {(
                 [
                   [false, "Suggested"],
@@ -56,7 +56,7 @@ export default function RoutinePage() {
                   role="radio"
                   aria-checked={own === value}
                   onClick={() => use(value)}
-                  className={`min-h-11 rounded-full px-5 text-[0.9375rem] font-semibold transition-colors duration-200 ${
+                  className={`min-h-11 rounded-md px-5 text-[0.9375rem] font-semibold transition-colors duration-200 ${
                     own === value ? "bg-primary text-on-primary" : "text-muted hover:text-ink"
                   }`}
                 >
@@ -68,7 +68,7 @@ export default function RoutinePage() {
         }
       >
         <div className="grid items-start gap-5 md:grid-cols-2">
-          <section aria-labelledby="am-title" className="rounded-[1.5rem] bg-day p-6">
+          <section aria-labelledby="am-title" className="rounded-lg bg-day p-6">
             <div className="mb-6 flex items-center gap-2.5">
               <Sun size={24} strokeWidth={2} aria-hidden />
               <h3 id="am-title" className="text-[1.1875rem] font-bold">
@@ -77,7 +77,7 @@ export default function RoutinePage() {
             </div>
             <StepList steps={routine.morning} period="am" detailed onIngredient={setIngredient} />
           </section>
-          <section aria-labelledby="pm-title" className="rounded-[1.5rem] bg-dusk p-6">
+          <section aria-labelledby="pm-title" className="rounded-lg bg-dusk p-6">
             <div className="mb-6 flex items-center gap-2.5">
               <Moon size={24} strokeWidth={2} aria-hidden />
               <h3 id="pm-title" className="text-[1.1875rem] font-bold">
@@ -87,7 +87,7 @@ export default function RoutinePage() {
             <StepList steps={routine.evening} period="pm" detailed onIngredient={setIngredient} />
           </section>
         </div>
-        <details className="group mt-4 rounded-[1.5rem] bg-surface px-6 py-2">
+        <details className="group mt-4 rounded-lg border border-line bg-surface px-6 py-2">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
             Good to know before you start
             <ChevronDown size={18} strokeWidth={2} aria-hidden className="transition-transform duration-200 group-open:rotate-180" />
@@ -132,7 +132,7 @@ function Part({ n, id, title, action, children }: { n: number; id: string; title
     <section id={id} aria-labelledby={`${id}-title`} className="mt-10 scroll-mt-6 first-of-type:mt-0">
       <div className="mb-4 flex min-h-12 flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span aria-hidden className="tabular grid size-9 shrink-0 place-items-center rounded-full bg-banner font-extrabold text-banner-ink">
+          <span aria-hidden className="tabular grid size-9 shrink-0 place-items-center rounded-full bg-banner font-bold text-banner-ink">
             {n}
           </span>
           <SectionTitle id={`${id}-title`}>{title}</SectionTitle>

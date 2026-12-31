@@ -45,7 +45,7 @@ export default function StorePage() {
               role="radio"
               aria-checked={type === t.id}
               onClick={() => setType(t.id)}
-              className={`min-h-12 rounded-full px-5 text-[0.9375rem] font-semibold transition-colors duration-200 ${
+              className={`min-h-12 rounded-md px-5 text-[0.9375rem] font-semibold transition-colors duration-200 ${
                 type === t.id ? "bg-primary text-on-primary" : "bg-sunk hover:bg-line"
               }`}
             >
@@ -61,7 +61,7 @@ export default function StorePage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search products or brands"
-            className="min-h-12 w-full rounded-full bg-surface pr-5 pl-11 placeholder:text-muted"
+            className="min-h-12 w-full rounded-md border border-line bg-surface pr-5 pl-11 placeholder:text-muted"
           />
         </label>
       </div>
@@ -75,13 +75,13 @@ export default function StorePage() {
       {shown.length ? (
         <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
           {shown.map((p, i) => (
-            <li key={p.id} className="flex flex-col rounded-[1.5rem] bg-surface p-3 sm:p-4">
+            <li key={p.id} className="flex flex-col rounded-lg border border-line bg-surface p-3 text-center sm:p-4">
               <Link href={`/store/${p.id}`} className="group flex-1">
                 <ProductPhoto product={p} className="aspect-square" eager={i < 4} />
                 <span className="mt-3 block text-[0.875rem] text-muted">{p.brand}</span>
                 <span className="block leading-snug font-bold group-hover:underline">{p.name}</span>
               </Link>
-              <span className="tabular mt-2 text-[1.125rem] font-extrabold">{rupees(p.price)}</span>
+              <span className="tabular mt-2 text-[1.125rem] font-bold text-primary">{rupees(p.price)}</span>
               <AddToBag product={p} className="mt-3 w-full !px-2" />
             </li>
           ))}

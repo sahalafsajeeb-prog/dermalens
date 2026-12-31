@@ -15,9 +15,9 @@ import { UPLOADS } from "@/lib/realistic";
 
 // Swatches show each theme's own colours, so they can't use the live tokens.
 const THEMES: { id: Theme; label: string; canvas: string; side: string; banner: string }[] = [
-  { id: "light", label: "Light", canvas: "#f1f4ea", side: "#2a3620", banner: "#ffd65c" },
-  { id: "dark", label: "Dark", canvas: "#212819", side: "#0f130a", banner: "#c3da8e" },
-  { id: "blush", label: "Blush", canvas: "#fbf1ee", side: "#54271f", banner: "#f9bda9" },
+  { id: "light", label: "Light", canvas: "#fdfafa", side: "#4e2539", banner: "#9b4958" },
+  { id: "dark", label: "Dark", canvas: "#251920", side: "#130b10", banner: "#ebabb6" },
+  { id: "aloe", label: "Aloe", canvas: "#f9faf5", side: "#2a3620", banner: "#4a6326" },
 ];
 const SIZES: { id: TextSize; label: string; sample: string }[] = [
   { id: "normal", label: "Normal", sample: "text-[1rem]" },
@@ -90,7 +90,7 @@ export default function SettingsPage() {
           </fieldset>
           <fieldset className="mt-6">
             <legend className="mb-2 font-semibold">Text size</legend>
-            <div className="grid grid-cols-2 gap-1 rounded-full bg-sunk p-1">
+            <div className="grid grid-cols-2 gap-1 rounded-md bg-sunk p-1">
               {SIZES.map((s) => (
                 <label key={s.id} className="cursor-pointer">
                   <input
@@ -100,7 +100,7 @@ export default function SettingsPage() {
                     checked={settings.textSize === s.id}
                     onChange={() => updateSettings({ textSize: s.id })}
                   />
-                  <span className="flex min-h-12 items-center justify-center gap-2 rounded-full font-semibold peer-checked:bg-primary peer-checked:text-on-primary peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
+                  <span className="flex min-h-12 items-center justify-center gap-2 rounded-md font-semibold peer-checked:bg-primary peer-checked:text-on-primary peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
                     <span aria-hidden className={s.sample}>
                       A
                     </span>

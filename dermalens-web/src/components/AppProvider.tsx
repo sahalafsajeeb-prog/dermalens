@@ -122,7 +122,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Hydrate from storage once, on the client.
     /* eslint-disable react-hooks/set-state-in-effect */
-    setSettings({ ...DEFAULT_SETTINGS, ...(read<Settings>(KEYS.settings) ?? {}) });
+    const stored = { ...DEFAULT_SETTINGS, ...(read<Settings>(KEYS.settings) ?? {}) };
+    // The old Blush theme is gone; the light theme is now the rose one.
+    setSettings(["light", "dark", "aloe"].includes(stored.theme) ? stored : { ...stored, theme: "light" });
     setPreferences(read<Preferences>(KEYS.preferences));
     setHistory(read<HistoryEntry[]>(KEYS.history) ?? []);
     setDetails(parseDetails(read(KEYS.details)) ?? EMPTY_DETAILS);

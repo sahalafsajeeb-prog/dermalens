@@ -27,11 +27,11 @@ export function ProductDetail({ product: p }: { product: Product }) {
     <Page>
       <StoreBar back={{ href: "/store", label: "Store" }} />
       <div className="grid gap-8 md:grid-cols-2 md:gap-12">
-        <ProductPhoto product={p} className="aspect-square w-full max-w-[34rem] !rounded-[1.75rem] !p-6" eager />
+        <ProductPhoto product={p} className="aspect-square w-full max-w-[34rem] !rounded-lg !p-6" eager />
         <div>
           <p className="text-[1.0625rem] font-semibold text-muted">{p.brand}</p>
-          <h1 className="mt-1 text-[clamp(1.75rem,3vw,2.375rem)] leading-[1.12] font-extrabold tracking-[-0.025em]">{p.name}</h1>
-          <p className="tabular mt-4 text-[1.75rem] leading-none font-extrabold">
+          <h1 className="mt-1 text-[clamp(1.75rem,3vw,2.375rem)] leading-[1.12]">{p.name}</h1>
+          <p className="tabular mt-4 text-[1.75rem] leading-none font-bold">
             {rupees(p.price)} <span className="text-[0.9375rem] font-normal text-muted">demo price</span>
           </p>
           <p className="mt-5 max-w-[56ch] text-[1.0625rem] leading-relaxed">{p.about}</p>
@@ -75,7 +75,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
                     key={id}
                     type="button"
                     onClick={() => setOpen(id)}
-                    className="min-h-11 rounded-full bg-sunk px-4 text-[0.9375rem] font-semibold hover:bg-primary hover:text-on-primary"
+                    className="min-h-11 rounded-md bg-sunk px-4 text-[0.9375rem] font-semibold hover:bg-primary hover:text-on-primary"
                   >
                     {INGREDIENTS_BY_ID[id]?.name ?? id}
                   </button>

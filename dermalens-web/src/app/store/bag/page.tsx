@@ -20,11 +20,11 @@ export default function BagPage() {
     <Page>
       <StoreBar back={{ href: "/store", label: "Store" }} />
       {placed && !lines.length ? (
-        <div role="status" className="fade-in mb-10 rounded-[1.5rem] bg-tint p-7">
+        <div role="status" className="fade-in mb-10 rounded-lg bg-tint p-7">
           <span className="grid size-12 place-items-center rounded-full bg-primary text-on-primary">
             <Check size={26} strokeWidth={3} aria-hidden />
           </span>
-          <h1 className="mt-4 text-[1.75rem] leading-tight font-extrabold">Demo order placed</h1>
+          <h1 className="mt-4 text-[1.75rem] leading-tight">Demo order placed</h1>
           <p className="mt-2 leading-relaxed">No money was taken and nothing will be delivered. It is saved in this browser only.</p>
           <ButtonLink href="/store" className="mt-5">
             Keep browsing
@@ -36,7 +36,7 @@ export default function BagPage() {
 
       {lines.length ? (
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
-          <ul className="divide-y divide-line rounded-[1.5rem] bg-surface px-5">
+          <ul className="divide-y divide-line rounded-lg border border-line bg-surface px-5">
             {lines.map(({ product: p, quantity }) => (
               <li key={p.id} className="flex flex-wrap items-center gap-4 py-4">
                 <Link href={`/store/${p.id}`} className="flex min-w-[14rem] flex-1 items-center gap-4 hover:underline">
@@ -52,7 +52,7 @@ export default function BagPage() {
             ))}
           </ul>
           <Panel aria-label="Order total">
-            <p className="flex items-baseline justify-between gap-4 text-[1.25rem] font-extrabold">
+            <p className="flex items-baseline justify-between gap-4 text-[1.25rem] font-bold">
               Total <span className="tabular">{rupees(bagTotal(bag))}</span>
             </p>
             <Button
@@ -80,7 +80,7 @@ export default function BagPage() {
       {orders.length ? (
         <section aria-labelledby="orders-title" className="mt-12">
           <SectionTitle id="orders-title">Demo orders</SectionTitle>
-          <ul className="mt-4 divide-y divide-line rounded-[1.5rem] bg-surface px-6">
+          <ul className="mt-4 divide-y divide-line rounded-lg border border-line bg-surface px-6">
             {orders.map((o) => (
               <li key={o.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
                 <span>

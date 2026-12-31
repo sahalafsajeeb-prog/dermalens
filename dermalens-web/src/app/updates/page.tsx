@@ -119,7 +119,7 @@ export default function UpdatesPage() {
           ) : null}
         </div>
         <aside className="space-y-5">
-          <section aria-labelledby="next-title" className="rounded-[1.5rem] bg-tint p-6">
+          <section aria-labelledby="next-title" className="rounded-lg bg-tint p-6">
             <SectionTitle id="next-title">Next check-in</SectionTitle>
             <p className="mt-2 leading-relaxed">
               Day {next}, on {show(addDays(start, next))}.

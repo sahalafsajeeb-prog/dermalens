@@ -33,7 +33,7 @@ export default function ProfilePage() {
               </Button>
             </Panel>
           ) : (
-            <section aria-labelledby="guest-title" className="rounded-[1.5rem] bg-banner p-6 text-banner-ink">
+            <section aria-labelledby="guest-title" className="rounded-lg bg-banner p-6 text-banner-ink">
               <SectionTitle id="guest-title">{status === "off" ? "You’re using this as a guest" : "Keep this on every device"}</SectionTitle>
               <p className="mt-2 leading-relaxed">
                 {status === "off"

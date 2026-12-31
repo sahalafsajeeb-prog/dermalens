@@ -172,7 +172,7 @@ export default function HairstylePage() {
                     setScanning(false);
                     save({ shape: s });
                   }}
-                  className="w-full rounded-[1.25rem] bg-hair px-2 pt-4 pb-3 text-center font-bold text-hair-ink transition-colors duration-200 hover:bg-hair-deep"
+                  className="w-full rounded-lg bg-hair px-2 pt-4 pb-3 text-center font-bold text-hair-ink transition-colors duration-200 hover:bg-hair-deep"
                 >
                   <ShapeOutline shape={s} />
                   {SHAPE_TEXT[s].name}
@@ -190,7 +190,7 @@ export default function HairstylePage() {
 function Framed({ caption, children }: { caption: string; children: ReactNode }) {
   return (
     <figure>
-      <div className="rounded-[1.25rem] bg-[#2a3620] p-2 shadow-[0_14px_28px_-14px_rgb(34_43_23_/_0.55)] sm:p-3">
+      <div className="rounded-lg bg-[#4e2539] p-2 shadow-[0_14px_28px_-14px_rgb(78_37_57_/_0.5)] sm:p-3">
         <div className="overflow-hidden rounded-xl border-6 border-white sm:border-10">{children}</div>
       </div>
       <figcaption className="mt-3 text-center font-semibold">{caption}</figcaption>
@@ -290,7 +290,7 @@ function Results({ hair, shot, save, onScan }: { hair: HairChoices; shot: Shot |
 
         <div className="min-w-0">
           <Panel aria-labelledby="style-title">
-            <h2 id="style-title" aria-live="polite" className="text-[1.625rem] leading-tight font-extrabold tracking-[-0.02em]">
+            <h2 id="style-title" aria-live="polite" className="text-[1.625rem] leading-tight">
               {style.name}
             </h2>
             <p className="mt-2 text-[1.0625rem] leading-relaxed">{reason ?? `Fits your hair, though it isn't a usual pick for a ${SHAPE_TEXT[hair.shape].name.toLowerCase()} face.`}</p>
@@ -374,18 +374,18 @@ function Results({ hair, shot, save, onScan }: { hair: HairChoices; shot: Shot |
                     setPicked(m.style.id);
                     top.current?.scrollIntoView({ block: "start" });
                   }}
-                  className={`relative flex size-full flex-col rounded-[1.5rem] p-2.5 pb-4 text-center text-hair-ink transition-colors duration-200 ${
+                  className={`relative flex size-full flex-col rounded-lg p-2.5 pb-4 text-center text-hair-ink transition-colors duration-200 ${
                     on ? "bg-hair-deep" : "bg-hair hover:bg-hair-deep"
                   }`}
                 >
                   <StylePicture id={m.style.id} own={picture(m.style.id)} waiting={Boolean(shot)} alt="" className="aspect-[4/5] w-full rounded-2xl object-cover" />
                   <span className="mt-3 leading-snug font-bold">{m.style.name}</span>
                   {on ? (
-                    <span className="absolute top-4.5 right-4.5 grid size-9 place-items-center rounded-full bg-[#435a22] text-white">
+                    <span className="absolute top-4.5 right-4.5 grid size-9 place-items-center rounded-full bg-primary text-on-primary">
                       <Check size={18} strokeWidth={3} aria-hidden />
                     </span>
                   ) : hair.saved.includes(m.style.id) ? (
-                    <Heart size={20} strokeWidth={2} fill="currentColor" aria-label="Saved" className="absolute top-4.5 right-4.5 box-content rounded-full bg-white p-2 text-[#a3341c]" />
+                    <Heart size={20} strokeWidth={2} fill="currentColor" aria-label="Saved" className="absolute top-4.5 right-4.5 box-content rounded-full bg-white p-2 text-[#9b4958]" />
                   ) : null}
                 </button>
               </li>
@@ -482,7 +482,7 @@ function Chips<T extends string | null>({ label, value, options, onChange, note 
             role="radio"
             aria-checked={v === value}
             onClick={() => onChange(v)}
-            className={`min-h-12 rounded-full px-5 font-semibold transition-colors duration-200 ${v === value ? "bg-primary text-on-primary" : "bg-surface hover:bg-tint"}`}
+            className={`min-h-12 rounded-md px-5 font-semibold transition-colors duration-200 ${v === value ? "bg-primary text-on-primary" : "bg-surface hover:bg-tint"}`}
           >
             {text}
           </button>
