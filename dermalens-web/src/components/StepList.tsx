@@ -3,7 +3,6 @@
 import { Check } from "lucide-react";
 import type { RoutineStep } from "@/lib/types";
 import { INGREDIENTS_BY_ID } from "@/lib/catalogue";
-import { PRODUCTS_BY_ID } from "@/lib/store";
 import { ColorIcon } from "@/components/ColorIcon";
 import { useApp } from "./AppProvider";
 import { StepPhoto } from "./StepPhoto";
@@ -43,9 +42,7 @@ export function StepList({
                   {detailed ? (
                     <p className="mt-0.5 text-[0.9375rem] text-muted">
                       {s.custom
-                        ? s.productId
-                          ? `${PRODUCTS_BY_ID[s.productId].brand} ${PRODUCTS_BY_ID[s.productId].name}`
-                          : null
+                        ? s.productName
                         : s.category
                         ? s.category.name
                         : "No matching category in the local catalogue. Choose a gentle, fragrance-free option."}

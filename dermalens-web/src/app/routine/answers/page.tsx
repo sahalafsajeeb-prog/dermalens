@@ -50,7 +50,7 @@ export default function AnswersPage() {
         <ArrowLeft size={18} strokeWidth={2} aria-hidden />
         Routine
       </Link>
-      <PageTitle lead="Answer from your own experience. DermaLens never works these out from a photo.">
+      <PageTitle lead="Answer from your own experience. Your answers always count for more than a scan.">
         About your skin
       </PageTitle>
 

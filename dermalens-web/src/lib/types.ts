@@ -1,6 +1,8 @@
 // Domain types shared by the analysis pipeline, routine engine and UI.
 // Mirrors the Android app (../DermaLens) so both versions behave the same.
 
+import type { Active } from "./shelf";
+
 export type SkinType = "NOT_SURE" | "OILY" | "DRY" | "COMBINATION" | "NORMAL";
 export type Sensitivity = "NOT_SENSITIVE" | "SOMEWHAT" | "VERY";
 export type Fragrance = "NO_PREFERENCE" | "FRAGRANCE_FREE";
@@ -109,6 +111,12 @@ export interface RoutineStep {
   fromScan?: string;
   /** Demo store product chosen for a custom step. */
   productId?: string;
+  /** The product the person uses for a custom step, from the store or their own list. */
+  productName?: string;
+  /** The person's own product, from their list. */
+  shelfId?: string;
+  /** Strong ingredients in it, for the combination check. */
+  actives?: Active[];
   custom?: boolean;
 }
 

@@ -10,7 +10,9 @@ import { Reveal } from "@/components/Reveal";
 import { stepId, type Period } from "@/components/StepList";
 import { AddToBag, ProductPhoto } from "@/components/Store";
 import { ButtonLink } from "@/components/ui";
+import { localDate } from "@/lib/followups";
 import { noticedIn } from "@/lib/plan";
+import { shelfNotices } from "@/lib/shelf";
 import { PRODUCTS, PRODUCTS_BY_ID, rupees, suitsAnswers } from "@/lib/store";
 import { INDICATOR_TEXT, type StepRole } from "@/lib/types";
 import { downloadScanFilesWhenIdle } from "@/lib/analysis/preload";
@@ -58,6 +60,7 @@ export default function HomePage() {
   const done = steps.filter((s) => doneToday.includes(stepId(period, s))).length;
   const next = steps.find((s) => !doneToday.includes(stepId(period, s)));
   const noticed = scan ? noticedIn(scan) : [];
+  const notices = shelfNotices(details.shelf, localDate());
 
   // One product per routine step, matched to the answers when there are any.
   const products = preferences
@@ -152,6 +155,12 @@ export default function HomePage() {
               <br />
               {next ? `Next: ${next.title}` : "All done for now."}
             </p>
+            {notices.length ? (
+              <p className="mt-3 leading-snug font-semibold">
+                {notices[0].title}
+                {notices.length > 1 ? `, and ${notices.length - 1} more` : ""}.
+              </p>
+            ) : null}
             <ButtonLink href="/routine" className="mt-7 whitespace-nowrap md:max-lg:!px-4 !bg-white !text-[#94485a] hover:!bg-[#f7e6e9]">
               Open my routine
             </ButtonLink>

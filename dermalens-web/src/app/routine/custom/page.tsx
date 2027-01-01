@@ -6,10 +6,14 @@ import { useEffect, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { ColorIcon } from "@/components/ColorIcon";
 import { useApp } from "@/components/AppProvider";
+import { AlertList } from "@/components/RoutineTools";
 import { StepPhoto } from "@/components/StepPhoto";
 import { Button, Note, Page, PageTitle, inputClass } from "@/components/ui";
+import { routineAlerts } from "@/lib/checks";
 import { MAX_STEPS, MAX_STEP_NAME, type CustomStep } from "@/lib/details";
+import { routineInUse } from "@/lib/plan";
 import type { Slot } from "@/lib/reminders";
+import type { ShelfItem } from "@/lib/shelf";
 import { PRODUCTS, PRODUCTS_BY_ID, suitsAnswers } from "@/lib/store";
 import { DEFAULT_PREFERENCES, ROLE_TITLE, type RoutineStep, type StepRole } from "@/lib/types";
 
@@ -65,14 +69,17 @@ function Editor() {
     router.push("/routine");
   };
 
+  const alerts = routineAlerts(routineInUse(suggested, { ...details, plan: { active: true, ...draft } }), preferences);
+  const untested = details.shelf.filter((s) => s.patch !== "passed" && [...draft.am, ...draft.pm].some((x) => x.shelfId === s.id)).map((s) => s.name);
   const conflicts = [...draft.am, ...draft.pm]
     .filter((s) => s.productId && !suitsAnswers(PRODUCTS_BY_ID[s.productId], preferences ?? DEFAULT_PREFERENCES, details.avoid))
     .map((s) => PRODUCTS_BY_ID[s.productId!].name);
   const sun = draft.am.findIndex((s) => s.role === "SUNSCREEN");
   const hints = [
-    sun === -1 ? "There's no sunscreen in the morning. SPF 30 or higher is the step that protects your skin most." : null,
+    sun === -1 && draft.am.length ? "There's no sunscreen in the morning. SPF 30 or higher is the step that protects your skin most." : null,
     sun !== -1 && sun < draft.am.length - 1 ? "Sunscreen works best as the last morning step." : null,
     draft.pm.some((s) => s.role === "SUNSCREEN") ? "You don't need sunscreen in the evening." : null,
+    untested.length ? `Patch test before using: ${untested.join(", ")}.` : null,
     conflicts.length ? `May not suit your answers: ${[...new Set(conflicts)].join(", ")}.` : null,
   ].filter((h) => h !== null);
 
@@ -85,10 +92,13 @@ function Editor() {
       <PageTitle lead="Add, remove, rename and reorder. Choosing a product is optional.">Make your own routine</PageTitle>
 
       <div className="grid items-start gap-5 lg:grid-cols-2">
-        <Column slot="am" steps={draft.am} onChange={(s) => change("am", s)} />
-        <Column slot="pm" steps={draft.pm} onChange={(s) => change("pm", s)} />
+        <Column slot="am" shelf={details.shelf} steps={draft.am} onChange={(s) => change("am", s)} />
+        <Column slot="pm" shelf={details.shelf} steps={draft.pm} onChange={(s) => change("pm", s)} />
       </div>
 
+      <div className="mt-5 empty:hidden">
+        <AlertList alerts={alerts} />
+      </div>
       {hints.length ? (
         <ul role="status" className="mt-5 space-y-1.5 rounded-lg bg-banner px-6 py-4 text-banner-ink">
           {hints.map((h) => (
@@ -113,7 +123,10 @@ function Editor() {
             setDraft({ am: fromSuggestion(suggested.morning), pm: fromSuggestion(suggested.evening) });
           }}
         >
-          Start again from the suggestion
+          Start from the generated routine
+        </Button>
+        <Button variant="quiet" className="min-h-14" onClick={() => setDraft({ am: [], pm: [] })}>
+          Start from nothing
         </Button>
       </div>
       <Note className="mt-4 max-w-[62ch]">
@@ -123,7 +136,7 @@ function Editor() {
   );
 }
 
-function Column({ slot, steps, onChange }: { slot: Slot; steps: CustomStep[]; onChange: (s: CustomStep[]) => void }) {
+function Column({ slot, shelf, steps, onChange }: { slot: Slot; shelf: ShelfItem[]; steps: CustomStep[]; onChange: (s: CustomStep[]) => void }) {
   const morning = slot === "am";
   const title = morning ? "Morning" : "Evening";
   const patch = (id: string, p: Partial<CustomStep>) => onChange(steps.map((s) => (s.id === id ? { ...s, ...p } : s)));
@@ -140,13 +153,15 @@ function Column({ slot, steps, onChange }: { slot: Slot; steps: CustomStep[]; on
         <ColorIcon name={morning ? "sun" : "moon"} size={28} />
         {title}
       </h2>
+      {steps.length ? null : <p className="px-2">No steps yet. Add the first one below.</p>}
       <ol className="space-y-3">
         {steps.map((s, i) => {
           const options = PRODUCTS.filter((p) => p.role === s.role);
+          const mine = shelf.filter((x) => x.role === s.role || x.id === s.shelfId);
           return (
             <li key={s.id} className="rounded-2xl bg-surface p-3 sm:p-4">
               <div className="flex items-center gap-3">
-                <StepPhoto role={s.role} productId={s.productId} className="size-14" />
+                <StepPhoto role={s.role} productId={s.productId ?? shelf.find((x) => x.id === s.shelfId)?.productId} className="size-14" />
                 <input
                   value={s.name}
                   maxLength={MAX_STEP_NAME}
@@ -156,19 +171,35 @@ function Column({ slot, steps, onChange }: { slot: Slot; steps: CustomStep[]; on
                   className={`${inputClass} min-w-0 font-semibold`}
                 />
               </div>
-              {options.length ? (
+              {options.length || mine.length ? (
                 <select
-                  value={s.productId ?? ""}
-                  onChange={(e) => patch(s.id, { productId: e.target.value || null })}
+                  value={mine.some((x) => x.id === s.shelfId) ? `mine:${s.shelfId}` : (s.productId ?? "")}
+                  onChange={(e) => {
+                    const own = e.target.value.startsWith("mine:") ? e.target.value.slice(5) : undefined;
+                    patch(s.id, { shelfId: own, productId: own ? null : e.target.value || null });
+                  }}
                   aria-label={`Product for ${s.name || `step ${i + 1}`}`}
                   className={`${inputClass} mt-2`}
                 >
                   <option value="">No product chosen</option>
-                  {options.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.brand} {p.name}
-                    </option>
-                  ))}
+                  {mine.length ? (
+                    <optgroup label="My products">
+                      {mine.map((x) => (
+                        <option key={x.id} value={`mine:${x.id}`}>
+                          {x.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null}
+                  {options.length ? (
+                    <optgroup label="From the store">
+                      {options.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.brand} {p.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null}
                 </select>
               ) : null}
               <div className="mt-1 flex justify-end">

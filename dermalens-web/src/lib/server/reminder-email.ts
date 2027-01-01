@@ -4,8 +4,9 @@ import { isEntry } from "@/lib/backup";
 import { EMPTY_DETAILS, parseDetails, parsePreferences } from "@/lib/details";
 import { button, emailHtml, escapeHtml, paragraph } from "@/lib/email";
 import { latestScan, routineInUse, suggestRoutine } from "@/lib/plan";
-import type { Slot } from "@/lib/reminders";
-import { PRODUCTS_BY_ID } from "@/lib/store";
+import { localNow, type Slot } from "@/lib/reminders";
+
+import { shelfNotices } from "@/lib/shelf";
 
 export interface ReminderRow {
   id: string;
@@ -24,9 +25,13 @@ export async function reminderEmail(admin: SupabaseClient, row: ReminderRow, slo
 
   const word = slot === "am" ? "morning" : "evening";
   const steps = (slot === "am" ? routine.morning : routine.evening).map((s) => {
-    const p = s.productId ? PRODUCTS_BY_ID[s.productId] : null;
-    return p ? `${s.title} (${p.brand} ${p.name})` : s.title;
+    return s.productName && s.productName !== s.title ? `${s.title} (${s.productName})` : s.title;
   });
+  // Products to patch test or replace. Once a day is enough, so only in the morning unless that email is off.
+  const notes =
+    slot === "am" || !details.reminders?.am
+      ? shelfNotices(details.shelf, localNow(details.reminders?.tz ?? "Asia/Kolkata").date).map((n) => `${n.title}. ${n.body}`)
+      : [];
   const name = row.full_name.replace(/\s+/g, " ").trim();
   const hello = name ? `Good ${word}, ${name}.` : `Good ${word}.`;
   const settings = `${appUrl}/routine#reminders`;
@@ -37,6 +42,7 @@ export async function reminderEmail(admin: SupabaseClient, row: ReminderRow, slo
       `Your ${word} routine:`,
       steps.map((s, i) => `${i + 1}. ${s}`).join("\n"),
       `Tick it off: ${appUrl}/routine`,
+      ...(notes.length ? [`Your products:\n${notes.map((n) => `- ${n}`).join("\n")}`] : []),
       "Stop using anything that stings, burns or causes a rash.",
       `You asked for these reminders. Change the time or turn them off: ${settings}`,
     ].join("\n\n"),
@@ -47,6 +53,7 @@ export async function reminderEmail(admin: SupabaseClient, row: ReminderRow, slo
         paragraph(escapeHtml(hello)) +
         steps.map((s, i) => paragraph(`<strong>${i + 1}.</strong> ${escapeHtml(s)}`)).join("") +
         button("Tick it off", `${appUrl}/routine`) +
+        (notes.length ? paragraph("<strong>Your products</strong>") + notes.map((n) => paragraph(escapeHtml(n))).join("") : "") +
         paragraph("Stop using anything that stings, burns or causes a rash."),
       footer: `You asked for these reminders. <a href="${escapeHtml(settings)}" style="color:#435a22;">Change the time or turn them off</a>.`,
       siteUrl: appUrl,

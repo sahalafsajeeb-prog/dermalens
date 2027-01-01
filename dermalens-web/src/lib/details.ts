@@ -1,4 +1,5 @@
 import { INGREDIENTS_BY_ID } from "./catalogue";
+import { parseShelf, type ShelfItem } from "./shelf";
 import { PRODUCTS_BY_ID } from "./store";
 import {
   BUDGET_LABEL,
@@ -11,6 +12,7 @@ import {
   type Band,
   type IndicatorKind,
   type Preferences,
+  type SkinType,
   type StepRole,
 } from "./types";
 
@@ -27,6 +29,11 @@ export const GOAL_LABEL: Record<Goal, string> = {
   FINE_LINES: "Fine lines",
 };
 
+/** A routine built round one concern instead of the answers alone. */
+export type Focus = "ACNE" | "DRY" | "OILY" | "SENSITIVE";
+
+export const FOCUS_LABEL: Record<Focus, string> = { ACNE: "Acne-prone", DRY: "Dry", OILY: "Oily", SENSITIVE: "Sensitive" };
+
 export interface FaceDetails {
   birthYear: number | null;
   goals: Goal[];
@@ -36,11 +43,16 @@ export interface FaceDetails {
   scan: ScanSummary | null;
   plan: CustomPlan | null;
   reminders: Reminders | null;
+  focus: Focus | null;
+  /** Products they own. */
+  shelf: ShelfItem[];
 }
 
 export interface ScanSummary {
   timestamp: number;
   bands: Partial<Record<IndicatorKind, Band>>;
+  /** Estimated from shine; used only when the person hasn't said. */
+  skinType?: Exclude<SkinType, "NOT_SURE">;
 }
 
 export interface CustomStep {
@@ -48,6 +60,8 @@ export interface CustomStep {
   role: StepRole | "OTHER";
   name: string;
   productId: string | null;
+  /** One of their own products, instead of a store one. */
+  shelfId?: string;
 }
 
 /** A routine the person put together. Kept when they switch back to the suggestion. */
@@ -67,7 +81,7 @@ export interface Reminders {
 export const MAX_STEPS = 8;
 export const MAX_STEP_NAME = 60;
 
-export const EMPTY_DETAILS: FaceDetails = { birthYear: null, goals: [], avoid: [], scan: null, plan: null, reminders: null };
+export const EMPTY_DETAILS: FaceDetails = { birthYear: null, goals: [], avoid: [], scan: null, plan: null, reminders: null, focus: null, shelf: [] };
 export const MIN_AGE = 18;
 
 /** Age reached this calendar year. */
@@ -85,7 +99,9 @@ function parseScan(v: unknown): ScanSummary | null {
   const bands = Object.entries(v.bands).filter(
     ([k, b]) => Object.hasOwn(INDICATOR_TEXT, k) && (b === "Less" || b === "Some" || b === "More"),
   );
-  return { timestamp: v.timestamp, bands: Object.fromEntries(bands) };
+  const type = v.skinType;
+  const skinType = type === "OILY" || type === "DRY" || type === "COMBINATION" || type === "NORMAL" ? type : undefined;
+  return { timestamp: v.timestamp, bands: Object.fromEntries(bands), ...(skinType ? { skinType } : {}) };
 }
 
 function parsePlan(v: unknown): CustomPlan | null {
@@ -101,6 +117,7 @@ function parsePlan(v: unknown): CustomPlan | null {
         role: s.role as CustomStep["role"],
         name: (s.name as string).trim().slice(0, MAX_STEP_NAME),
         productId: typeof s.productId === "string" && Object.hasOwn(PRODUCTS_BY_ID, s.productId) ? s.productId : null,
+        ...(typeof s.shelfId === "string" ? { shelfId: s.shelfId.slice(0, 40) } : {}),
       }));
   const am = steps(v.am);
   const pm = steps(v.pm);
@@ -131,6 +148,8 @@ export function parseDetails(v: unknown): FaceDetails | null {
     scan: parseScan(v.scan),
     plan: parsePlan(v.plan),
     reminders: parseReminders(v.reminders),
+    focus: typeof v.focus === "string" && Object.hasOwn(FOCUS_LABEL, v.focus) ? (v.focus as Focus) : null,
+    shelf: parseShelf(v.shelf),
   };
 }
 

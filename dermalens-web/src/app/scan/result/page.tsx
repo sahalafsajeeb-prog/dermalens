@@ -459,11 +459,12 @@ function Completed({
         <Button
           className="min-h-14 px-8"
           onClick={() => {
-            saveDetails({ ...details, scan: summariseScan(result) });
+            // Show what was generated, even if their own routine was in use. That one is kept.
+            saveDetails({ ...details, scan: summariseScan(result), plan: details.plan ? { ...details.plan, active: false } : null });
             router.push("/routine");
           }}
         >
-          Use this for my routine
+          Generate my routine
         </Button>
         <Button variant="quiet" className="min-h-14" onClick={onDone}>
           Done, discard photo

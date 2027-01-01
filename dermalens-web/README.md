@@ -37,8 +37,9 @@ The camera needs `localhost` or HTTPS. Scanning runs on the device:
 | `/scan/result` | Framed photo at once, with the real current stage and Cancel. Quality rejection says what to change. The report shows a skin map, scores, zones, estimated skin type, optional skin age, product matches, comparison with saved results, a downloadable picture (without the photo), uncalibrated values, limitations, and an opt-in text summary (FR-03/04) |
 | `/store`, `/store/[id]`, `/store/bag` | Demo store: 38 real products, made-up prices, bag and demo orders in `localStorage`. Delivery address form, then cash on delivery (simulated); the address stays in `localStorage`. Photos: Open Beauty Facts, CC BY-SA |
 | `/routine/answers` | Five-question questionnaire (FR-05) |
-| `/routine` | Morning and evening steps with reasons, ingredient sheet and cautions (FR-06) |
-| `/routine/custom` | Routine creator: add, remove, rename and reorder steps, choose store products |
+| `/routine` | Today's steps in three panels, combination warnings, product reminders, simplifier, rules-based generator with skin concerns, weather tips, then every step with reasons, ingredient sheet and cautions (FR-06) |
+| `/routine/custom` | Routine creator: start from the generated routine or nothing; add, remove, rename and reorder steps; choose own or store products |
+| `/routine/products` | Products the person owns: strong ingredients, opened date, patch test and replacement reminders |
 | `/ingredients` | Search, product types and a "suits my answers" filter; unknown ingredients say so (FR-07) |
 | `/history` | Saved summaries, delete one or all (FR-08) |
 | `/signin` | Sign in or sign up with a one-time email code |
