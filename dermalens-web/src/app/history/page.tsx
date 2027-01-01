@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { useAccount } from "@/components/AccountProvider";
 import { useApp } from "@/components/AppProvider";
+import { Progress } from "@/components/Progress";
 import { Button, ButtonLink, ConfirmDialog, Page, PageTitle, Panel, SectionTitle } from "@/components/ui";
+import { snapshots } from "@/lib/analysis/report";
 import { BAND_LABEL, INDICATOR_TEXT, bandLabel, type Band, type HistoryEntry, type IndicatorKind } from "@/lib/types";
 
 const fmtDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
@@ -24,6 +26,7 @@ export default function HistoryPage() {
   const { history, deleteHistoryEntry, deleteAllHistory } = useApp();
   const place = useAccount().status === "signedIn" ? "your account and this device" : "this browser";
   const [pending, setPending] = useState<HistoryEntry | null>(null);
+  const comparable = useMemo(() => snapshots(history), [history]);
   const [confirmAll, setConfirmAll] = useState(false);
 
   return (
@@ -53,42 +56,49 @@ export default function HistoryPage() {
           </ButtonLink>
         </Panel>
       ) : (
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
-          <ul className="space-y-5">
-            {history.map((e) => (
-              <li key={e.id} className="relative rounded-lg border border-line bg-surface p-6">
-                <h2 className="pr-14">
-                  <time dateTime={new Date(e.timestamp).toISOString()} className="tabular">
-                    <span className="font-bold">{fmtDate.format(e.timestamp)}</span>{" "}
-                    <span className="text-[0.9375rem] text-muted">{fmtTime.format(e.timestamp)}</span>
-                  </time>
-                </h2>
-                <dl className="mt-3 grid gap-x-10 sm:grid-cols-2">
-                  {e.indicators.map((line) => {
-                    const r = reading(line);
-                    return (
-                      <div key={line} className="flex justify-between gap-6 border-t border-line py-2.5">
-                        <dt>{r.title}</dt>
-                        <dd className="text-right">
-                          <span className="block font-bold">{r.band}</span>
-                          <span className="tabular block text-[0.875rem] leading-snug text-muted">{r.detail}</span>
-                        </dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-                <p className="mt-2 text-[0.8125rem] text-muted">{e.algorithmVersion}</p>
-                <button
-                  type="button"
-                  onClick={() => setPending(e)}
-                  aria-label={`Delete summary from ${fmtDate.format(e.timestamp)}, ${fmtTime.format(e.timestamp)}`}
-                  className="absolute top-3 right-3 grid size-12 place-items-center rounded-full text-muted hover:bg-sunk hover:text-danger"
-                >
-                  <Trash2 size={19} strokeWidth={2} />
-                </button>
-              </li>
-            ))}
-          </ul>
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
+          <div className="min-w-0 space-y-5">
+            {comparable.length > 1 ? (
+              <div className="rounded-lg border border-line bg-surface p-6">
+                <Progress current={comparable[0]} currentLabel="Newest" earlier={comparable.slice(1)} />
+              </div>
+            ) : null}
+            <ul className="space-y-5">
+              {history.map((e) => (
+                <li key={e.id} className="relative rounded-lg border border-line bg-surface p-6">
+                  <h2 className="pr-14">
+                    <time dateTime={new Date(e.timestamp).toISOString()} className="tabular">
+                      <span className="font-bold">{fmtDate.format(e.timestamp)}</span>{" "}
+                      <span className="text-[0.9375rem] text-muted">{fmtTime.format(e.timestamp)}</span>
+                    </time>
+                  </h2>
+                  <dl className="mt-3 grid gap-x-10 sm:grid-cols-2">
+                    {e.indicators.map((line) => {
+                      const r = reading(line);
+                      return (
+                        <div key={line} className="flex justify-between gap-6 border-t border-line py-2.5">
+                          <dt>{r.title}</dt>
+                          <dd className="text-right">
+                            <span className="block font-bold">{r.band}</span>
+                            <span className="tabular block text-[0.875rem] leading-snug text-muted">{r.detail}</span>
+                          </dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                  <p className="mt-2 text-[0.8125rem] text-muted">{e.algorithmVersion}</p>
+                  <button
+                    type="button"
+                    onClick={() => setPending(e)}
+                    aria-label={`Delete summary from ${fmtDate.format(e.timestamp)}, ${fmtTime.format(e.timestamp)}`}
+                    className="absolute top-3 right-3 grid size-12 place-items-center rounded-full text-muted hover:bg-sunk hover:text-danger"
+                  >
+                    <Trash2 size={19} strokeWidth={2} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
           <aside aria-labelledby="compare" className="rounded-lg bg-tint p-6">
             <SectionTitle id="compare">Comparing dates</SectionTitle>
             <p className="mt-2 leading-relaxed">

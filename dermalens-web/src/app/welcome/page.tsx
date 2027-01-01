@@ -14,7 +14,7 @@ const POINTS = [
   },
   {
     title: "What it doesn't do",
-    body: "It doesn't diagnose, name skin conditions, judge skin health or guess your skin type, age or ethnicity. Photo measurements are experimental.",
+    body: "It doesn't diagnose, name skin conditions or guess your ethnicity. Scores, skin type and the optional skin age are rough, experimental estimates from a photo, not medical findings.",
   },
   {
     title: "Your privacy",

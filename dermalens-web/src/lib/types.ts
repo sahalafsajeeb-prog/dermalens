@@ -274,6 +274,8 @@ export const bandLabel = (kind: IndicatorKind, band: Band) => (INDICATOR_TEXT[ki
 export interface AreaReading {
   region: SkinRegion;
   formatted: string;
+  /** Bar length for this area alone, on the same scale as the whole reading. */
+  level: number;
   /** Average colour of the area, as a CSS colour. */
   swatch?: string;
 }
@@ -332,7 +334,13 @@ export interface FaceParts {
   nostrils: Point[];
   lowerLids: [Point, Point];
   eyeCorners: [Point, Point];
+  zones: FaceZones;
 }
+
+export type ZoneId = "forehead" | "nose" | "cheek_photo_left" | "cheek_photo_right" | "chin" | "under_eye_left" | "under_eye_right";
+
+/** Outlines of the skin areas drawn on the result photo. Left and right are as seen in the photo. */
+export type FaceZones = Record<ZoneId, Point[]>;
 
 export interface AreaValue {
   region: SkinRegion;
@@ -370,6 +378,7 @@ export interface QualityReport {
 
 export interface AnalysisResult {
   faceBox: Box;
+  zones?: FaceZones;
   measured: RegionMeasurement[];
   excluded: RegionMeasurement[];
   indicators: Indicator[];

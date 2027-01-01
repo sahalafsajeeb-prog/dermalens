@@ -64,7 +64,7 @@ function blur(src: Float32Array, w: number, h: number, r: number): Float32Array 
   return pass(pass(src, w, h, 1, w), h, w, w, 1);
 }
 
-function inside(x: number, y: number, poly: Point[]): boolean {
+export function inside(x: number, y: number, poly: Point[]): boolean {
   let hit = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const a = poly[i];

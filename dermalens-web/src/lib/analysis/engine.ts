@@ -84,6 +84,22 @@ export const F = {
   REDNESS_MAX_L: 85,
 } as const;
 
+/** Where low becomes moderate, and moderate becomes high. */
+const LIMITS: Record<IndicatorKind, readonly [number, number]> = {
+  BLEMISHES: [F.BLEMISH_SOME, F.BLEMISH_MORE],
+  SPOT_LIKE_CONTRAST: [F.DARK_SOME, F.DARK_MORE],
+  PORES: [F.PORE_SOME, F.PORE_MORE],
+  TEXTURE: [F.TEXTURE_SOME, F.TEXTURE_MORE],
+  SHINE: [F.SHINE_SOME, F.SHINE_MORE],
+  REDNESS_LIKE: [F.REDNESS_SOME, F.REDNESS_MORE],
+  DARK_CIRCLES: [F.UNDER_EYE_SOME, F.UNDER_EYE_MORE],
+  FINE_LINES: [F.LINE_SOME, F.LINE_MORE],
+  AREA_DIFFERENCE: [F.AREA_SOME, F.AREA_MORE],
+  LIPS: [F.LIP_SOME, F.LIP_MORE],
+};
+
+export const levelOf = (kind: IndicatorKind, value: number) => level(value, ...LIMITS[kind]);
+
 // ---------------------------------------------------------------- colour
 
 const SRGB_TO_LINEAR = Array.from({ length: 256 }, (_, i) => {
@@ -436,35 +452,45 @@ export function measureRegion(img: PixelImage, region: SkinRegion): RegionMeasur
 export const BASE_LIMITATIONS = [
   "These are experimental image-processing measurements with uncalibrated thresholds. They are not a skin assessment or a diagnosis.",
   "Results describe this photo only. Lighting, camera processing, make-up, distance and angle all change them.",
-  "DermaLens does not identify skin conditions and does not work out skin type from photos.",
+  "DermaLens does not identify skin conditions. Scores, skin type and skin age are rough estimates from simple rules, not trained or checked against real assessments.",
   "Taking another photo in different conditions can give a different result.",
 ];
 
 const band = (v: number, some: number, more: number): Band => (v < some ? "Less" : v < more ? "Some" : "More");
 
 /** Bar length: a third for each band, flattening out near the end so nothing reads as a full score. */
-function level(v: number, some: number, more: number): number {
+export function level(v: number, some: number, more: number): number {
   if (v < some) return Math.max(0.04, v / some / 3);
   if (v < more) return (1 + (v - some) / (more - some)) / 3;
   return 2 / 3 + (1 - Math.exp((more - v) / more)) * 0.3;
 }
 
+type AreaInput = Omit<AreaReading, "level"> & { value: number };
+
 function reading(
   kind: IndicatorKind,
   value: number,
-  [some, more]: readonly [number, number],
   formatted: string,
   description: Record<Band, string>,
-  areas: AreaReading[],
+  areas: AreaInput[],
 ): Extract<Indicator, { available: true }> {
-  const b = band(value, some, more);
-  return { kind, available: true, band: b, value, level: level(value, some, more), formatted, description: description[b], areas };
+  const b = band(value, ...LIMITS[kind]);
+  return {
+    kind,
+    available: true,
+    band: b,
+    value,
+    level: levelOf(kind, value),
+    formatted,
+    description: description[b],
+    areas: areas.map(({ value: v, ...a }) => ({ ...a, level: levelOf(kind, v) })),
+  };
 }
 
 const no = (kind: IndicatorKind, reason: string): Indicator => ({ kind, available: false, reason });
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 const mean = (v: number[]) => v.reduce((s, x) => s + x, 0) / v.length;
-const each = (v: AreaValue[], format: (n: number) => string): AreaReading[] => v.map((a) => ({ region: a.region, formatted: format(a.value) }));
+const each = (v: AreaValue[], format: (n: number) => string): AreaInput[] => v.map((a) => ({ region: a.region, value: a.value, formatted: format(a.value) }));
 
 const NOT_SHARP = "The photo wasn't sharp enough to measure this.";
 const TOO_FAR = "Your face was too small in the photo for this much detail. Try closer to the camera.";
@@ -520,7 +546,7 @@ function blemishIndicator({ redSpots }: FaceFeatures): Indicator {
   if (!redSpots) return no("BLEMISHES", "The outline of your face wasn't clear enough.");
   const n = redSpots.length;
   return {
-    ...reading("BLEMISHES", n, [F.BLEMISH_SOME, F.BLEMISH_MORE], n === 1 ? "1 spot" : `${n} spots`, {
+    ...reading("BLEMISHES", n, n === 1 ? "1 spot" : `${n} spots`, {
       Less: n ? "A few small reddish spots were found. They are ringed on your photo." : "No small reddish spots stood out in this photo.",
       Some: "Several small reddish spots were found. They are ringed on your photo.",
       More: "Many small reddish spots were found. They are ringed on your photo.",
@@ -532,7 +558,7 @@ function blemishIndicator({ redSpots }: FaceFeatures): Indicator {
 function pigmentIndicator(dark: AreaValue[]): Indicator {
   if (!dark.length) return no("SPOT_LIKE_CONTRAST", "Not enough clear skin was visible.");
   const v = mean(dark.map((a) => a.value));
-  return reading("SPOT_LIKE_CONTRAST", v, [F.DARK_SOME, F.DARK_MORE], `${pct(v)} of measured skin`, {
+  return reading("SPOT_LIKE_CONTRAST", v, `${pct(v)} of measured skin`, {
     Less: "Few darker marks or patches were measured.",
     Some: "Some darker marks or patches were measured. Freckles, moles and shadows count too.",
     More: "Darker marks or patches cover more of the measured skin. Freckles, moles and shadows count too.",
@@ -542,7 +568,7 @@ function pigmentIndicator(dark: AreaValue[]): Indicator {
 function poreIndicator(pores: AreaValue[]): Indicator {
   if (!pores.length) return no("PORES", "The nose and cheeks weren't clear enough.");
   const v = mean(pores.map((a) => a.value));
-  return reading("PORES", v, [F.PORE_SOME, F.PORE_MORE], `${pct(v)} of nose and cheeks`, {
+  return reading("PORES", v, `${pct(v)} of nose and cheeks`, {
     Less: "Few pore-like dots were visible on the nose and cheeks.",
     Some: "Some pore-like dots were visible on the nose and cheeks.",
     More: "Pore-like dots were easy to see on the nose and cheeks. Freckles and stubble can add to this.",
@@ -554,7 +580,7 @@ function underEyeIndicator(eyes: AreaValue[], quality: QualityReport): Indicator
   if (quality.sideImbalance > IDEAL.IMBALANCE) return no("DARK_CIRCLES", "Uneven light would be mistaken for dark circles.");
   const v = mean(eyes.map((a) => a.value));
   const format = (n: number) => `${n.toFixed(1)} L* darker`;
-  return reading("DARK_CIRCLES", v, [F.UNDER_EYE_SOME, F.UNDER_EYE_MORE], format(v), {
+  return reading("DARK_CIRCLES", v, format(v), {
     Less: "The skin under your eyes looks close to your cheeks.",
     Some: "The skin under your eyes looks somewhat darker than your cheeks.",
     More: "The skin under your eyes looks clearly darker than your cheeks. Light from above and glasses add to this.",
@@ -568,7 +594,7 @@ function lineIndicator(lines: AreaValue[], used: Set<string>): Indicator {
   const areas = [...(forehead ? [forehead] : []), ...(corners.length === 2 ? corners : [])];
   if (!areas.length) return no("FINE_LINES", "Your forehead and eye corners weren't clear enough. Pull hair back and face the camera.");
   const v = Math.max(forehead?.value ?? 0, corners.length === 2 ? Math.min(corners[0].value, corners[1].value) : 0);
-  return reading("FINE_LINES", v, [F.LINE_SOME, F.LINE_MORE], `${pct(v)} of the most lined area`, {
+  return reading("FINE_LINES", v, `${pct(v)} of the most lined area`, {
     Less: "Few fine lines were visible on the forehead and eye corners.",
     Some: "Some fine lines were visible. Smiling or squinting adds to this.",
     More: "Fine lines were easy to see. Smiling, squinting and stray hair add to this.",
@@ -578,7 +604,7 @@ function lineIndicator(lines: AreaValue[], used: Set<string>): Indicator {
 function lipIndicator(lips: AreaValue | null): Indicator {
   if (!lips) return no("LIPS", "Your lips weren't clear enough.");
   const format = (n: number) => `${n.toFixed(1)} L*`;
-  return reading("LIPS", lips.value, [F.LIP_SOME, F.LIP_MORE], format(lips.value), {
+  return reading("LIPS", lips.value, format(lips.value), {
     Less: "The surface of your lips looks fairly smooth.",
     Some: "Some roughness was measured on your lips. Gloss and natural lip lines add to this.",
     More: "More roughness was measured on your lips. Dryness, gloss and natural lip lines can all cause this.",
@@ -602,11 +628,11 @@ function shineIndicator(valid: RegionMeasurement[], quality: QualityReport): Ind
   // Shine sits in patches, so the shiniest area says more than the middle one.
   const v = Math.max(...valid.map((m) => m.shineFraction));
   const where = areaInText(valid.find((m) => m.shineFraction === v)!);
-  return reading(kind, v, [F.SHINE_SOME, F.SHINE_MORE], `${pct(v)} of the shiniest area`, {
+  return reading(kind, v, `${pct(v)} of the shiniest area`, {
     Less: "Few bright reflections were measured.",
     Some: `Some bright reflections were measured, most on ${where}.`,
     More: `Many bright reflections were measured, most on ${where}. Damp skin and lamps look the same.`,
-  }, valid.map((m) => ({ region: m.region, formatted: pct(m.shineFraction) })));
+  }, valid.map((m) => ({ region: m.region, value: m.shineFraction, formatted: pct(m.shineFraction) })));
 }
 
 function textureIndicator(valid: RegionMeasurement[], quality: QualityReport): Indicator {
@@ -616,11 +642,11 @@ function textureIndicator(valid: RegionMeasurement[], quality: QualityReport): I
   }
   const v = median(valid.map((m) => m.texture));
   const format = (n: number) => `${n.toFixed(1)} L*`;
-  return reading(kind, v, [F.TEXTURE_SOME, F.TEXTURE_MORE], format(v), {
+  return reading(kind, v, format(v), {
     Less: "The surface looks fairly smooth in this photo.",
     Some: "Some fine texture was measured in this photo.",
     More: "More noticeable fine texture was measured in this photo.",
-  }, valid.map((m) => ({ region: m.region, formatted: format(m.texture) })));
+  }, valid.map((m) => ({ region: m.region, value: m.texture, formatted: format(m.texture) })));
 }
 
 function areaIndicator(valid: RegionMeasurement[], quality: QualityReport): Indicator {
@@ -640,12 +666,13 @@ function areaIndicator(valid: RegionMeasurement[], quality: QualityReport): Indi
     }
   const names = pair.map(areaInText).join(" and ");
   const average = { meanL: mean(valid.map((m) => m.meanL)), meanA: mean(valid.map((m) => m.meanA)), meanB: mean(valid.map((m) => m.meanB)) };
-  return reading(kind, v, [F.AREA_SOME, F.AREA_MORE], `${v.toFixed(1)} ΔE`, {
+  return reading(kind, v, `${v.toFixed(1)} ΔE`, {
     Less: "The measured areas look close in colour.",
     Some: `Some difference in colour was measured, largest between ${names}.`,
     More: `A clearer difference in colour was measured, largest between ${names}. Shadows are a common cause.`,
   }, valid.map((m) => ({
     region: m.region,
+    value: areaDistance(m, average),
     formatted: `${areaDistance(m, average).toFixed(1)} ΔE`,
     swatch: `rgb(${m.rgb.map(Math.round).join(" ")})`,
   })));
@@ -670,11 +697,11 @@ function rednessIndicator(valid: RegionMeasurement[], limitations: string[]): In
   const v = median(valid.map((m) => m.rednessSpread));
   const format = (n: number) => `${n.toFixed(1)} a*`;
   const caution = " Light colour and camera white balance strongly affect this.";
-  return reading(kind, v, [F.REDNESS_SOME, F.REDNESS_MORE], format(v), {
+  return reading(kind, v, format(v), {
     Less: "Little redness was measured in this photo." + caution,
     Some: "Some redder patches were measured in this photo." + caution,
     More: "More redder patches were measured in this photo." + caution,
-  }, valid.map((m) => ({ region: m.region, formatted: format(m.rednessSpread) })));
+  }, valid.map((m) => ({ region: m.region, value: m.rednessSpread, formatted: format(m.rednessSpread) })));
 }
 
 // ---------------------------------------------------------------- engine
@@ -708,7 +735,7 @@ export async function runEngine(
 
   onStage("SUMMARISING");
   await checkpoint();
-  return { kind: "completed", result: summarise(face.box, quality, measurements, features) };
+  return { kind: "completed", result: { ...summarise(face.box, quality, measurements, features), zones: face.parts?.zones } };
 }
 
 export function summaryLines(result: AnalysisResult, titles: Record<string, { title: string }>): string[] {

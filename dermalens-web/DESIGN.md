@@ -4,7 +4,7 @@ Direction: **a beauty house's site, used as a tool**. Dusty rose and plum on nea
 
 On 31 December 2026 the owner asked for an exact match, so sizes, colours, type and section order now follow the mock-up closely.
 
-Not copied from the reference, because they would be untrue here: star ratings, discounts, "clinically proven" style claims, payment logos, newsletter and social links. Also no gradients, skin scores or scan animations.
+Not copied from the reference, because they would be untrue here: star ratings, discounts, "clinically proven" style claims, payment logos, newsletter and social links. Also no gradients or scan animations. Skin scores were added on 1 January 2027 at the owner's request.
 
 ## Colour
 
@@ -42,10 +42,12 @@ Both are self-hosted under the SIL Open Font License. Sizes are in rem, so Setti
 - **Home** (`/`): three-slide photo hero with arrows (`Hero.tsx`, never moves by itself), overlapping facts strip (true statements only), six oval photos for the modules, rose panel with today's routine beside a flat-lay photo, four demo products, pale strip, footer with the Ask box. Ticking steps happens on the routine page.
 - **Step photo** (`StepPhoto.tsx`): a square, unbranded photo per routine step, or the store product the person chose. Real photos only: no drawn products or people (owner's decision, 29 December 2026). Sources in `public/photos/CREDITS.md`.
 - **Face guide** (`FaceGuide.tsx`): white circle over the live camera, green when the photo is usable. The green fill is a real 0.5 s hold countdown to the automatic photo, never a decorative scan. No words unless the same problem lasts 1.5 s, then three or four at most.
-- **Result photo** (`ResultPhoto.tsx`): the photo as a 4:5 portrait in a picture frame (plum moulding, white mount, rose line). A dot on each measured area with a white tooltip giving its value for the selected feature. Acne-like spots get small white rings. No heatmap or overall score.
-- **Result bars:** each feature is a row with its name, a word (Low, Moderate, High) and a bar in `primary`. The bar never carries the meaning alone. Tapping a row opens its details.
+- **Result report** (`/scan/result`, from the owner's "Analysis Report" reference, 1 January 2027, in our own colours and type): photo map beside six score rings, key concerns beside tabbed recommendations, then zones, progress comparison, details and care guidance.
+- **Photo map** (`FaceMap.tsx`): plain photo left of a draggable line, skin areas right of it. Each area takes the colour of its strongest reading, and stronger colour means a stronger reading. It replaces the picture frame and tooltips.
+- **Scores** (`ScoreRing.tsx`, `lib/analysis/report.ts`): 100 minus the reading's level, so 67 and up is the low band. Always shown with a word. Reading colours are fixed in all themes and never carry the meaning alone. Hydration in the reference is replaced by redness, because a photo can't measure water.
+- **Skin age**: hidden until asked for, always a range, always called unreliable.
 - **Store** (`Store.tsx`): bordered cards with centred text; photos always on white, in every theme. Every store page carries the "Demo store" tag. No ratings, discounts or urgency.
-- **History**: one card per saved summary. There is no trend line, because the values are uncalibrated and not comparable between photos.
+- **History**: one card per saved summary, with the newest compared with an earlier one. Differences under 8 points read "Similar", and the note about light and camera stays beside the table.
 
 ## Motion
 

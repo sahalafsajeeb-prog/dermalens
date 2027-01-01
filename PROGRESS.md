@@ -1,6 +1,6 @@
 # DermaLens: work progress
 
-Last updated: 31 December 2026
+Last updated: 1 January 2027
 
 DermaLens is an AI-assisted skin observation and skincare routine prototype, built from `DermaLens_Final_One_Week_SRS_and_Claude_Prompt.pdf`. It is local-first and **non-diagnostic**: it never names skin conditions and always points to a clinician for concerns.
 
@@ -42,6 +42,7 @@ There are two apps:
 | 31 Dec 2026 | Rounded fonts (Quicksand, Nunito) and full-colour icons (Fluent, MIT) at the owner's request |
 | 31 Dec 2026 | Demo store orders are placed as cash on delivery, shown in the bag, confirmation and order history |
 | 31 Dec 2026 | Delivery address form in the bag (Indian mobile, PIN and state), saved with the order in this browser only |
+| 1 Jan 2027 | Rebuilt the scan result as a report from the owner's reference: skin map with a draggable line, score rings, zones, concerns, tabbed recommendations, progress comparison, skin type estimate, optional skin age, download and share |
 
 ---
 

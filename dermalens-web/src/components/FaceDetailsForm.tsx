@@ -105,7 +105,7 @@ export function FaceDetailsForm() {
           {result === "saved" ? "Saved. Your routine is up to date." : ""}
         </p>
       </div>
-      <Note className="mt-3">You enter these yourself. DermaLens never works out your age or skin type from a photo.</Note>
+      <Note className="mt-3">You enter these yourself. A scan may estimate skin type or skin age, but it never changes what you put here.</Note>
     </form>
   );
 }

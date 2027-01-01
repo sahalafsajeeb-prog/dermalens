@@ -46,38 +46,23 @@ const BASICS: [StepRole, string][] = [
   ["CLEANSER", "A gentle everyday basic."],
 ];
 
-const MAX = 3;
-
-export function suggestProducts(result: AnalysisResult, preferences: Preferences | null, avoid: string[]): Suggestion[] {
+/** Every product of these types that fits the person's answers, best match first. */
+export function suggestFor(roles: StepRole[], result: AnalysisResult, preferences: Preferences | null, avoid: string[]): Suggestion[] {
   const prefs = preferences ?? DEFAULT_PREFERENCES;
-  const found = result.indicators.filter((i) => i.available && i.band !== "Less");
+  const found = result.indicators
+    .filter((i) => i.available && i.band !== "Less")
+    .sort((a, b) => (b.available ? b.level : 0) - (a.available ? a.level : 0));
   const has = (k: IndicatorKind) => found.some((i) => i.kind === k);
-  const strongestFirst = [...found].sort((a, b) => Number(b.available && b.band === "More") - Number(a.available && a.band === "More"));
-
-  const needs = new Map<StepRole, string>();
-  // First need of every observation, then the second ones, then the basics.
-  for (const round of [0, 1]) {
-    for (const i of strongestFirst) {
-      const need = NEEDS[i.kind][round];
-      if (need && !needs.has(need[0])) needs.set(need[0], need[1]);
-    }
-  }
-  for (const [role, reason] of BASICS) if (!needs.has(role)) needs.set(role, reason);
+  const needs = [...found.flatMap((i) => NEEDS[i.kind]), ...BASICS];
 
   const skin = prefs.skinType === "NOT_SURE" ? null : (prefs.skinType.toLowerCase() as Product["suits"][number]);
   const score = (p: Product) =>
     (skin && p.suits.includes(skin) ? 3 : 0) + // what the person told us counts most
     (has("SHINE") && p.suits.includes("oily") ? 2 : 0) +
-    (has("REDNESS_LIKE") && p.fragrance === "none" ? 4 : 0) +
     (p.fragrance === "none" ? 1 : 0);
 
-  const out: Suggestion[] = [];
-  for (const [role, reason] of needs) {
-    if (out.length === MAX) break;
-    const product = PRODUCTS.filter((p) => p.role === role && suitsAnswers(p, prefs, avoid))
-      .filter((p) => !has("REDNESS_LIKE") || p.fragrance === "none")
-      .sort((a, b) => score(b) - score(a) || a.price - b.price)[0];
-    if (product) out.push({ product, reason });
-  }
-  return out;
+  return PRODUCTS.filter((p) => roles.includes(p.role) && suitsAnswers(p, prefs, avoid))
+    .filter((p) => !has("REDNESS_LIKE") || p.fragrance === "none")
+    .sort((a, b) => score(b) - score(a) || a.price - b.price)
+    .map((product) => ({ product, reason: needs.find(([role]) => role === product.role)?.[1] ?? product.about }));
 }
